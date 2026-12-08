@@ -143,7 +143,7 @@ body.sbh aside{transform:translateX(-100%)}body.sbh aside.peek{transform:none;bo
 .cs-o{padding:11px 14px;border-radius:11px;cursor:pointer;font-weight:500;color:var(--az);font-size:15px;line-height:1.3}.cs-o:hover{background:#EAF2FD}.cs-o.sel{background:var(--am);color:#fff;font-weight:600}.cs-o.ph{color:var(--mt)}.cs-o.sel.ph{color:#fff}
 .gr .cs-b{padding:3px 8px;font-size:12px;min-height:0;border-width:1px;margin-top:2px;border-radius:8px}.gr .cs-l{min-width:130px}.gr .cs-o{padding:7px 10px;font-size:13px}
 .atalho .cs-b{background:#fff}
-.addf{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:end;margin-top:6px}.addf label{margin:0}.addf button{height:48px;white-space:nowrap}
+.addf{display:grid;grid-template-columns:200px 1fr auto;gap:12px;align-items:end;margin-top:6px}.addf label{margin:0}.addf button{height:48px;white-space:nowrap}
 .fl{margin-top:16px;display:grid;gap:8px}.fr{display:grid;grid-template-columns:22px 30px 140px 1fr 170px 42px;gap:10px;align-items:center;background:#F7FAFF;border:1px solid #dbe6f6;border-radius:14px;padding:8px 12px}.fr input{margin:0;padding:9px 12px;border-radius:10px;background:#fff}.fr .nn{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--am);color:#fff;font-size:12px;font-weight:700}.fr .x{padding:6px 10px;min-height:0}
 .empty{border:2px dashed #c9dcf5;border-radius:14px;padding:20px;text-align:center;color:var(--mt)}
 .cnt{margin:10px 2px;color:var(--mt);font-size:14px}.cnt b{color:var(--az)}
@@ -491,7 +491,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
  if(a=='wn'||a=='wf'){const h=S.hor[i],p=h.pg||1;let m='';if(p==3)m=flush(h,i);
   if(p==1){if(!h.ent||!h.sai)m='Informe a entrada e a saída final.';else if(!h.semPausa&&(!h.p1||!h.p2))m='Informe a saída e a volta da pausa, ou marque “Este horário não possui pausa”.';else if(!ovOK(h))m='Complete os horários que você alterou direto na tabela, ou clique em “restaurar”.';else if(hSeq(h)){m='Corrija o horário indicado em vermelho na prévia da semana.';const q=$('#pv'+i+' .msg');if(q)q.scrollIntoView({block:'center'})}}
   if(p==2&&!h.semPausa&&!h.almoco)m='Escolha se o almoço é livre ou compensado.';if(!m&&p==2)m=cfgErr(h);
-  if(!m&&p==3){const q=S.fun.filter(f=>f.h==h.id&&incF(f)).length;if(q)m=q+' funcionário(s) sem matrícula ou sem nome. A matrícula e o nome são obrigatórios: complete os campos em vermelho.'}
+  if(!m&&p==3){const q=S.fun.filter(f=>f.h==h.id&&incF(f)).length;if(q)m='Complete a matrícula e o nome nos campos em vermelho da lista acima.'}
   if(!m&&p==3&&a=='wf'&&!S.fun.some(f=>f.h==h.id&&f.nome))m='Adicione pelo menos um funcionário a este horário.';
   if(!m&&p==3&&dupMats().length)m='Há matrícula repetida: '+dupMats().join(', ')+'. Corrija antes de continuar.';
   if(m){if(p==3){save();rs(1)}const q=$('#wm'+i);if(q)q.textContent=m;return}

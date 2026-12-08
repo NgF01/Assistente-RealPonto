@@ -36,7 +36,7 @@ module.exports = [
       await fillB(p, '.fr .fnm >> nth=0', '');
       assert(await p.locator('.fr .fnm >> nth=0').evaluate(e => e.classList.contains('bad')), 'nome vazio marcado');
       await p.click('[data-a=wf][data-i="0"]');
-      assert((await p.locator('#wm0').innerText()).startsWith('1 funcionário(s) sem matrícula ou sem nome'), 'não conclui');
+      eq(await p.locator('#wm0').innerText(), 'Complete a matrícula e o nome nos campos em vermelho da lista acima.', 'não conclui');
       const s = base(); s.fun.push({ mat: '003', nome: '', h: '1' }, { mat: '', nome: 'Sem Mat', h: '1' });
       const o = await open({ state: s });
       eq(await download(o.p, () => o.p.click('[data-a=gen]')), null, 'não gera');

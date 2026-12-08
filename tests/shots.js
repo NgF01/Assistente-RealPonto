@@ -21,12 +21,16 @@ if (require.main === module) (async () => {
       const ctx = await b.newContext({ ...o, deviceScaleFactor: 2, locale: process.env.LOC || 'pt-BR', reducedMotion: 'reduce' }); const p = await ctx.newPage();
       await p.addInitScript(s => { if (window.name === '__init') return; window.name = '__init'; localStorage.clear(); localStorage.setItem('e52tour', '1'); if (s) localStorage.setItem('e52b', JSON.stringify(s)); }, typeof sc.state === 'function' ? sc.state() : sc.state);
       await p.goto(await urlOf(process.env.HTML || path.join(__dirname, '..', 'Escala_5x2_fonte.html'))); await p.waitForTimeout(200);
-      await p.addStyleTag({ content: '.stw{position:static!important}' });
+      await p.addStyleTag({ content: '.stw{position:static!important}.tb{display:none!important}' });
       if (sc.act) await sc.act(p, vp); await p.waitForTimeout(250);
       const f = path.join(DIR, `${name}-${vp}.png`);
       if (sc.el) { // recorte de uma captura da página inteira (a captura de elemento alto redimensiona a janela e o app redesenha)
         const r = await p.locator(sc.el).first().evaluate(e => { const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; });
-        await p.screenshot({ path: f, fullPage: true, clip: r });
+        // aumenta só a altura da janela (a largura não muda, então o modo celular/desktop se mantém)
+        const H0 = await p.evaluate(() => document.documentElement.scrollHeight);
+        await p.setViewportSize({ width: o.viewport.width, height: Math.min(H0, 16000) }); await p.waitForTimeout(150);
+        const r2 = await p.locator(sc.el).first().evaluate(e => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
+        await p.screenshot({ path: f, clip: r2 });
       } else await p.screenshot({ path: f, fullPage: !!sc.full });
       console.log(f); await ctx.close();
     }
