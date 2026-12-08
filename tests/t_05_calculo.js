@@ -57,3 +57,14 @@ module.exports = [
     },
   },
 ];
+module.exports.push({
+  name: 'pausa: avisos do art. 71 (sem bloquear)',
+  fn: async ({ open }) => {
+    const { p } = await open({ state: { ...require('./lib').base() } });
+    const r = await p.evaluate(() => {
+      const t = o => { const h = Object.assign({}, S.hor[0], { ov: {} }, o); return pauseWarn(h, calc(h)).replace(/<[^>]+>/g, '|').split('|').filter(x => x.trim()).map(x => x.slice(0, 22)); };
+      return { ok: t({}), curta: t({ p2: '12:30' }), semPausa7h: t({ semPausa: true, sai: '15:00' }), cincoH: t({ semPausa: true, sai: '13:00' }), cincoH10min: t({ p1: '10:00', p2: '10:10', sai: '13:10' }), longa: t({ p1: '11:00', p2: '13:30', sai: '18:30' }) };
+    });
+    require('./lib').eq(r, { ok: [], curta: ['Jornadas acima de 6h d'], semPausa7h: ['Jornada acima de 6h se'], cincoH: ['Jornadas acima de 4h e'], cincoH10min: ['Jornadas acima de 4h e'], longa: ['Pausa acima de 2h só é'] }, 'avisos');
+  },
+});

@@ -359,6 +359,13 @@ const nI=(v,a,b)=>/^\d+$/.test(String(v==null?'':v).trim())&&+v>=a&&+v<=b;
 function fechIn(h,f){const F=mn(f||'03:00');return h.dias.some((x,j)=>{if(x!='T')return false;const q=eff(h,j),e=mn(q.ent),s2=mn(q.sai);if(e==null||s2==null)return false;const r=v=>(v-e+1440)%1440;return r(F)>0&&r(F)<=r(s2)})}
 function fechErr(h){const f=h.fech||'03:00';if(!fechIn(h,f))return'';const o=f=='03:00'?'12:00':'03:00',on=o=='12:00'?'Noturno (12:00)':'Diurno (03:00)';return`A virada do dia (fechamento às ${f}) cai dentro da jornada, e as marcações seriam divididas em duas linhas do cartão. `+(fechIn(h,o)?'Nenhuma das opções de fechamento fica fora desta jornada: confirme o horário com a RealPonto antes de continuar.':`Escolha o fechamento ${on}.`)}
 /* limite semanal pela vigência do horário: 44h até 15/12/2026, 42h até 15/12/2027, 40h depois */
+/* pausa (CLT art. 71): somente avisos */
+function pauseWarn(h,c){const W=t=>`<div class="sum wn">${t} Confira.</div>`,tem=!h.semPausa&&h.p1&&h.p2;let w='';
+ if(c.d>360&&tem&&c.p<60)w+=W('Jornadas acima de 6h devem ter pausa de pelo menos 1h.');
+ if(c.d>360&&h.semPausa)w+=W('Jornada acima de 6h sem pausa.');
+ if(c.d>240&&c.d<=360&&(h.semPausa||tem&&c.p<15))w+=W('Jornadas acima de 4h e até 6h devem ter pausa de 15 minutos.');
+ if(tem&&c.p>120)w+=W('Pausa acima de 2h só é permitida com acordo escrito ou convenção coletiva.');
+ return w}
 function limInfo(h){const d=h.vig||S.vig||S.emp.inicio||'',lm=d>='2027-12-16'?2400:d>='2026-12-16'?2520:2640,c=calc(h);if(!c||!hOK(h)||c.w<=0)return null;return{lm,w:c.w,ok:c.w<=lm,d}}
 function limBox(h){const L=limInfo(h);if(!L)return'';return L.ok?`<div class="sum okk" role="status"><b>Tudo certo com o cadastro deste horário:</b> ${hm(L.w)} por semana, dentro do limite de ${L.lm/60}h${L.d?' para a vigência a partir de '+dt(L.d):''}.</div>`:`<div class="sum wn" role="alert"><b>Atenção:</b> este horário soma ${hm(L.w)} por semana, acima do limite de ${L.lm/60}h${L.d?' para a vigência a partir de '+dt(L.d):''}. Confirme com o seu contador ou jurídico antes de seguir.</div>`}
 function cfgErr(h){{const fe=fechErr(h);if(fe)return fe}if(h.hx=='alterar'&&!(nI(h.hx1,50,300)&&nI(h.hx2,50,300)))return'Informe os percentuais de hora extra entre 50% e 300% (o mínimo legal é 50%).';if(h.art58===false&&!(nI(h.tolE,0,60)&&nI(h.tolF,0,60)&&nI(h.limE,0,60)&&nI(h.limF,0,60)))return'Informe as tolerâncias em minutos inteiros, de 0 a 60.';return''}
@@ -409,8 +416,7 @@ function pv_d(h){const c=calc(h),ix=S.hor.indexOf(h);
   const cells=h.semPausa?ce(i,'ent',s.ent)+ce(i,'sai',s.sai)+'<td></td><td></td>':ce(i,'ent',s.ent)+ce(i,'p1',s.p1)+ce(i,'p2',s.p2)+ce(i,'sai',s.sai);
   return `<tr><td class="dn">${n}<br><select data-l="h" data-i="${ix}" data-k="dia" data-d="${i}">${Object.keys(TP).map(o=>`<option value="${o}"${t==o?' selected':''}>${TP[o]}</option>`).join('')}</select>${ab}</td>`+(t=='T'?cells+`<td class="c" id="cg${ix}_${i}">${hm(dur(h,i))}</td>`:`<td colspan="4" class="${t}">${TP[t]}</td><td class="c">00:00</td>`)+`<td class="ac">${act}</td></tr>`}).join('');
  let w=hSeq(h)?`<div class="msg" role="alert">${hSeq(h)}</div>`:'';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
-  if(c.d>360&&!h.semPausa&&h.p1&&h.p2&&c.p<60)w+='<div class="sum wn">Jornadas acima de 6h costumam ter pausa de pelo menos 1h. Confira.</div>';
-  if(c.d>360&&h.semPausa)w+='<div class="sum wn">Jornada acima de 6h sem pausa. Confira.</div>';
+  w+=pauseWarn(h,c);
   w+=limBox(h)}
  return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="hint" style="margin:0 0 8px">Dica: clique num horário da tabela para alterar só aquele dia (ex.: sexta mais curta).</div><table class="gr"><tr><th></th><th>Entrada 1</th><th>Saída 1</th><th>Entrada 2</th><th>Saída 2</th><th>Carga</th><th class="ac">Ações</th></tr>${rows}<tr class="tot"><td class="dn">Total semanal</td><td colspan="4"></td><td class="c" id="tt${ix}">${c?hm(c.w):'00:00'}</td><td class="ac"></td></tr></table><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div>${w}${tip(h)}`}
 const vgn=(h,i)=>h.vigP?`Data própria deste horário. <button type="button" class="lk" data-a="vigr" data-i="${i}">Voltar a seguir a data de início da empresa (${dt(S.emp.inicio)||'não informada'})</button>`:'Segue a data de início da empresa. Se a empresa mudar essa data, este horário acompanha.';
@@ -587,8 +593,7 @@ function pv_m(h){const c=calc(h),ix=S.hor.indexOf(h);
  const ci=(j,key,v)=>`<input class="ce" type="time" data-l="ce" data-i="${ix}" data-d="${j}" data-k="${key}" value="${esc(v)}" aria-label="${key}">`;
  const rows=DN.map((n,i)=>{const t=h.dias[i],s=eff(h,i),ov=!!(h.ov&&h.ov[i]);return `<div class="dy ${t}"><div class="dh"><b>${n}${ov?' <span class="df">diferente</span>':''}</b><select data-l="h" data-i="${ix}" data-k="dia" data-d="${i}">${Object.keys(TP).map(o=>`<option value="${o}"${t==o?' selected':''}>${TP[o]}</option>`).join('')}</select></div>`+(t=='T'?`<div class="dt">${h.semPausa?ci(i,'ent',s.ent)+ci(i,'sai',s.sai):ci(i,'ent',s.ent)+ci(i,'p1',s.p1)+ci(i,'p2',s.p2)+ci(i,'sai',s.sai)}<em id="cg${ix}_${i}">${hm(dur(h,i))}</em></div><div class="dnb">${ov?`<button type="button" class="lk" data-a="rsd" data-i="${ix}" data-d="${i}">↺ restaurar</button>`:''}<button type="button" class="lk" data-a="cpd" data-i="${ix}" data-d="${i}">⧉ copiar para todos</button></div>`:`<div class="dt off">${TP[t]} · 00:00</div>`)+'</div>'}).join('');
  let w=hSeq(h)?`<div class="msg" role="alert">${hSeq(h)}</div>`:'';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
-  if(c.d>360&&!h.semPausa&&h.p1&&h.p2&&c.p<60)w+='<div class="sum wn">Jornadas acima de 6h costumam ter pausa de pelo menos 1h. Confira.</div>';
-  if(c.d>360&&h.semPausa)w+='<div class="sum wn">Jornada acima de 6h sem pausa. Confira.</div>';
+  w+=pauseWarn(h,c);
   w+=limBox(h)}
  return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="dys">${rows}</div><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div>${w}${tip(h)}`}
 const ASD=$('#rs').parentNode;function place(){MQ.matches?$('#s0').appendChild($('#rs')):ASD.appendChild($('#rs'))}place();
