@@ -2,31 +2,73 @@
 
 Ferramenta self-service em **um único HTML** (JS puro, PT-BR). O cliente define horários e funcionários da redução de jornada 5x2 (EC 141/2026: 44h para 42h) e o arquivo gera um Excel (abas Cliente, Horários criados, Funcionários) e um CSV de importação, que o suporte replica em RHiD, iPonto Plus, Secullum Ponto Offline ou Secullum RH.
 
+Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folha).
+
 ## Arquivos
-- `Escala_5x2_fonte.html`: código-fonte editável (sem PDFs, cerca de 170 KB).
-- `build_embed.py`: lê o fonte, incorpora os 4 PDFs de apoio em base64 (`pdfd-rhid|iponto|sof|srh`) e grava o HTML final (cerca de 14,8 MB). Ajuste `src`, `dst` e a pasta dos PDFs (`Material_de_apoio-*.pdf`). Contém asserts de strings exatas do fonte: se mudar esses trechos, atualize o script.
+- `Escala_5x2_fonte.html`: código-fonte editável (sem PDFs, cerca de 200 KB).
+- `build_embed.py`: incorpora os 4 PDFs de apoio em base64 (`pdfd-rhid|iponto|sof|srh`) e grava o HTML final (cerca de 29,6 MB com os PDFs atuais de `pdfs/`, 22 MB).
+  - Uso: `python3 build_embed.py [fonte.html] [saida.html] [pasta_dos_pdfs]`. Padrões: o fonte, `dist/Escala_5x2_Assistente_RealPonto.html` e `pdfs/`.
+  - Para com mensagem clara se faltar PDF. Contém asserts de strings exatas do fonte: se mudar esses trechos, atualize o script.
+- `tests/`: suíte reutilizável (veja Testes). `shots/`, `dist/` e `tests/out/` são gerados e ficam fora do git.
+- `CORRECOES.md`: problema, causa, correção, teste e resultado de cada item corrigido. `AUDITORIA.md`: auditoria inicial.
 
 ## Arquitetura
-- Estado global `S` salvo em `localStorage['e52b']`: `emp{empresa,resp,contato,inicio,sis,bh,bhok,ac,obs}`, `vig`, `hor[]`, `fun[{mat,nome,h}]`, `act`, `max`, `done`, `fname`. A leitura normaliza estados antigos ou corrompidos.
-- Horário: `{fin,pg,id,apelido,ent,p1,p2,sai,semPausa,almoco('Livre'|'Compensado'),fech,tolE,tolF,hx,hx1,hx2,vig,dias[7]('T'|'F'|'E'),ov{dia:{ent,p1,p2,sai}}}`. `ov` guarda horário diferente por dia.
-- 3 etapas (Empresa, Horários, Conferir): seções `#s0 #s1 #s2`, containers `#c0 #c1 #c2`, render por `rs(i)`. Wizard por horário: Grade, Configuração, Funcionários.
-- Responsivo no mesmo arquivo: `MQ=matchMedia('(max-width:820px)')`; `nav/show/pv` despacham para `*_d` (desktop) e `*_m` (mobile).
-- Seletor customizado `.cs` (ignorado em pointer:coarse). Confirmações usam `askC()` (não usar `confirm()`: bloqueado em visualizadores).
-- XLSX escrito à mão (CRC32 + zip), CSV com `;` e BOM; leitor de xlsx via `DecompressionStream('deflate-raw')`.
+- Estado global `S` salvo em `localStorage['e52b']`:
+  - `emp{empresa,resp,contato,inicio,sis,bh,bhok,ac,obs}`, `vig`, `hor[]`, `fun[{mat,nome,h}]`;
+  - `act`, `max`, `done`, `fname`, `gsig` (assinatura dos dados na última geração: se mudarem, `done` volta a 0 e o Conferir pede para gerar de novo).
+- Leitura: `normS()` normaliza estados antigos ou corrompidos (tipos, dias, ids repetidos, `ov`). Se precisou corrigir algo, guarda o texto original em `localStorage['e52b_bak']`. Falha ao gravar mostra o aviso `#svw`.
+- Horário:
+  - campos: `{fin,pg,id,apelido,ent,p1,p2,sai,semPausa,almoco('Livre'|'Compensado'),fech,tolE,tolF,limE,limF,art58,hx,hx1,hx2,vig,vigP,dias[7]('T'|'F'|'E'),ov{dia:{ent,p1,p2,sai}}}`;
+  - `ov` guarda horário diferente por dia;
+  - `vigP` marca data própria (senão a vigência segue `emp.inicio`);
+  - `art58` (padrão travado) usa a tolerância CLT 5/5 por marcação e 10/10 por dia.
+- 3 etapas (Empresa, Horários, Conferir): seções `#s0 #s1 #s2`, containers `#c0 #c1 #c2`.
+  - `rs(i)` redesenha (é um invólucro de `rs0(i)` que preserva o foco de quem usa teclado).
+  - Wizard por horário: Grade, Configuração, Funcionários.
+- Responsivo no mesmo arquivo: `MQ=matchMedia('(max-width:820px)')`.
+  - `nav/show/pv` despacham para `*_d` (desktop) e `*_m` (mobile).
+  - `mqc()` só redesenha quando o modo muda de fato, e nunca durante a impressão (`PRN`).
+- Campos de hora: `<input type=text data-tm>` com teclado numérico, nunca `type=time` (sem risco de AM/PM).
+  - `ptm()` aceita 8, 0800, 8:00, 8h30 e devolve `HH:MM`.
+  - Enquanto se digita, grava quando o texto já é hora válida. Ao sair ou com Enter, `tmCommit()` normaliza.
+  - Inválida esvazia o campo, com a mensagem `TMSG` ao lado. Enter na grade desce para o próximo dia.
+- Controles:
+  - seletor customizado `.cs` (ignorado em pointer:coarse), com ARIA listbox e teclado;
+  - confirmações usam `askC()` (não usar `confirm()`/`alert()`/`prompt()`: bloqueados em visualizadores);
+  - modais (`askC`, `#fim`, `#mat`, `#intro`) são diálogos: o foco entra, Tab fica preso, Escape fecha e o foco volta.
+- XLSX escrito à mão (CRC32 + zip; `xesc()` remove caracteres inválidos para XML; linha até 409). Leitor de xlsx via `DecompressionStream('deflate-raw')`.
+- CSV com `;`, BOM e CRLF. Campos que começam com `=`, `+`, `-`, `@`, tab ou CR ganham `'` na frente.
+- Sem dependências externas: nada de Google Fonts, CDN ou imagens remotas (fonte do sistema). Sem emojis na interface.
 
 ## Regras de negócio
-- Limite semanal pela data de início: 44h até 15/12/2026, 42h a partir de 16/12/2026, 40h a partir de 16/12/2027.
-- Fechamento padrão 03:00 (diurno) e 12:00 (noturno). DSR padrão. Hora extra padrão ou alterar (`hx1` dias úteis, `hx2` fim de semana/folga/feriado).
-- Matrícula única em toda a lista. Banco de horas Sim exige confirmar acordo/convenção (`bhok`).
+- Limite semanal pela vigência: 44h até 15/12/2026, 42h a partir de 16/12/2026, 40h a partir de 16/12/2027. Acima avisa; dentro mostra "Tudo certo" (prévia, Conferir e xlsx).
+- Ordem entrada < pausa < volta < saída (aceita virada da meia-noite), no padrão e nos dias diferentes. Bloqueia.
+- Fechamento padrão 03:00 (diurno) e 12:00 (noturno). Fechamento dentro da jornada bloqueia.
+- DSR padrão.
+- Hora extra padrão ou alterar (`hx1` dias úteis, `hx2` fim de semana/folga/feriado). Alterada: de 50% a 300%.
+- Pausa (CLT art. 71) e dias de trabalho diferentes de 5: só avisos.
+- Matrícula e nome obrigatórios. Matrícula única em toda a lista, comparada sem zeros à esquerda (0123 = 123).
+- Banco de horas Sim exige confirmar acordo/convenção (`bhok`).
+- Gerar revalida todas as etapas.
 - Sistemas aceitos: somente RHiD, iPonto Plus, Secullum Ponto Offline, Secullum RH.
 
 ## Pendências conhecidas
 - `MAIL` (e-mail de destino do envio) está vazio.
-- Falta um exemplo do formato de importação de cada sistema para ajustar o CSV.
-- Decidir entre seletores 24h próprios e `<input type=time>` (risco de AM/PM conforme idioma do navegador).
-- Arquivo final tem 14,8 MB por causa dos PDFs: considerar versão leve por sistema.
+- Falta um exemplo do formato de importação de cada sistema para ajustar o CSV. Conferir também se o `'` de proteção contra fórmula é aceito.
+- Arquivo final tem 29,6 MB por causa dos PDFs: considerar versão leve por sistema.
 - Logo é um SVG vetorizado a partir de imagem pequena; trocar pelo original da marca, se houver.
 - Revisar texto jurídico da introdução (datas, EC 141/2026, STF).
+- Campos de data usam o calendário do navegador (em navegador em inglês aparece mm/dd/aaaa).
+- Cabeçalho "No sistema ✔" da aba Funcionários do xlsx ainda usa U+2714.
 
 ## Testes
-Playwright (chromium) para fluxo completo e teste de cliques aleatórios; `openpyxl` para ler o xlsx gerado; `node --check` no script. Sempre validar desktop (1366x900) e mobile (390x844).
+Playwright (chromium) e Python 3 com `openpyxl`. Sempre rodar a suíte inteira depois de cada mudança.
+- `node tests/run.js` roda tudo em desktop (1366x900) e celular (390x844), uns 4 minutos.
+  - Começa com `node --check` no script extraído.
+  - Qualquer `pageerror`, `console.error` ou diálogo nativo reprova o teste.
+- `node tests/run.js --only <texto>` roda só os testes cujo arquivo ou nome contém o texto.
+- `node tests/run.js --html dist/Escala_5x2_Assistente_RealPonto.html` roda no build.
+- Versão anterior: `git show HEAD:Escala_5x2_fonte.html > /tmp/antes.html` e `--html /tmp/antes.html` (um teste novo deve falhar nela).
+- `node tests/shots.js <cenário...>` grava capturas em `shots/` (desktop e celular, escala 2). Com `HTML=/caminho/absoluto.html`, usa outro arquivo.
+- `node tests/perf.js` mede a lista com 600 funcionários.
+- O xlsx gerado é lido com `tests/xlsx_dump.py` (openpyxl) e o CSV com o módulo `csv` do Python.

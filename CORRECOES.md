@@ -53,6 +53,58 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_10_importar.js` (colagem com 10 casos, csv com cabeçalho em outra ordem e vírgula no nome, xlsx com matrícula numérica).
 - **Resultado:** os testes passam; na versão anterior os 3 falham.
 
+## M1. Virada do dia (fechamento) dentro da jornada (commit db54d1a)
+- **Problema:** o fechamento (03:00 diurno ou 12:00 noturno) podia cair entre a entrada e a saída. O sistema de ponto dividiria as marcações do mesmo turno em duas linhas do cartão.
+- **Correção:** `fechIn()`/`fechErr()` conferem todos os dias de trabalho, no horário padrão e nos dias diferentes. Se o fechamento escolhido cai dentro da jornada, o passo 2 não avança e o arquivo não é gerado. A mensagem indica a outra opção de fechamento ou, se nenhuma serve, pede para confirmar o horário com a RealPonto.
+- **Teste:** `t_11_fechamento.js` (M1, 2 cenários):
+  - tabela de casos: diurno, noturno, madrugada e dia diferente;
+  - noturno com fechamento diurno não avança e não gera.
+
+## Limite semanal (commit 9814088)
+- **Pedido:** avisar quando o horário passa do limite e confirmar quando está dentro.
+- **Correção:** `limInfo()`/`limBox()` usam o limite da vigência do horário: 44h até 15/12/2026, 42h a partir de 16/12/2026 e 40h a partir de 16/12/2027. Só avisa, não bloqueia.
+  - Dentro do limite: "Tudo certo com o cadastro deste horário" (verde).
+  - Acima: "Atenção", com o total e o limite, pedindo confirmação com o contador ou jurídico.
+  - Aparece na prévia, no Conferir e no xlsx (linhas "Limite semanal" e "Situação").
+- **Teste:** `t_12_limite.js`:
+  - 42h mostra "tudo certo"; 43h mostra o aviso; o xlsx traz a situação;
+  - 44h até 15/12/2026 e 40h a partir de 16/12/2027.
+
+## M2. Dias de trabalho diferentes de 5 (commit 9814088)
+- **Problema:** o aviso aparecia só na prévia do horário.
+- **Correção:** aparece também no Conferir. Só avisa (decisão: avisar).
+- **Teste:** `t_12_limite.js` (M2).
+
+## Pausa, CLT art. 71 (commit e7560ad)
+- **Problema:** os avisos de pausa cobriam só a jornada acima de 6h, e o código estava repetido no desktop e no celular.
+- **Correção:** `pauseWarn()`, um só código para os dois. Só avisos, nos casos:
+  - jornada acima de 6h com pausa menor que 1h;
+  - jornada acima de 6h sem pausa;
+  - jornada acima de 4h e até 6h sem pausa de 15 minutos;
+  - pausa acima de 2h (só com acordo escrito ou convenção coletiva).
+- **Teste:** `t_05_calculo.js` (avisos do art. 71, sem bloquear).
+
+## M3. Remover horário sem confirmação (commit 8b8cb00)
+- **Problema:** "Remover" apagava na hora o horário e os funcionários vinculados a ele.
+- **Correção:** confirmação com `askC()`, que diz quantos funcionários serão removidos. Cancelar mantém tudo.
+- **Teste:** `t_14_lista.js` (M3).
+
+## M4. Busca de funcionários valia para todos os horários (commit c72b912)
+- **Problema:** o texto digitado na busca de um horário escondia funcionários dos outros horários. O campo de busca também podia sumir com a busca ainda ativa, deixando a lista escondida sem explicação.
+- **Correção:** a busca pertence ao horário onde foi digitada (`QFH`). O campo continua visível enquanto houver busca ativa.
+- **Teste:** `t_14_lista.js` (M4).
+
+## B12. build_embed.py com caminhos fixos de outra máquina (commit 479f5ec)
+- **Problema:** o script usava caminhos absolutos (`/home/claude/...`, `/mnt/user-data/...`) e não conferia os PDFs.
+- **Correção:**
+  - caminhos relativos à pasta do script, com argumentos opcionais: `python3 build_embed.py [fonte.html] [saida.html] [pasta_dos_pdfs]`, com padrões `Escala_5x2_fonte.html`, `dist/` e `pdfs/`;
+  - para com mensagem clara se um PDF falta ou não é PDF;
+  - mostra o tamanho final.
+- **Teste:** `t_13_material.js`. No fonte, confere os links para a pasta de materiais. No build:
+  - os 4 PDFs abrem no visualizador;
+  - o download entrega um PDF;
+  - o foco funciona pelo teclado.
+
 ## M5. "Selecionar todos" marcava quem estava escondido pela busca
 - **Problema:** com a busca "maria", "Selecionar todos" marcava também os funcionários escondidos, e "Mover"/"Remover" em lote atingia pessoas que o cliente não via.
 - **Causa:** o handler `selall` percorria todos os funcionários do horário, sem olhar a busca.
