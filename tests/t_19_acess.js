@@ -127,10 +127,43 @@ module.exports.push(
       await p.focus('[data-a=wb][data-i="0"]'); await p.keyboard.press('Enter');
       eq([await p.evaluate(() => S.hor[0].pg), await foco(p)], [2, 'wb:0'], 'Voltar');
       await p.focus('[data-a=wn][data-i="0"]'); await p.keyboard.press('Enter');
-      // remover um funcionário pelo teclado: o foco vai para o "remover" que ocupa a mesma posição
-      await p.focus('#c1 .fr [data-a=rf]'); const gi = await p.evaluate(() => document.activeElement.dataset.i);
+      // remover um funcionário pelo teclado: o foco vai para a caixa de seleção da linha que ficou na mesma posição,
+      // e não para o "remover" dela (outro Enter apagaria o funcionário seguinte, sem confirmação)
+      const caixa = () => p.evaluate(() => { const a = document.activeElement; return a.matches('#c1 .fr input.sk') ? 'caixa: ' + S.fun[+a.dataset.i].nome : a.tagName + '.' + a.className; });
+      const qtd = () => p.evaluate(() => S.fun.filter(f => f.nome || f.mat).length);
+      eq(await p.evaluate(() => [...document.querySelectorAll('#c1 .fr input.sk')].map(c => S.fun[+c.dataset.i].nome)), ['Maria Conceição', 'João Ávila', 'Novo Nome'], 'lista');
+      await p.focus('#c1 .fr [data-a=rf]'); await p.keyboard.press('Enter');
+      eq([await qtd(), await caixa()], [2, 'caixa: João Ávila'], 'removida a primeira linha: foco na caixa da linha que ficou no lugar');
       await p.keyboard.press('Enter');
-      eq([await p.evaluate(() => S.fun.length), await foco(p)], [2, 'rf:' + gi], 'remover funcionário');
+      eq(await qtd(), 2, 'Enter de novo não remove ninguém');
+      // a última linha: o foco vai para a que passou a ser a última; lista vazia: pergunta do passo
+      await p.evaluate(() => [...document.querySelectorAll('#c1 .fr')].pop().querySelector('[data-a=rf]').focus()); await p.keyboard.press('Enter');
+      eq([await qtd(), await caixa()], [1, 'caixa: João Ávila'], 'removida a última linha: foco na nova última');
+      await p.focus('#c1 .fr [data-a=rf]'); await p.keyboard.press('Enter');
+      eq([await qtd(), await foco(p)], [0, 'q'], 'lista vazia: foco na pergunta do passo');
+    },
+  },
+  {
+    name: 'M12d: remover pelo teclado na lista do horário (com outro horário intercalado) e na lista "sem horário": o foco fica na mesma lista, nunca num ✕',
+    fn: async ({ open }) => {
+      const { H } = require('./lib');
+      const s = base(); s.hor.push(H({ id: '2', apelido: 'Outro' }));
+      s.fun = [{ mat: '1', nome: 'Órfão A', h: '9' }, { mat: '2', nome: 'Bia', h: '1' }, { mat: '3', nome: 'Xavier', h: '2' }, { mat: '4', nome: 'Caio', h: '1' }, { mat: '5', nome: 'Órfão C', h: '9' }, { mat: '6', nome: 'Ana', h: '1' }];
+      s.hor[0] = H({ fin: false, pg: 3 }); s.act = 0; s.max = 1;
+      const { p } = await open({ state: s });
+      const onde = () => p.evaluate(() => { const a = document.activeElement, r = a.closest('.fr,.orr'); return [a.matches('input.sk') ? 'caixa' : a.matches('.cs-b,select') ? 'horário' : a.dataset.a || a.tagName, (a.closest('#orf,[id^=wc]') || {}).id || '-', r ? S.fun[+r.querySelector('[data-i]').dataset.i].nome : '']; });
+      const nomes = () => p.evaluate(() => S.fun.map(f => f.nome).join(','));
+      // lista "sem horário": o foco vai para o horário do próximo dela (antes ia para o ✕ da Bia, na lista do horário aberto)
+      await p.focus('#orf [data-a=rf]'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+      eq([await nomes(), await onde()], ['Bia,Xavier,Caio,Órfão C,Ana', ['horário', 'orf', 'Órfão C']], 'removido o Órfão A');
+      await p.keyboard.press('Enter'); await p.keyboard.press('Escape'); await p.waitForTimeout(50);
+      eq(await nomes(), 'Bia,Xavier,Caio,Órfão C,Ana', 'Enter de novo não remove ninguém');
+      // lista do horário 1 (Bia, Caio, Ana), com o Xavier, do horário 2, entre eles no cadastro
+      await p.focus('#wc0 .fr [data-a=rf]'); await p.keyboard.press('Enter'); await p.waitForTimeout(50);
+      eq([await nomes(), await onde()], ['Xavier,Caio,Órfão C,Ana', ['caixa', 'wc0', 'Caio']], 'removida a Bia: foco na caixa do Caio');
+      // o último "sem horário": a lista some e o foco vai para o título da etapa
+      await p.focus('#orf [data-a=rf]'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+      eq([await nomes(), await onde()], ['Xavier,Caio,Ana', ['H2', '-', '']], 'removido o último sem horário');
     },
   },
   {

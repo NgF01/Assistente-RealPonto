@@ -275,3 +275,19 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Ficou de fora, para você decidir:** o cabeçalho "No sistema ✔" da aba Funcionários do xlsx (é o arquivo que o suporte usa, não a tela).
 - **Teste:** `t_23_emoji.js`. Junta o texto visível e os rótulos de todas as etapas, dos 3 passos do horário, do material de apoio e, no build, do visualizador, e não encontra nenhum caractere com a propriedade Unicode `Emoji` (fora ASCII, ©, ® e ™).
 - **Resultado:** o teste novo falha na versão anterior (✔ no fonte; ⬇, ↗ e 💡 no build); suíte completa com 150 de 150 no fonte, sem erros no navegador; no build, os testes do visualizador, de dependências externas e de emojis passam no desktop e no celular.
+
+## M12d (ajuste). Remover funcionário pelo teclado
+- **Problema:** a M12d devolvia o foco ao mesmo botão depois de redesenhar. Ao remover um funcionário pelo ✕ com o teclado, o foco ia para o ✕ de quem passava a ocupar o mesmo índice do cadastro. Outro Enter apagava esse funcionário, sem confirmação.
+- **Agravante:** na lista "funcionários sem horário", com um horário aberto, esse ✕ podia ser o de um funcionário de outra lista (na versão anterior, o da Bia, no horário 1, depois de remover o Órfão A).
+- **Causa:** o foco era procurado pelo índice do funcionário no cadastro, que não é a posição na tela quando há funcionários de outros horários entre eles, lista ordenada ou busca ativa.
+- **Correção (`rs()`):** antes de redesenhar, guarda a lista (a do horário ou a "sem horário") e a posição visível da linha. Depois, o foco vai para a linha que ficou nessa posição na mesma lista (ou para a nova última):
+  - na lista do horário: a caixa de seleção (nela, Enter não faz nada e Espaço só marca);
+  - na lista "sem horário": o seletor de horário;
+  - lista vazia: a pergunta do passo, ou o título da etapa se a lista "sem horário" sumiu.
+- **Teste:** `t_19_acess.js`, dois testes M12d:
+  - primeira linha, Enter de novo, última linha e lista vazia;
+  - outro horário intercalado no cadastro e lista "sem horário" com o horário aberto.
+- **Resultado:**
+  - os dois testes falham na versão anterior: foco no ✕ (`BUTTON.x`) e, na lista "sem horário", no ✕ da Bia (`rf`, `wc0`);
+  - suíte completa no fonte: 152 de 152, sem erros no navegador;
+  - no build: os testes de foco e do material de apoio passam.
