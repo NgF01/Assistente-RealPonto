@@ -56,3 +56,54 @@ module.exports.push({
     eq(sem, [], 'seletores sem nome');
   },
 });
+// M12c: modais
+const dlg = (p, sel) => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const h = e.getAttribute('aria-labelledby'); return { role: e.getAttribute('role'), modal: e.getAttribute('aria-modal'), nome: h && document.getElementById(h) ? document.getElementById(h).textContent.trim() : null, dentro: e.contains(document.activeElement) }; }, sel);
+const ativo = p => p.evaluate(() => { const a = document.activeElement; return a ? (a.id ? '#' + a.id : a.dataset && a.dataset.cf ? 'cf' + a.dataset.cf : a.dataset && a.dataset.a ? 'a:' + a.dataset.a : a.tagName) : null; });
+module.exports.push(
+  {
+    name: 'M12c: askC é diálogo, foca Cancelar, Tab fica dentro, Escape cancela e o foco volta ao botão',
+    fn: async ({ open }) => {
+      const s = base(); s.max = 1; s.hor.push(require('./lib').H({ id: '2', apelido: 'Turno' }));
+      const { p } = await open({ state: s });
+      await p.focus('[data-a=rh][data-i="1"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+      eq(await dlg(p, '.fimw.on'), { role: 'dialog', modal: 'true', nome: 'Confirmar', dentro: true }, 'diálogo');
+      eq(await ativo(p), 'cf0', 'foco em Cancelar');
+      await p.keyboard.press('Tab'); eq(await ativo(p), 'cf1', 'Tab vai a Confirmar');
+      await p.keyboard.press('Tab'); eq(await ativo(p), 'cf0', 'Tab volta ao início (preso)');
+      await p.keyboard.press('Shift+Tab'); eq(await ativo(p), 'cf1', 'Shift+Tab vai ao fim');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(50);
+      eq(await p.evaluate(() => [!!document.querySelector('.fimw.on'), S.hor.length]), [false, 2], 'Escape cancela');
+      eq(await p.evaluate(() => document.activeElement.matches('[data-a=rh][data-i="1"]')), true, 'foco volta ao botão Remover');
+    },
+  },
+  {
+    name: 'M12c: modal de conclusão é diálogo com foco dentro; Escape fecha e o foco volta ao Gerar',
+    fn: async ({ open }) => {
+      const { download } = require('./lib');
+      const { p } = await open({ state: base() });
+      await p.evaluate(() => show(2)); await p.waitForTimeout(50);
+      await p.focus('#c2 [data-a=gen]');
+      await download(p, () => p.keyboard.press('Enter')); await p.waitForTimeout(150);
+      eq(await dlg(p, '#fim'), { role: 'dialog', modal: 'true', nome: 'Tudo pronto, Ana!', dentro: true }, 'diálogo');
+      for (let k = 0; k < 12; k++) { await p.keyboard.press('Tab'); assert(await p.evaluate(() => document.querySelector('#fim').contains(document.activeElement)), 'Tab saiu da modal'); }
+      await p.keyboard.press('Escape'); await p.waitForTimeout(50);
+      eq(await p.evaluate(() => [document.querySelector('#fim').classList.contains('on'), document.activeElement.matches('#c2 [data-a=gen]')]), [false, true], 'fecha e devolve o foco');
+    },
+  },
+  {
+    name: 'M12c: material de apoio e orientações são diálogos; Escape fecha e devolve o foco',
+    fn: async ({ open }) => {
+      const { p } = await open({ state: base() });
+      await p.focus('#pdf'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+      eq(await dlg(p, '#mat'), { role: 'dialog', modal: 'true', nome: 'Qual é o seu sistema de ponto?', dentro: true }, 'material');
+      for (let k = 0; k < 8; k++) { await p.keyboard.press('Tab'); assert(await p.evaluate(() => document.querySelector('#mat').contains(document.activeElement)), 'Tab saiu do material'); }
+      await p.keyboard.press('Escape'); await p.waitForTimeout(50);
+      eq([await p.evaluate(() => document.querySelector('#mat').classList.contains('on')), await ativo(p)], [false, '#pdf'], 'material fechado');
+      await p.focus('#oi'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+      const d = await dlg(p, '#intro');
+      eq([d.role, d.modal, d.dentro, !!d.nome], ['dialog', 'true', true, true], 'orientações');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(80);
+      eq([await p.evaluate(() => getComputedStyle(document.querySelector('#intro')).display), await ativo(p)], ['none', '#oi'], 'orientações fechadas');
+    },
+  },
+);

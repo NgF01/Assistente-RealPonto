@@ -21,6 +21,14 @@ module.exports = [
         assert(head[1] > 100000, 'PDF com tamanho plausível');
         await p.click('#vbk');
       }
+      // M12c: pelo teclado, o foco acompanha a troca de painel dentro da modal e volta ao botão ao fechar
+      await p.click('#mx'); await p.focus('#pdf'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+      await p.focus('[data-pdf=sof]'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+      eq(await p.evaluate(() => document.activeElement.id), 'vwr', 'foco no visualizador');
+      await p.keyboard.press('Tab');
+      assert(await p.evaluate(() => document.querySelector('#mat').contains(document.activeElement)), 'Tab dentro da modal');
+      await p.keyboard.press('Escape'); await p.waitForTimeout(60);
+      eq(await p.evaluate(() => [document.querySelector('#mat').classList.contains('on'), document.activeElement.id]), [false, 'pdf'], 'Escape fecha e devolve o foco');
     },
   },
 ];

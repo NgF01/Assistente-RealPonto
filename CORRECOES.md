@@ -142,3 +142,15 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - com a lista aberta: setas, Home e End movem o item ativo (`aria-activedescendant`, com destaque visual), Enter ou Espaço escolhem, e Escape ou Tab fecham sem mudar;
   - os seletores do tipo do dia ganharam o `aria-label` "Segunda-feira: tipo do dia".
 - **Teste:** `t_19_acess.js` (M12b: atributos e teclado; nenhum seletor visível sem nome em todas as etapas).
+
+### M12c. Modais
+- **Problema:** `askC`, a modal de conclusão, o material de apoio e as orientações não tinham `role="dialog"`. O foco ficava no `BODY`, o Tab saía para a página de trás, e Escape não fechava o `askC` nem a conclusão.
+- **Correção:** um mecanismo único detecta, por observação do DOM, quando cada modal abre ou fecha. Assim vale para qualquer caminho, inclusive o visualizador de PDF injetado pelo `build_embed.py`. Ao abrir:
+  - `role="dialog"`, `aria-modal` e `aria-labelledby` (o título);
+  - o foco entra: no `askC`, vai para "Cancelar" (opção segura); nas demais, para o conteúdo;
+  - Tab e Shift+Tab ficam dentro;
+  - Escape fecha (no `askC`, equivale a Cancelar);
+  - ao fechar, o foco volta ao botão que abriu, ou ao equivalente se a tela foi redesenhada;
+  - se um painel interno troca (escolher o sistema abre o visualizador), o foco vai para o painel visível.
+- **Teste:** `t_19_acess.js` (M12c, 3 cenários) e `t_13_material.js` (fluxo do visualizador no build, pelo teclado).
+- **Resultado:** os testes passam; na versão anterior os 3 falham.
