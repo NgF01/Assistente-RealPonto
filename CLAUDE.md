@@ -39,6 +39,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - confirmações usam `askC()` (não usar `confirm()`/`alert()`/`prompt()`: bloqueados em visualizadores);
   - modais (`askC`, `#fim`, `#mat`, `#intro`) são diálogos: o foco entra, Tab fica preso, Escape fecha e o foco volta.
 - XLSX escrito à mão (CRC32 + zip; `xesc()` remove caracteres inválidos para XML; linha até 409). Leitor de xlsx via `DecompressionStream('deflate-raw')`.
+  - Fontes e estilos em `XFO`/`XXF` (a posição é o índice do estilo na célula).
+  - A altura da linha é a maior entre a pedida em `sp(...)` e a que o texto precisa (`xht`: quebra por palavra na largura das colunas e na fonte do estilo). Ao mudar textos ou larguras, rode `t_24`.
 - CSV com `;`, BOM e CRLF. Campos que começam com `=`, `+`, `-`, `@`, tab ou CR ganham `'` na frente.
 - Sem dependências externas: nada de Google Fonts, CDN ou imagens remotas (fonte do sistema). Sem emojis na interface.
 
@@ -74,3 +76,4 @@ Playwright (chromium) e Python 3 com `openpyxl`. Sempre rodar a suíte inteira d
 - `node tests/shots.js <cenário...>` grava capturas em `shots/` (desktop e celular, escala 2). Com `HTML=/caminho/absoluto.html`, usa outro arquivo.
 - `node tests/perf.js` mede a lista com 600 funcionários.
 - O xlsx gerado é lido com `tests/xlsx_dump.py` (openpyxl) e o CSV com o módulo `csv` do Python.
+- `tests/xlsx_texto.py` confere se o texto de cada célula do xlsx cabe (métricas da Arial, margens do Excel).

@@ -345,7 +345,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - Build: `t_21` com 15 de 15.
   - Capturas `shots/mask-*.png`: "000000" na Entrada de segunda mostra 00:00 com carga 16:24; "17" na Saída de terça mostra "17:" ainda com o foco.
 
-## Extra. Limite semanal e avisos da prévia desatualizados durante a edição na grade
+## Extra. Limite semanal e avisos da prévia desatualizados durante a edição na grade (commit 04702b6)
 - **Problema (encontrado na captura da máscara):** ao editar uma célula da grade e passar para outra, o quadro da prévia continuava "Tudo certo com o cadastro deste horário: 42:00 por semana", com o total já em 49:36 ou 50:00. O aviso de ordem e o de pausa também ficavam com o valor antigo.
 - **Causa:**
   - enquanto se digita na grade, o tratador de `input` atualiza só a carga do dia, o total e o resumo;
@@ -367,4 +367,39 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - a captura `mask` mostra o aviso de 49:36.
   - Suíte inteira no fonte: 161 de 161 (3 min 40 s).
   - Build: `t_12` com 9 de 9.
+
+## Extra. Texto cortado no xlsx (altura de linha fixa)
+- **Problema (encontrado ao abrir o xlsx no LibreOffice):**
+  - em Horários criados, "5 min por marcação" quebrava em 2 linhas numa linha de 22 pt e ficava cortado em cima e embaixo;
+  - em Funcionários, o cabeçalho "Fechamento" quebrava no meio da palavra ("Fechament / o");
+  - com dados comuns, outros textos também passavam de uma linha em linhas de altura fixa:
+    - a jornada com "(+ dias diferentes)";
+    - um horário com 3 dias de folga ("Seg: Folga | Sáb: Extra | Dom: Folga");
+    - nomes longos, apelido longo e observações em várias linhas.
+- **Causa:** cada linha tinha altura fixa (22 ou 24 pt), escolhida para uma linha de texto. Só "Observações" estimava a altura, pelo número de caracteres, sem contar as quebras de linha.
+- **Correção:**
+  - fontes e estilos do xlsx ficam em `XFO`/`XXF`, usados no `styles.xml` (que saiu idêntico byte a byte) e na estimativa de altura;
+  - o construtor `sp` usa a maior entre a altura pedida e a que o texto precisa (`xht`):
+    - quebra por palavra na largura das colunas mescladas, na fonte do estilo;
+    - larguras de Arial um pouco acima das reais;
+    - 1,25 × o tamanho da fonte por linha;
+  - colunas um pouco mais largas, para os cabeçalhos caberem numa linha: Funcionários G 18→20, H 12→14 e I 13→15; Cliente F 16→17.
+- **Teste:** `t_24_xlsx_cabe.js`, com o checador novo `tests/xlsx_texto.py`:
+  - o checador usa as métricas da Arial e margens do Excel, e lê o xlsx com openpyxl;
+  - aponta texto que não cabe na altura da linha e palavra quebrada no meio;
+  - um teste com o horário padrão;
+  - outro com:
+    - tolerância personalizada;
+    - dias diferentes;
+    - 3 folgas;
+    - nome, empresa e apelido longos;
+    - observações em 3 linhas.
+- **Resultado:**
+  - os dois testes falham na versão anterior;
+  - com o horário padrão, só a linha de tolerâncias mudou de altura (22 para 33 pt);
+  - nos dados longos, mudaram só as linhas cujo texto ocupa mais de uma linha;
+  - os valores das células são os mesmos;
+  - conferido na renderização do LibreOffice: tolerância inteira, cabeçalhos numa linha, linhas longas com espaço.
+  - Suíte inteira no fonte: 165 de 165 (3 min 46 s).
+  - Build: os testes com "xlsx" no nome, 23 de 23; `t_04`, 7 de 7.
 
