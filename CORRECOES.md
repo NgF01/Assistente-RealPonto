@@ -1,0 +1,54 @@
+# Correções (Etapa 2)
+
+Cada item traz: problema, causa, correção, teste que prova e resultado. Os testes ficam em `tests/` e rodam com `node tests/run.js` (desktop 1366x900 e mobile 390x844; qualquer `pageerror`, `console.error` ou `alert/confirm/prompt` reprova o teste).
+
+## C2. Gerar arquivo sem revalidar (commit f71407f)
+- **Problema:** depois de chegar ao Conferir, era possível editar e deixar um horário incompleto, apagar o nome da empresa etc., e "Gerar" falhava (`Cannot read properties of null`) ou exportava dados inválidos.
+- **Causa:** `gen()` e `csv()` não chamavam `check()`; o stepper permite voltar ao Conferir sem passar pelo "Continuar".
+- **Correção:** `preGen()` roda `check(0)` e `check(1)` antes de gerar o xlsx e o csv; se houver pendência, mostra a mensagem com um botão para a etapa. O Conferir mostra a pendência no topo.
+- **Teste:** `t_04_gerar.js` (3 cenários) e `t_03_aleatorio.js` (a semente 2026 achava o erro sozinha).
+- **Resultado:** os testes passam; na versão anterior o primeiro cenário falha.
+
+## C1. Ordem entrada/pausa/saída não validada (commit a1308dc)
+- **Problema:** uma pausa invertida gerava carga "-14:-36" no xlsx; uma pausa depois da saída e entrada = saída eram aceitas.
+- **Causa:** `hOK()` só verificava se os campos estavam preenchidos; `dur()` subtraía a pausa sem conferir a posição; `hm()` não tratava negativos.
+- **Correção:** `seqErr()`/`hSeq()` medem tudo a partir da entrada (aceitam a virada da meia-noite) e exigem entrada < saída para pausa < volta < saída, no padrão e em cada dia diferente. Com erro, aparece um aviso vermelho na prévia e o horário não avança, não conclui e não gera. `hm()` passa a formatar negativos.
+- **Teste:** `t_05_calculo.js` (tabela de casos com noturno e pausa na meia-noite; passo 1; dia diferente; estado salvo).
+- **Resultado:** os testes passam.
+
+## C3. Data de início alterada não propagava (commit 86a877d)
+- **Problema:** com o início mudado de 01/12 para 20/12, o xlsx dizia "horários valem a partir de 01/12" e o limite semanal usado era 44h, e não 42h.
+- **Causa:** `S.vig` e `h.vig` eram gravados uma única vez.
+- **Correção:** `syncVig()` mantém `S.vig` igual à data de início e os horários sem data própria (`vigP=false`) acompanham a mudança. Alterar a data no passo 3 marca a data como própria, e um link volta a seguir a empresa. Estados antigos: data igual à vigência antiga segue a empresa; data diferente vira data própria.
+- **Teste:** `t_06_vigencia.js`.
+- **Resultado:** os testes passam; na versão anterior o teste principal falha.
+
+## C4. Hora extra vazia virava 0% e tolerâncias sem limite (commit ad770c4)
+- **Problema:** com "Haverá alteração" e os campos vazios, o xlsx saía com 0%; as tolerâncias aceitavam -5, 999 ou vazio.
+- **Correção, conforme a sua regra:** a hora extra alterada é obrigatória, de 50% a 300%. A tolerância **CLT Art. 58** vem marcada e travada (5 min por marcação na extra e na falta, limite diário de 10/10). Desmarcada, aceita inteiros de 0 a 60. Tudo é validado no passo 2 e antes de gerar. O xlsx ganhou a linha "Tolerância / Limite diário" e o csv as colunas `ToleranciaArt58`, `LimiteDiarioExtra` e `LimiteDiarioFalta` (no fim, sem mudar a posição das demais). Estados antigos com tolerância personalizada mantêm o valor.
+- **Teste:** `t_07_config.js`.
+- **Resultado:** os testes passam.
+
+## Extra. Redesenho indevido ao "mudar" o tamanho da tela (commit 2ec53e3)
+- **Problema:** o evento `change` do `matchMedia` redesenhava as 3 etapas mesmo sem trocar entre celular e desktop, apagando mensagens e tirando o foco do campo.
+- **Correção:** redesenhar só quando o modo muda de fato.
+- **Teste:** `t_08_layout.js`.
+
+## C5. Matrícula e nome obrigatórios; 0123 = 123 (commits 3748d3c, 67269c4)
+- **Problema:** um funcionário sem nome sumia do arquivo; a matrícula era opcional; "0123" e "123" eram tratadas como pessoas diferentes.
+- **Correção:** `mkey()` ignora zeros à esquerda, maiúsculas e espaços. Adicionar exige matrícula. Funcionário sem matrícula ou sem nome fica em vermelho e bloqueia concluir o horário e gerar.
+- **Bug antigo encontrado pelo teste:** editar uma matrícula na lista para uma já existente disparava `ReferenceError: dm is not defined`; `dm()` passou para o escopo global.
+- **Teste:** `t_09_funcionarios.js`.
+- **Resultado:** os testes passam.
+
+## C6. Colar e importar lista (commit deste item)
+- **Problema:** `Souza;Carlos` virava matrícula "Souza"; o `;` sobrando entrava no nome; colunas extras eram coladas ao nome; o cabeçalho virava funcionário; aspas eram removidas do CSV.
+- **Correção:** `parseList()` única (substitui `addP` e a lógica de `addPG`/`readImp`):
+  - separa colunas respeitando aspas (separador por linha na colagem, único no arquivo);
+  - reconhece o cabeçalho e usa a posição de "Matrícula" e "Nome" em qualquer ordem;
+  - ignora colunas extras, com aviso;
+  - uma linha só com texto vira nome (fica em vermelho para completar a matrícula);
+  - ignora, com aviso, as linhas sem matrícula identificável e as matrículas repetidas.
+  O leitor de xlsx passa a entregar todas as colunas.
+- **Teste:** `t_10_importar.js` (colagem com 10 casos, csv com cabeçalho em outra ordem e vírgula no nome, xlsx com matrícula numérica).
+- **Resultado:** os testes passam; na versão anterior os 3 falham.
