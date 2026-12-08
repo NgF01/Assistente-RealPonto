@@ -208,3 +208,9 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 
   O teste de cliques aleatórios já usava valores de hora inválidos (`25:99`, `0800`, `8`) nos campos `data-tm`.
 - **Resultado:** os 9 testes novos falham na versão anterior; suíte completa com 146 de 146 no fonte, sem erros no navegador; no build (29,64 MB), o teste do visualizador e os testes de hora passam no desktop e no celular.
+
+## Fonte do sistema no lugar do Google Fonts (Q14)
+- **Problema:** a página carregava a fonte Poppins de `fonts.googleapis.com`, uma dependência externa: sem internet (ou com bloqueio de rede no cliente) a fonte não vinha, e a página avisava ao Google que foi aberta.
+- **Correção:** removido o `<link>` do Google Fonts. As duas regras `body{font...}` usam a fonte do sistema (`system-ui`): Segoe UI no Windows, San Francisco no Mac e no iPhone, Roboto no Android. Nas capturas deste ambiente (Linux) a fonte do sistema é a Inter; o layout não mudou (comparação antes/depois das 3 etapas no desktop e no celular).
+- **Teste:** `t_22_externo.js`: depois de abrir e percorrer as etapas, nenhuma requisição a outro endereço, nenhuma fonte da web, nenhum `src`/`href` externo e nenhum `@import`/`url()` externo no CSS.
+- **Resultado:** o teste novo falha na versão anterior (requisição a `fonts.googleapis.com`); suíte completa com 148 de 148 no fonte, sem erros no navegador; no build, o teste do visualizador e o de dependências externas passam no desktop e no celular.
