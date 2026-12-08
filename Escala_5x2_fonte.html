@@ -327,10 +327,12 @@ function zip(files){const P=[],C=[];let off=0;
  const cs=C.reduce((a,x)=>a+x.length,0);
  const e=Uint8Array.from([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
  return new Blob([...P,...C,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+/* xesc: texto para o XML do xlsx. Remove o que o XML não aceita (controles, U+FFFE/FFFF, surrogates sozinhos), que faria o Excel pedir reparo. */
+const xesc=s=>esc(String(s==null?'':s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,''));
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CL=i=>String.fromCharCode(65+i);
 function xlsx(SH){const M='http://schemas.openxmlformats.org/',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R=M+'officeDocument/2006/relationships',N='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
- const mk=(rows,hts,mg,w)=>{const sd=rows.map((r,y)=>`<row r="${y+1}"${hts[y]?` ht="${hts[y]}" customHeight="1"`:''}>`+r.map((c,x)=>c?`<c r="${CL(x)}${y+1}" t="inlineStr" s="${c[1]}"><is><t xml:space="preserve">${esc(c[0])}</t></is></c>`:'').join('')+'</row>').join('');
+ const mk=(rows,hts,mg,w)=>{const sd=rows.map((r,y)=>`<row r="${y+1}"${hts[y]?` ht="${Math.min(409,hts[y])}" customHeight="1"`:''}>`+r.map((c,x)=>c?`<c r="${CL(x)}${y+1}" t="inlineStr" s="${c[1]}"><is><t xml:space="preserve">${xesc(c[0])}</t></is></c>`:'').join('')+'</row>').join('');
  const sh=H+`<worksheet xmlns="${N}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><cols>`+w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')+`</cols><sheetData>${sd}</sheetData><mergeCells count="${mg.length}">`+mg.map(m=>`<mergeCell ref="${m}"/>`).join('')+'</mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';return sh};
  const fo=(b,sz,c)=>`<font>${b?'<b/>':''}<sz val="${sz}"/>${c?`<color rgb="${c}"/>`:''}<name val="Arial"/></font>`,fl=c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`;
  const xf=(f,i,b,h)=>`<xf numFmtId="0" fontId="${f}" fillId="${i}" borderId="${b}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center" wrapText="1"/></xf>`;

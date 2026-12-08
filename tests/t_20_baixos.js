@@ -19,3 +19,30 @@ module.exports = [
     },
   },
 ];
+module.exports.push({
+  name: 'B3: xlsx com caracteres de controle e surrogate sozinho continua XML válido; altura de linha até 409',
+  fn: async ({ open }) => {
+    const { execFileSync } = require('child_process');
+    const s = base(); s.emp.bh = 'Sim'; s.emp.bhok = true; s.emp.ac = 'Sim'; s.emp.obs = Array.from({ length: 120 }, (_, k) => 'linha ' + k).join('\n');
+    s.fun = [{ mat: '1', nome: 'Ana\u000BLúcia\u0001', h: '1' }, { mat: '2', nome: 'Bruno \uD83D Silva', h: '1' }, { mat: '3', nome: 'Cida 😀', h: '1' }];
+    const { p } = await open({ state: s });
+    await p.evaluate(() => show(2));
+    const x = await download(p, () => p.evaluate(() => gen()));
+    assert(x, 'xlsx não foi baixado');
+    const chk = JSON.parse(execFileSync('python3', ['-I', '-c', `
+import zipfile,sys,json,re,xml.dom.minidom as M
+z=zipfile.ZipFile(sys.argv[1]);bad=[];hts=[]
+for n in z.namelist():
+  if n.endswith('.xml'):
+    t=z.read(n).decode('utf-8')
+    try: M.parseString(t)
+    except Exception as e: bad.append(n+': '+str(e))
+    hts+= [float(h) for h in re.findall(r' ht="([0-9.]+)"',t)]
+print(json.dumps({'bad':bad,'maxht':max(hts) if hts else 0}))`, x.file]).toString());
+    eq(chk.bad, [], 'XML inválido');
+    assert(chk.maxht <= 409, 'altura de linha acima de 409: ' + chk.maxht);
+    const fn = readXlsx(x.file).data['Funcionários'];
+    const nomes = fn.filter(r => ['1', '2', '3'].includes(r[0])).map(r => r[1]);
+    eq(nomes.sort(), ['AnaLúcia', 'Bruno  Silva', 'Cida 😀'], 'nomes limpos, emoji válido mantido');
+  },
+});

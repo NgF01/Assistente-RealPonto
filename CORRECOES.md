@@ -176,3 +176,9 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_20_baixos.js` (B1).
 - **Resultado:** passa; na versão anterior falha.
 - **Observação (visual, já existia):** no celular, o fim do rótulo ("tem?") fica ao lado do seletor.
+
+## B3. xlsx com caracteres inválidos e linha alta demais
+- **Problema:** um nome colado com `\x0B` (ou outro caractere de controle, ou um surrogate sozinho) gerava XML inválido, e o Excel pedia para "reparar" o arquivo. A altura da linha de Observações não tinha teto (o Excel aceita até 409).
+- **Correção:** `xesc()` remove do texto das células os caracteres que o XML não aceita (controles, U+FFFE/FFFF, surrogates sozinhos) e mantém emojis e acentos válidos. A altura de linha é limitada a 409.
+- **Teste:** `t_20_baixos.js` (B3): todas as partes do xlsx passam num parser XML estrito, a altura fica em no máximo 409 e o openpyxl lê os nomes limpos.
+- **Resultado:** passa; na versão anterior o `sheet3.xml` sai "not well-formed".
