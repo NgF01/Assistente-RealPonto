@@ -71,3 +71,16 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   Lista de horários vazia mantém empresa e funcionários. Sempre que algo é corrigido, ou o JSON é inválido, o texto original fica em `localStorage['e52b_bak']`. Funcionários sem horário aparecem num aviso no topo da etapa Horários, onde é possível escolher o horário ou remover cada um, e bloqueiam a geração.
 - **Teste:** `t_02_estado.js` (7 cenários novos).
 - **Resultado:** os testes passam; na versão anterior os 6 primeiros falham.
+
+## M7. "Salvar cópia em PDF" imprimia página em branco
+- **Problema:** a impressão escondia as três etapas.
+- **Causa:** o CSS de impressão usava `.sec:not(#s3)`, mas `#s3` não existe.
+- **Mais dois problemas encontrados ao gerar o PDF real com o Chromium:**
+  - os cartões dos horários saíam em branco, porque a animação de entrada começa com opacidade 0;
+  - a largura do A4 (cerca de 794px) ativa o modo celular, e o app redesenhava as etapas no meio da impressão, fechando a lista de funcionários e apagando a mensagem "Arquivo gerado!".
+- **Correção:**
+  - a impressão mostra só o Conferir (`#s2`), sem botões e sem animações;
+  - antes de imprimir, as listas de funcionários são abertas e, depois, voltam a ficar fechadas;
+  - durante a impressão, a troca de modo é ignorada e reavaliada ao terminar.
+- **Teste:** `t_15_impressao.js` (2 cenários). O PDF real foi conferido página a página.
+- **Resultado:** os testes passam; na versão anterior os 2 falham.
