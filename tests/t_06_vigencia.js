@@ -18,7 +18,7 @@ module.exports = [
       eq(X.data['Funcionários'].filter(r => /^0/.test(r[0] || '')).map(r => r[3]), ['20/12/2026', '20/12/2026'], 'xlsx: a partir de');
       await p.click('[data-a=fimx]');
       await p.click('[data-a=edh]');
-      assert((await p.locator('#pv0').innerText()).includes('acima de 42h'), 'limite de 42h aplicado');
+      assert((await p.locator('#pv0').innerText()).includes('acima do limite de 42h'), 'limite de 42h aplicado');
     },
   },
   {
