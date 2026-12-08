@@ -1,6 +1,14 @@
-import base64,re
-src='/home/claude/base4.html'
-dst='/mnt/user-data/outputs/Escala_5x2_Assistente_RealPonto.html'
+"""Gera o HTML final com os 4 PDFs de apoio embutidos em base64.
+
+Uso: python3 build_embed.py [fonte.html] [saida.html] [pasta_dos_pdfs]
+Padrões (relativos a esta pasta): Escala_5x2_fonte.html, dist/Escala_5x2_Assistente_RealPonto.html, pdfs/
+"""
+import base64, os, sys
+HERE=os.path.dirname(os.path.abspath(__file__))
+arg=lambda i,d: sys.argv[i] if len(sys.argv)>i else os.path.join(HERE,d)
+src=arg(1,'Escala_5x2_fonte.html')
+dst=arg(2,'dist/Escala_5x2_Assistente_RealPonto.html')
+pdfdir=arg(3,'pdfs')
 s=open(src,encoding='utf-8').read()
 def rep(a,b):
     global s
@@ -37,7 +45,12 @@ rep("$('#mg').parentNode.style.display='';","document.querySelector('#mat .mb2:n
 # dados
 tags=''
 for k,v in fn.items():
-    b=base64.b64encode(open(f'/home/claude/pdf2/Material_de_apoio-{v}.pdf','rb').read()).decode()
+    f=os.path.join(pdfdir,f'Material_de_apoio-{v}.pdf')
+    if not os.path.isfile(f): sys.exit(f'PDF não encontrado: {f}')
+    raw=open(f,'rb').read()
+    if raw[:5]!=b'%PDF-': sys.exit(f'Arquivo não é PDF: {f}')
+    b=base64.b64encode(raw).decode()
     tags+=f'<script type="application/octet-stream" id="pdfd-{k}">{b}</script>\n'
 i=s.rfind('<script>');s=s[:i]+tags+s[i:]
-open(dst,'w',encoding='utf-8').write(s);print(len(s)/1e6,'MB')
+os.makedirs(os.path.dirname(os.path.abspath(dst)),exist_ok=True)
+open(dst,'w',encoding='utf-8').write(s);print(f'{dst}: {len(s.encode("utf-8"))/1e6:.2f} MB')
