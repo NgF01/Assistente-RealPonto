@@ -11,6 +11,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - Para com mensagem clara se faltar PDF. Contém asserts de strings exatas do fonte: se mudar esses trechos, atualize o script.
 - `tests/`: suíte reutilizável (veja Testes). `shots/`, `dist/` e `tests/out/` são gerados e ficam fora do git.
 - `CORRECOES.md`: problema, causa, correção, teste e resultado de cada item corrigido. `AUDITORIA.md`: auditoria inicial.
+- `ENTREGA.md`: relatório da entrega. Traz o que mudou com os commits, o resultado da suíte no fonte e no build, o que não tem teste e as pendências.
 
 ## Arquitetura
 - Estado global `S` salvo em `localStorage['e52b']`:

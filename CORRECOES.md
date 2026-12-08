@@ -41,7 +41,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_09_funcionarios.js`.
 - **Resultado:** os testes passam.
 
-## C6. Colar e importar lista (commit deste item)
+## C6. Colar e importar lista (commit 0a36579)
 - **Problema:** `Souza;Carlos` virava matrícula "Souza"; o `;` sobrando entrava no nome; colunas extras eram coladas ao nome; o cabeçalho virava funcionário; aspas eram removidas do CSV.
 - **Correção:** `parseList()` única (substitui `addP` e a lógica de `addPG`/`readImp`):
   - separa colunas respeitando aspas (separador por linha na colagem, único no arquivo);
@@ -105,14 +105,14 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - o download entrega um PDF;
   - o foco funciona pelo teclado.
 
-## M5. "Selecionar todos" marcava quem estava escondido pela busca
+## M5. "Selecionar todos" marcava quem estava escondido pela busca (commit 05927c5)
 - **Problema:** com a busca "maria", "Selecionar todos" marcava também os funcionários escondidos, e "Mover"/"Remover" em lote atingia pessoas que o cliente não via.
 - **Causa:** o handler `selall` percorria todos os funcionários do horário, sem olhar a busca.
 - **Correção:** `fq()` diz se o funcionário aparece com a busca ativa. Com busca, o rótulo vira "Selecionar todos os encontrados" e marca só os encontrados. Mudar a busca tira da seleção quem ficou escondido (o campo mantém o foco e o texto). Sem resultados, a caixa fica desabilitada.
 - **Teste:** `t_14_lista.js` (M5), incluindo mover em lote só os encontrados.
 - **Resultado:** passa; na versão anterior reprova.
 
-## M6. Estado salvo corrompido ou antigo
+## M6. Estado salvo corrompido ou antigo (commit ce07d7f)
 - **Problema:** números no lugar de texto (matrícula 123, nome nulo), `dias` em texto, ids de horário repetidos, `ov` com chaves inválidas, `max`/`done` fora da faixa e funcionários apontando para um horário inexistente passavam direto e podiam travar a tela ou sumir do arquivo. Uma lista de horários vazia descartava empresa e funcionários; um JSON inválido era perdido sem cópia.
 - **Correção:** `normS()` converte cada campo para o tipo esperado e descarta valores inválidos:
   - horas fora de HH:MM viram vazio, e o horário fica incompleto e bloqueia;
@@ -124,7 +124,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_02_estado.js` (7 cenários novos).
 - **Resultado:** os testes passam; na versão anterior os 6 primeiros falham.
 
-## M7. "Salvar cópia em PDF" imprimia página em branco
+## M7. "Salvar cópia em PDF" imprimia página em branco (commit 54d8394)
 - **Problema:** a impressão escondia as três etapas.
 - **Causa:** o CSS de impressão usava `.sec:not(#s3)`, mas `#s3` não existe.
 - **Mais dois problemas encontrados ao gerar o PDF real com o Chromium:**
@@ -137,14 +137,14 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_15_impressao.js` (2 cenários). O PDF real foi conferido página a página.
 - **Resultado:** os testes passam; na versão anterior os 2 falham.
 
-## M8. Fórmula no CSV
+## M8. Fórmula no CSV (commit d32579c)
 - **Problema:** um nome como `=HYPERLINK(...)` ou `-Maria` virava fórmula ao abrir o CSV no Excel.
 - **Correção:** campos que começam com `=`, `+`, `-`, `@`, tab ou CR recebem um apóstrofo na frente (`'=1+1`). As aspas e o `;` continuam escapados como antes. O xlsx não muda, porque grava texto puro.
 - **Observação:** se algum sistema de ponto importar o apóstrofo como parte do nome, isso aparece no exemplo de importação de cada sistema (pendência da Etapa 3).
 - **Teste:** `t_16_csv.js`.
 - **Resultado:** passa; na versão anterior falha.
 
-## M9. "Concluído 100%" continuava depois de editar
+## M9. "Concluído 100%" continuava depois de editar (commit e5af543)
 - **Problema:** depois de gerar, editar a empresa, um horário ou um funcionário mantinha "Concluído 100%", e o cliente podia enviar o arquivo antigo.
 - **Correção:**
   - ao gerar, o app guarda uma assinatura dos dados (`gsig`: empresa, vigência, horários e funcionários; a página atual do assistente não conta);
@@ -154,7 +154,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_17_regerar.js` (3 cenários).
 - **Resultado:** os testes passam; na versão anterior os 3 falham.
 
-## M10. Lista lenta com muitos funcionários
+## M10. Lista lenta com muitos funcionários (commit 7b95bd3)
 - **Problema:** com 600 funcionários, cada caixa marcada redesenhava a lista inteira, inclusive 600 seletores "Mover para…" (um por linha).
 - **Correção:** o seletor de cada linha foi removido (mover fica só na ação em lote, como aprovado). Marcar caixas, "Selecionar todos" e a busca atualizam só a barra de seleção, que mantém o destino escolhido. A lista não é redesenhada.
 - **Medição** (`node tests/perf.js`, 600 funcionários):
@@ -168,14 +168,14 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_14_lista.js` (M10: sem seletor por linha, linha é o mesmo elemento depois de marcar, destino mantido, mover em lote).
 - **Resultado:** passa; na versão anterior falha.
 
-## M11. Falha ao salvar era silenciosa
+## M11. Falha ao salvar era silenciosa (commit c7bfe76)
 - **Problema:** em modo anônimo, com o armazenamento bloqueado ou cheio, o progresso não era salvo e o cliente não sabia. O texto da etapa 1 diz que "fica salvo neste aparelho".
 - **Correção:** `save()` mostra um aviso no topo quando a gravação falha ("Seu progresso não está sendo salvo neste navegador… Não feche nem recarregue esta página até gerar e baixar o arquivo."). O aviso some quando a gravação volta a funcionar. No desktop ele fica fixo no topo; no celular rola com a página e usa uma versão curta do texto. O aviso entra antes do tour, para não deslocar o destaque, e fica abaixo dos modais.
 - **Teste:** `t_18_salvar.js` (armazenamento bloqueado; espaço cheio e recuperação).
 - **Resultado:** os testes passam; na versão anterior falham.
 
 ## M12. Acessibilidade (em partes)
-### M12a. Stepper e menu pelo teclado
+### M12a. Stepper e menu pelo teclado (commit e580617)
 - **Problema:** o stepper e o menu lateral (`<a>` sem `href`) não eram alcançáveis pelo Tab.
 - **Correção:** `stAx()`, chamado em `nav()`:
   - os itens viram `role="button"` com `tabindex`;
@@ -186,7 +186,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   Também ganharam contorno de foco visível (`:focus-visible`) os botões, `summary`, as caixas de seleção e os itens do stepper.
 - **Teste:** `t_19_acess.js` (M12a).
 
-### M12b. Seletor customizado `.cs`
+### M12b. Seletor customizado `.cs` (commit 4dcd94e)
 - **Problema:** o seletor não tinha nome, `aria-expanded` nem `aria-haspopup`, e as opções eram `<div>` sem papel. Os seletores Trabalho/Folga da grade não tinham nome nem no `select` nativo (celular).
 - **Correção:**
   - o botão recebe o nome do campo (texto do `<label>` ou `aria-label` do `select`) mais o valor atual, por exemplo "Qual sistema de ponto você utiliza?: RHiD", além de `aria-haspopup="listbox"`, `aria-expanded` e `aria-controls`;
@@ -195,7 +195,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - os seletores do tipo do dia ganharam o `aria-label` "Segunda-feira: tipo do dia".
 - **Teste:** `t_19_acess.js` (M12b: atributos e teclado; nenhum seletor visível sem nome em todas as etapas).
 
-### M12c. Modais
+### M12c. Modais (commit c751c88)
 - **Problema:** `askC`, a modal de conclusão, o material de apoio e as orientações não tinham `role="dialog"`. O foco ficava no `BODY`, o Tab saía para a página de trás, e Escape não fechava o `askC` nem a conclusão.
 - **Correção:** um mecanismo único detecta, por observação do DOM, quando cada modal abre ou fecha. Assim vale para qualquer caminho, inclusive o visualizador de PDF injetado pelo `build_embed.py`. Ao abrir:
   - `role="dialog"`, `aria-modal` e `aria-labelledby` (o título);
@@ -207,7 +207,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_19_acess.js` (M12c, 3 cenários) e `t_13_material.js` (fluxo do visualizador no build, pelo teclado).
 - **Resultado:** os testes passam; na versão anterior os 3 falham.
 
-### M12d. Foco depois de redesenhar
+### M12d. Foco depois de redesenhar (commit 2e34e61)
 - **Problema:** cada ação recria o HTML da etapa (`innerHTML`), e quem usa teclado perdia a posição: o foco caía no `BODY`.
 - **Correção:** `rs()` guarda uma chave do controle focado (id ou atributos `data-*`; no seletor customizado, a chave do `select`) e o refoca no HTML novo. Se o controle não existe mais, o foco vai para a pergunta do passo, o título do cartão ou o título da etapa. Navegar entre etapas (Continuar, stepper, Voltar) leva o foco ao título da etapa de destino.
   - Só age quando a última interação foi pelo teclado, então mouse e toque não mudam.
@@ -216,32 +216,32 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_19_acess.js` (M12d, 2 cenários: avançar/voltar, passo 3, adicionar, remover, concluir, Continuar, stepper, e o mouse sem mudança).
 - **Resultado:** os testes passam; na versão anterior os 2 falham.
 
-### M12e. Nomes dos campos
+### M12e. Nomes dos campos (commit 5d77e10)
 - **Problema:** as células de hora da grade se chamavam "ent", "p1", "p2" e "sai" para leitores de tela. O campo de colar lista não tinha nome.
 - **Correção:** cada célula se chama "Segunda-feira, Entrada", "Segunda-feira, Pausa", "Segunda-feira, Volta" ou "Segunda-feira, Saída" (e assim nos outros dias), no desktop e no celular. O campo de colar usa como nome a instrução logo acima dele. Não há mudança visual.
 - **Teste:** `t_19_acess.js` (M12e): nomes da grade, e nenhum campo visível sem nome em todas as etapas e passos.
 - **Resultado:** passa; na versão anterior falha.
 
-## B1. Seletor "Quantos horários"
+## B1. Seletor "Quantos horários" (commit 91c2203)
 - **Problema:** com 11 horários o seletor mostrava 1, porque só existiam as opções 1–10, 15, 20 etc. Reduzir a quantidade quando o último horário tinha dados não fazia nada e não avisava.
 - **Correção:** a quantidade atual entra na lista quando não está nela. Quando a redução é bloqueada, aparece uma mensagem com o horário, o motivo (grade preenchida e/ou número de funcionários) e como removê-lo ("Remover" no horário).
 - **Teste:** `t_20_baixos.js` (B1).
 - **Resultado:** passa; na versão anterior falha.
 - **Observação (visual, já existia):** no celular, o fim do rótulo ("tem?") fica ao lado do seletor.
 
-## B3. xlsx com caracteres inválidos e linha alta demais
+## B3. xlsx com caracteres inválidos e linha alta demais (commit f1a079b)
 - **Problema:** um nome colado com `\x0B` (ou outro caractere de controle, ou um surrogate sozinho) gerava XML inválido, e o Excel pedia para "reparar" o arquivo. A altura da linha de Observações não tinha teto (o Excel aceita até 409).
 - **Correção:** `xesc()` remove do texto das células os caracteres que o XML não aceita (controles, U+FFFE/FFFF, surrogates sozinhos) e mantém emojis e acentos válidos. A altura de linha é limitada a 409.
 - **Teste:** `t_20_baixos.js` (B3): todas as partes do xlsx passam num parser XML estrito, a altura fica em no máximo 409 e o openpyxl lê os nomes limpos.
 - **Resultado:** passa; na versão anterior o `sheet3.xml` sai "not well-formed".
 
-## B5. Código morto
+## B5. Código morto (commit 1f12f33)
 - **Problema:** trechos que nenhum elemento da página aciona: as ações `paste`, `bulk`, `addf` e `t_old` (versões antigas de colar lista, atribuir horário em lote e adicionar funcionário) e as funções `frow`, `opts`, `ropt`, `hdr` e `cnt` (lista antiga de funcionários, cabeçalho e contador por horário). Além de pesar na manutenção, `paste` e `t_old` aceitavam funcionário sem matrícula: se alguém religasse esses trechos, a regra da C5 seria furada.
 - **Correção:** removidos (cerca de 2,2 KB), sem mudança de comportamento. Antes de remover, conferi que nenhum `data-a`/`data-l` é montado com valor dinâmico e que os elementos que esses trechos liam (`#pst`, `#bulk`, `#hh*`, `#ct*`) não existem. Ficam o CSS e o HTML de `.addf` e `.cnt` e a ação `pasteh`, que estão em uso.
 - **Teste:** suíte completa, no fonte e no build.
 - **Resultado:** 137 de 137 passam no fonte, sem erros no navegador; no build (29,64 MB), o teste do visualizador passa no desktop e no celular.
 
-## Melhoria. Hora digitada como numa célula do Excel
+## Melhoria. Hora digitada como numa célula do Excel (commit 294dd85)
 - **Pedido:** na tabela, digitar a hora direto, sem selecionar as casas de hora e minuto do `<input type=time>`.
 - **O que mudou:** todos os campos de hora (a grade no desktop e no celular e os campos Entrada, Saída final, Saída para pausa e Volta da pausa do passo 1) viraram campos de texto (`data-tm`, teclado numérico no celular). Isso também resolve a pendência do CLAUDE.md sobre o risco de AM/PM conforme o idioma do navegador.
   - Formatos aceitos (24h): `8`, `08`, `800`, `0800`, `8:00`, `8h`, `8h30`, `08:30:00`. Viram `08:00`/`08:30` ao sair do campo ou com Enter. `24:00` vira `00:00`.
@@ -261,13 +261,13 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   O teste de cliques aleatórios já usava valores de hora inválidos (`25:99`, `0800`, `8`) nos campos `data-tm`.
 - **Resultado:** os 9 testes novos falham na versão anterior; suíte completa com 146 de 146 no fonte, sem erros no navegador; no build (29,64 MB), o teste do visualizador e os testes de hora passam no desktop e no celular.
 
-## Fonte do sistema no lugar do Google Fonts (Q14)
+## Fonte do sistema no lugar do Google Fonts, Q14 (commit a676dbc)
 - **Problema:** a página carregava a fonte Poppins de `fonts.googleapis.com`, uma dependência externa: sem internet (ou com bloqueio de rede no cliente) a fonte não vinha, e a página avisava ao Google que foi aberta.
 - **Correção:** removido o `<link>` do Google Fonts. As duas regras `body{font...}` usam a fonte do sistema (`system-ui`): Segoe UI no Windows, San Francisco no Mac e no iPhone, Roboto no Android. Nas capturas deste ambiente (Linux) a fonte do sistema é a Inter; o layout não mudou (comparação antes/depois das 3 etapas no desktop e no celular).
 - **Teste:** `t_22_externo.js`: depois de abrir e percorrer as etapas, nenhuma requisição a outro endereço, nenhuma fonte da web, nenhum `src`/`href` externo e nenhum `@import`/`url()` externo no CSS.
 - **Resultado:** o teste novo falha na versão anterior (requisição a `fonts.googleapis.com`); suíte completa com 148 de 148 no fonte, sem erros no navegador; no build, o teste do visualizador e o de dependências externas passam no desktop e no celular.
 
-## Emojis na interface (regra 6)
+## Emojis na interface, regra 6 (commit 69556ae)
 - **Problema:** o botão "✔ Concluir este horário" usava U+2714, que é emoji (alguns celulares mostram colorido). No build, o visualizador de PDF tinha "⬇ Baixar PDF", "↗ Abrir em tela cheia" e a nota "💡 No celular…".
 - **Correção:**
   - o botão passa a usar "✓" (U+2713), o mesmo do selo "✓ Concluído";
@@ -276,7 +276,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Teste:** `t_23_emoji.js`. Junta o texto visível e os rótulos de todas as etapas, dos 3 passos do horário, do material de apoio e, no build, do visualizador, e não encontra nenhum caractere com a propriedade Unicode `Emoji` (fora ASCII, ©, ® e ™).
 - **Resultado:** o teste novo falha na versão anterior (✔ no fonte; ⬇, ↗ e 💡 no build); suíte completa com 150 de 150 no fonte, sem erros no navegador; no build, os testes do visualizador, de dependências externas e de emojis passam no desktop e no celular.
 
-## M12d (ajuste). Remover funcionário pelo teclado
+## M12d (ajuste). Remover funcionário pelo teclado (commit 06539e2)
 - **Problema:** a M12d devolvia o foco ao mesmo botão depois de redesenhar. Ao remover um funcionário pelo ✕ com o teclado, o foco ia para o ✕ de quem passava a ocupar o mesmo índice do cadastro. Outro Enter apagava esse funcionário, sem confirmação.
 - **Agravante:** na lista "funcionários sem horário", com um horário aberto, esse ✕ podia ser o de um funcionário de outra lista (na versão anterior, o da Bia, no horário 1, depois de remover o Órfão A).
 - **Causa:** o foco era procurado pelo índice do funcionário no cadastro, que não é a posição na tela quando há funcionários de outros horários entre eles, lista ordenada ou busca ativa.

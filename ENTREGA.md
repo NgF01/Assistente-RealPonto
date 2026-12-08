@@ -1,0 +1,151 @@
+# Entrega: Assistente Escala 5x2 RealPonto
+
+Situação em 08/12/2026:
+- etapas 1 e 2 concluídas, testadas no fonte e no build;
+- a Etapa 3 depende de respostas e arquivos seus (veja "Etapa 3" no fim).
+
+## Arquivos
+| Arquivo | O que é |
+|---|---|
+| `Escala_5x2_fonte.html` | Código-fonte editável (0,20 MB). |
+| `dist/Escala_5x2_Assistente_RealPonto.html` | Arquivo para distribuir, com os 4 PDFs de apoio embutidos (29,64 MB). É gerado com `python3 build_embed.py` e fica fora do git. |
+| `AUDITORIA.md` | Auditoria da etapa 1: 30 achados, 27 reproduzidos na prática. |
+| `CORRECOES.md` | Problema, causa, correção, teste e resultado de cada item. |
+| `CLAUDE.md` | Guia do projeto: arquitetura, regras de negócio, pendências e como testar. |
+| `tests/` | Suíte de testes reutilizável. |
+
+## O que mudou (Etapa 2)
+
+### Críticos
+| Item | O que mudou | Commit |
+|---|---|---|
+| C1 | A ordem entrada < pausa < volta < saída é validada no horário padrão e nos dias diferentes, aceitando a virada da meia-noite. Antes, o xlsx saía com carga "-14:-36". | a1308dc |
+| C2 | Gerar o xlsx ou o csv revalida todas as etapas, e o Conferir mostra a pendência. Antes, dava erro de JS sem mensagem. | f71407f |
+| C3 | Os horários seguem a data de início da empresa, exceto os que têm data própria. | 86a877d |
+| C4 | Hora extra alterada é obrigatória, de 50% a 300%. A tolerância do Art. 58 vem marcada e travada (5/5 por marcação, 10/10 por dia). | ad770c4 |
+| C5 | Matrícula e nome obrigatórios; 0123 é a mesma matrícula que 123. | 3748d3c, 67269c4 |
+| C6 | Colar e importar lista (.csv/.xlsx) aceita aspas, cabeçalho em qualquer ordem e colunas extras, e informa as linhas ignoradas. | 0a36579 |
+
+### Médios
+| Item | O que mudou | Commit |
+|---|---|---|
+| M1 | Fechamento (virada do dia) dentro da jornada bloqueia. | db54d1a |
+| M2 | Dias de trabalho diferentes de 5 só geram aviso, inclusive no Conferir. | 9814088 |
+| M3 | Remover um horário pede confirmação. | 8b8cb00 |
+| M4 | A busca de funcionários vale só no horário onde foi feita. | c72b912 |
+| M5 | Com busca ativa, "Selecionar todos" marca só os encontrados. | 05927c5 |
+| M6 | Estado salvo antigo ou corrompido é normalizado, com cópia de segurança. | ce07d7f |
+| M7 | A impressão mostra o Conferir, sem página em branco. | 54d8394 |
+| M8 | O CSV protege campos que o Excel leria como fórmula. | d32579c |
+| M9 | Mudança feita depois de gerar volta a "pendente". | e5af543 |
+| M10 | Lista com 600 funcionários: de 160–230 ms para 12–26 ms por caixa marcada. | 7b95bd3 |
+| M11 | Aviso quando o navegador não grava o progresso. | c7bfe76 |
+| M12 | Acessibilidade: teclado, ARIA, diálogos, foco e nomes dos campos. | e580617, 4dcd94e, c751c88, 2e34e61, 5d77e10 e o ajuste de foco |
+
+### Baixos
+| Item | O que mudou | Commit |
+|---|---|---|
+| B1 | O seletor de quantidade de horários mostra o valor real. | 91c2203 |
+| B3 | O xlsx não leva caracteres inválidos, e a altura de linha fica em até 409. | f1a079b |
+| B5 | Código morto removido. | 1f12f33 |
+| B12 | `build_embed.py` sem caminhos fixos, com argumentos e checagem dos PDFs. | 479f5ec |
+
+### Pedidos seus e extras
+| Item | O que mudou | Commit |
+|---|---|---|
+| Limite semanal | Aviso acima do limite da vigência (44h, 42h ou 40h) e "Tudo certo" dentro dele, na prévia, no Conferir e no xlsx. | 9814088 |
+| Pausa (art. 71) | Só avisos. | e7560ad |
+| Hora como no Excel | 8, 0800, 8:00 ou 8h30 viram HH:MM. Enter desce na grade. Hora inválida esvazia o campo e explica o motivo. | 294dd85 |
+| Fonte do sistema | Sem Google Fonts; nada é buscado fora do arquivo. | a676dbc |
+| Sem emojis | Na interface e no visualizador do build. | 69556ae |
+| Extra: redesenho | Mudar o tamanho da tela sem trocar de modo não apaga mais mensagens nem o foco. | 2ec53e3 |
+| Extra: foco | Remover funcionário pelo teclado não deixa o foco no ✕ do próximo. | 06539e2 |
+
+## Testes
+São 77 testes em 23 arquivos de `tests/`:
+- 74 rodam no desktop (1366x900) e no celular emulado (390x844), e 3 só no desktop;
+- antes de todos, há a checagem de sintaxe do script;
+- no total, 152 verificações;
+- qualquer `pageerror`, `console.error` ou diálogo nativo (`alert`, `confirm`, `prompt`) reprova o teste;
+- os arquivos gerados são lidos com openpyxl (xlsx) e com o módulo `csv` do Python.
+
+| Onde | Resultado | Tempo |
+|---|---|---|
+| Fonte (`Escala_5x2_fonte.html`, 0,20 MB) | 152 de 152 | 3 min 38 s |
+| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,64 MB) | 152 de 152 | 4 min 21 s |
+
+O `CORRECOES.md` registra, em cada item, se o teste novo também foi rodado na versão anterior e falhou lá.
+
+### Como rodar
+```bash
+node tests/run.js
+```
+```bash
+python3 build_embed.py
+```
+```bash
+node tests/run.js --html dist/Escala_5x2_Assistente_RealPonto.html
+```
+- `--only <texto>` roda só os testes cujo arquivo ou nome contém o texto.
+- `node tests/shots.js <cenário>` grava capturas de tela em `shots/`.
+- `node tests/perf.js` mede a lista com 600 funcionários.
+
+## O que não tem cobertura de teste
+
+Automatizado aqui significa: Playwright com Chromium, em desktop (1366x900) e celular emulado (390x844), e os arquivos lidos com openpyxl e com o módulo `csv` do Python.
+
+### Funções da tela sem teste próprio
+Algumas só passam pelos cliques aleatórios de `t_03`, que conferem a ausência de erro mas não o resultado.
+1. **Guia da primeira visita (tour):** não há teste. Nem os botões Próximo e Pular nem a gravação de `e52tour` são testados.
+2. **Duplicar horário:** não há teste.
+3. **Dias da grade:** marcar um dia como folga, voltar a ser dia de trabalho e restaurar o padrão do dia não têm teste próprio.
+4. **Seleção em lote:** "Remover selecionados" (com confirmação) e "Limpar seleção" não têm teste. "Mover selecionados" tem.
+5. **Ordenar a lista de funcionários** por nome ou matrícula: não há teste.
+6. **"Mover para este horário"**, que aparece ao cadastrar uma matrícula que já está em outro horário: não há teste.
+7. **Banco de horas "Sim":** a exigência de confirmar o acordo ou a convenção não é testada pela tela.
+
+### Conteúdo do xlsx não conferido
+Na aba Cliente, os testes conferem:
+- empresa;
+- responsável;
+- início;
+- "Horários valem a partir de";
+- sistema;
+- total de funcionários.
+
+Não conferem:
+- contato;
+- banco de horas;
+- acordo ou convenção;
+- observações (só a validade do XML e a altura da linha);
+- total de horários.
+
+### Fora do que a suíte alcança
+1. **E-mail de retorno:** o endereço (`MAIL`) está vazio e o conteúdo do link `mailto:` não é testado.
+2. **Hora noturna reduzida:** não implementada. Aguarda a sua decisão (pergunta 13).
+3. **Importação real** no RHiD, no iPonto Plus, no Secullum Ponto Offline e no Secullum RH: o CSV é conferido no formato que a própria ferramenta define, não no formato de cada sistema, porque faltam exemplos.
+4. **Outros navegadores:** os testes usam o Chromium, o mesmo motor do Chrome e do Edge. Ficam de fora:
+   - Safari no iPhone e no Mac (WebKit), onde o download de arquivos, o teclado numérico e o calendário dos campos de data podem se comportar de outro jeito;
+   - Firefox.
+5. **Excel e LibreOffice:** o xlsx é lido com openpyxl, não aberto nesses programas.
+6. **Aparência:** as capturas de tela são conferidas a olho, sem comparação automática de imagem.
+7. **Desempenho:** `tests/perf.js` mede a lista com 600 funcionários, mas não faz parte da suíte e não reprova.
+8. **Leitores de tela reais** (NVDA, VoiceOver, TalkBack): os testes conferem papéis ARIA, nomes, foco e teclado, mas não a fala.
+9. **Impressão em papel ou PDF:** os testes conferem a página em modo de impressão emulado, não o resultado impresso.
+
+## Etapa 3: pendências que dependem de você
+1. **E-mail de retorno:** falta o endereço de destino (`MAIL` está vazio).
+2. **Formato de importação:** falta um exemplo de cada sistema para ajustar o CSV. Também é preciso confirmar se o `'` de proteção contra fórmula é aceito.
+3. **Logo:** falta o arquivo original da marca.
+4. **Texto jurídico da introdução:** precisa de revisão (datas, EC 141/2026, decisão do STF).
+5. **Hora noturna reduzida:** falta definir se a ferramenta calcula ou se fica com o sistema de ponto.
+6. **Limite semanal:** confirmar se o limite segue a vigência (44h, 42h, 40h) ou fica fixo em 42h.
+7. **Campos de data:** em navegador em inglês aparecem como mm/dd/aaaa.
+8. **Cabeçalho do xlsx:** "No sistema ✔", da aba Funcionários.
+9. **Indicador "Etapa X de 3":** no desktop mostra a etapa mais avançada; no celular, a atual.
+10. **Versão leve por sistema:** o arquivo completo tem 29,6 MB.
+11. **Ajustes pequenos:**
+    - rótulo "Selecionar" das caixas de seleção;
+    - "tem?" ao lado do seletor no celular;
+    - "fica salvo neste aparelho".
+12. **Repositório git remoto:** os commits estão só neste repositório local.
