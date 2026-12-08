@@ -582,7 +582,7 @@ function pv_m(h){const c=calc(h),ix=S.hor.indexOf(h);
   const lm=(d=>d>='2027-12-16'?2400:d>='2026-12-16'?2520:2640)(h.vig||S.vig||S.emp.inicio||'');if(c.w>lm)w+=`<div class="sum wn">Total semanal acima de ${lm/60}h (limite da data de início). Confira.</div>`}
  return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="dys">${rows}</div><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div>${w}${tip(h)}`}
 const ASD=$('#rs').parentNode;function place(){MQ.matches?$('#s0').appendChild($('#rs')):ASD.appendChild($('#rs'))}place();
-MQ.addEventListener&&MQ.addEventListener('change',()=>{place();CUR=S.done?2:Math.min(S.max,2);for(let i=0;i<3;i++)rs(i);nav()});
+let MQL=MQ.matches;MQ.addEventListener&&MQ.addEventListener('change',()=>{if(MQ.matches===MQL)return;MQL=MQ.matches;place();CUR=S.done?2:Math.min(S.max,2);for(let i=0;i<3;i++)rs(i);nav()});
 for(let i=0;i<3;i++)rs(i);nav();
 const cv=$('#cover'),it=$('#intro'),ao=$('aside');
 if(S.max>0||S.emp.empresa)cv.style.display='none';

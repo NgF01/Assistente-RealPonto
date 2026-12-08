@@ -2,7 +2,7 @@
 // Uso: node tests/shots.js c1 [outro ...]   → arquivos em shots/<cenario>-<vp>.png
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { base, H, fillB } = require('./lib');
+const { base, H, fillB, urlOf, closeBrowser } = require('./lib');
 const DIR = path.join(__dirname, '..', 'shots'); fs.mkdirSync(DIR, { recursive: true });
 const wiz = (o = {}) => { const s = base(); s.max = 1; s.hor[0] = H(Object.assign({ fin: false }, o)); s.act = 0; return s; };
 
@@ -19,13 +19,16 @@ if (require.main === module) (async () => {
     for (const [vp, o] of [['desktop', { viewport: { width: 1366, height: 900 } }], ['mobile', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
       const ctx = await b.newContext({ ...o, deviceScaleFactor: 2, locale: process.env.LOC || 'pt-BR', reducedMotion: 'reduce' }); const p = await ctx.newPage();
       await p.addInitScript(s => { if (window.name === '__init') return; window.name = '__init'; localStorage.clear(); localStorage.setItem('e52tour', '1'); if (s) localStorage.setItem('e52b', JSON.stringify(s)); }, typeof sc.state === 'function' ? sc.state() : sc.state);
-      await p.goto('file://' + (process.env.HTML || path.join(__dirname, '..', 'Escala_5x2_fonte.html'))); await p.waitForTimeout(200);
+      await p.goto(await urlOf(process.env.HTML || path.join(__dirname, '..', 'Escala_5x2_fonte.html'))); await p.waitForTimeout(200);
       await p.addStyleTag({ content: '.stw{position:static!important}' });
       if (sc.act) await sc.act(p, vp); await p.waitForTimeout(250);
       const f = path.join(DIR, `${name}-${vp}.png`);
-      if (sc.el) await p.locator(sc.el).first().screenshot({ path: f }); else await p.screenshot({ path: f, fullPage: !!sc.full });
+      if (sc.el) { // recorte de uma captura da página inteira (a captura de elemento alto redimensiona a janela e o app redesenha)
+        const r = await p.locator(sc.el).first().evaluate(e => { const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; });
+        await p.screenshot({ path: f, fullPage: true, clip: r });
+      } else await p.screenshot({ path: f, fullPage: !!sc.full });
       console.log(f); await ctx.close();
     }
   }
-  await b.close();
+  await b.close(); await closeBrowser();
 })();
