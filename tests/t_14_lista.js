@@ -60,3 +60,24 @@ module.exports.push({
     eq(await p.evaluate(() => [SEL.size, document.querySelector('[data-l=selall]').disabled]), [0, true], 'nenhum encontrado');
   },
 });
+module.exports.push({
+  name: 'M10: sem "Mover para…" por linha; marcar caixas só atualiza a barra (a lista não é redesenhada) e mantém o destino escolhido',
+  fn: async ({ open }) => {
+    const { base, H, setSel, eq } = require('./lib');
+    const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 3 }); s.act = 0; s.hor.push(H({ id: '2', apelido: 'Turno' }));
+    s.fun.push({ mat: '3', nome: 'Pedro', h: '1' }, { mat: '4', nome: 'Paulo', h: '1' });
+    const { p } = await open({ state: s });
+    eq(await p.evaluate(() => document.querySelectorAll('#c1 .fr select').length), 0, 'sem seletor por linha');
+    await p.evaluate(() => { window.__r = document.querySelector('#c1 .fr'); });
+    await p.locator('#c1 .fr .sk').nth(0).click();
+    await setSel(p, '#mvs0', '2');
+    await p.locator('#c1 .fr .sk').nth(2).click();
+    eq(await p.evaluate(() => [window.__r === document.querySelector('#c1 .fr'), document.querySelector('.sbar b').textContent, document.querySelector('#mvs0').value]), [true, '2 selecionado(s)', '2'], 'barra atualizada sem redesenhar a lista');
+    await p.click('[data-a=mvsel][data-i="0"]');
+    eq(await p.evaluate(() => S.fun.filter(f => f.h == '2').map(f => f.nome)), ['Maria Conceição', 'Pedro'], 'movidos em lote');
+    await p.click('[data-l=selall]');
+    eq(await p.evaluate(() => [SEL.size, document.querySelectorAll('#c1 .fr .sk:checked').length, document.querySelector('.sbar b').textContent]), [2, 2, '2 selecionado(s)'], 'selecionar todos');
+    await p.click('[data-l=selall]');
+    eq(await p.evaluate(() => [SEL.size, !!document.querySelector('.sbar')]), [0, false], 'desmarcar todos some com a barra');
+  },
+});

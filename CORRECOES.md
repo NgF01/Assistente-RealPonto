@@ -101,3 +101,17 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - estados antigos já concluídos partem dos dados atuais.
 - **Teste:** `t_17_regerar.js` (3 cenários).
 - **Resultado:** os testes passam; na versão anterior os 3 falham.
+
+## M10. Lista lenta com muitos funcionários
+- **Problema:** com 600 funcionários, cada caixa marcada redesenhava a lista inteira, inclusive 600 seletores "Mover para…" (um por linha).
+- **Correção:** o seletor de cada linha foi removido (mover fica só na ação em lote, como aprovado). Marcar caixas, "Selecionar todos" e a busca atualizam só a barra de seleção, que mantém o destino escolhido. A lista não é redesenhada.
+- **Medição** (`node tests/perf.js`, 600 funcionários):
+
+  | Ação | Antes | Depois |
+  |---|---|---|
+  | Marcar uma caixa | 158–232 ms | 12–26 ms |
+  | Selecionar todos | 202–225 ms | 16–26 ms |
+  | Redesenhar a lista | 175–300 ms | 93–131 ms |
+
+- **Teste:** `t_14_lista.js` (M10: sem seletor por linha, linha é o mesmo elemento depois de marcar, destino mantido, mover em lote).
+- **Resultado:** passa; na versão anterior falha.
