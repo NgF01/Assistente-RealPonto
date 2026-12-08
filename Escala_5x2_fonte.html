@@ -349,7 +349,11 @@ const nid=()=>{for(let n=1;;n++)if(!S.hor.some(h=>String(h.id)==String(n)))retur
 const nh=id=>({fin:false,pg:1,id,apelido:'',ent:'',p1:'',p2:'',sai:'',semPausa:false,almoco:'',fech:'03:00',tolE:'5',tolF:'5',hx:'padrao',hx1:'50',hx2:'100',dias:['T','T','T','T','T','F','F']});
 const S0=()=>({max:0,done:0,emp:{},vig:'',hor:[nh('1')],fun:[{}]});
 let S=S0();try{const r=JSON.parse(localStorage.getItem('e52b'));if(r&&Array.isArray(r.hor)&&r.hor.length){S=Object.assign(S0(),r);S.emp=(r.emp&&typeof r.emp=='object')?r.emp:{};S.hor=r.hor.filter(h=>h&&typeof h=='object').map((h,j)=>{const b=nh(String(h.id||j+1));Object.assign(b,h);if(!Array.isArray(b.dias)||b.dias.length!=7)b.dias=['T','T','T','T','T','F','F'];if(!b.ov||typeof b.ov!='object'||Array.isArray(b.ov))b.ov={};return b});if(!S.hor.length)S.hor=[nh('1')];S.fun=(Array.isArray(r.fun)?r.fun:[]).filter(f=>f&&typeof f=='object');if(!S.fun.length)S.fun=[{}];if(S.act!=null&&!S.hor[S.act])S.act=null;if(S.emp.sis=='outro')S.emp.sis=''}}catch(e){S=S0()}
+(()=>{const ov=S.vig||'';S.hor.forEach(h=>{if(h.vigP==null)h.vigP=!!h.vig&&!!ov&&h.vig!==ov})})();
+/* vigência: horários sem data própria seguem sempre a data de início da empresa */
+function syncVig(){S.vig=S.emp.inicio||'';S.hor.forEach(h=>{if(!h.vigP||!h.vig){h.vigP=false;h.vig=S.vig}})}
 (()=>{if(S.hor.some(h=>!/^\d+$/.test(String(h.id)))){const m={};S.hor.forEach((h,j)=>{m[h.id]=String(j+1)});S.fun.forEach(f=>{if(f.h in m)f.h=m[f.h]});S.hor.forEach(h=>h.id=m[h.id])}if(S.max>2)S.max=2})();
+syncVig();
 const save=()=>{try{localStorage.setItem('e52b',JSON.stringify(S))}catch(e){}};
 const mn=t=>{if(!t)return null;const a=t.split(':');return +a[0]*60+ +a[1]};
 const p2=n=>String(n).padStart(2,'0'),hm=m=>{m=Math.round(+m||0);const g=m<0?'-':'';m=Math.abs(m);return g+p2(Math.floor(m/60))+':'+p2(m%60)};
@@ -396,6 +400,7 @@ function pv_d(h){const c=calc(h),ix=S.hor.indexOf(h);
   if(c.d>360&&h.semPausa)w+='<div class="sum wn">Jornada acima de 6h sem pausa. Confira.</div>';
   const lm=(d=>d>='2027-12-16'?2400:d>='2026-12-16'?2520:2640)(h.vig||S.vig||S.emp.inicio||'');if(c.w>lm)w+=`<div class="sum wn">Total semanal acima de ${lm/60}h (limite da data de início). Confira.</div>`}
  return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="hint" style="margin:0 0 8px">Dica: clique num horário da tabela para alterar só aquele dia (ex.: sexta mais curta).</div><table class="gr"><tr><th></th><th>Entrada 1</th><th>Saída 1</th><th>Entrada 2</th><th>Saída 2</th><th>Carga</th><th class="ac">Ações</th></tr>${rows}<tr class="tot"><td class="dn">Total semanal</td><td colspan="4"></td><td class="c" id="tt${ix}">${c?hm(c.w):'00:00'}</td><td class="ac"></td></tr></table><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div>${w}${tip(h)}`}
+const vgn=(h,i)=>h.vigP?`Data própria deste horário. <button type="button" class="lk" data-a="vigr" data-i="${i}">Voltar a seguir a data de início da empresa (${dt(S.emp.inicio)||'não informada'})</button>`:'Segue a data de início da empresa. Se a empresa mudar essa data, este horário acompanha.';
 const STP=['Grade do horário','Configuração do horário','Funcionários deste horário'];
 let FOC='',FMSG='',SRT='',QF='',PSTO=false;const SEL=new Set();
 const mkey=m=>String(m||'').trim().toLowerCase();
@@ -432,7 +437,7 @@ ${selN?`<div class="sbar"><b>${selN} selecionado(s)</b>${others.length?`<select 
 <div class="fl">${rowsF2||'<div class="empty">Nenhum funcionário adicionado ainda.</div>'}</div>
 <div class="cnt"><b>${mine.length}</b> funcionário(s) neste horário</div>${dp.length?`<div class="sum wn">Cada funcionário deve ter um único horário. Confira: ${dp.join('; ')}.</div>`:''}${nm?`<div class="hint" style="color:#7B341E;font-weight:600">ℹ ${nm} funcionário(s) sem matrícula. Se possível, informe a matrícula.</div>`:''}
 <details class="pst"${PSTO?' open':''}><summary>Tenho uma lista pronta (importar planilha ou colar)</summary><label class="dz" data-dz="${i}" for="fi${i}"><b>Importar planilha</b><span>Arraste um arquivo <b>.xlsx</b>, <b>.csv</b> ou <b>.txt</b> aqui, ou clique para escolher. Matrícula na 1ª coluna e nome na 2ª.</span></label><input type="file" id="fi${i}" data-imp="${i}" accept=".xlsx,.csv,.txt" hidden><p class="qs" style="margin-top:12px">Ou cole uma linha por funcionário: <i>matrícula;nome</i> (ou duas colunas copiadas do Excel). Se não tiver matrícula, cole só os nomes.</p><textarea id="pl${i}" placeholder="0123;Maria da Silva&#10;0456;José Santos"></textarea><button class="o" type="button" data-a="pasteh" data-i="${i}">Adicionar da lista</button></details>
-<div class="q2">A partir de quando este horário vale?</div><label>Data de início<input type="date" data-l="h" data-i="${i}" data-k="vig" value="${esc(h.vig||S.vig||S.emp.inicio||'')}"></label></div>`}
+<div class="q2">A partir de quando este horário vale?</div><label>Data de início<input type="date" data-l="h" data-i="${i}" data-k="vig" value="${esc(h.vig||S.emp.inicio||'')}"></label><div class="hint" id="vgn${i}">${vgn(h,i)}</div></div>`}
  return `<div class="card" id="wc${i}"><div class="ch"><b>Horário ${h.id}</b>${acts(i)}</div>${wz(h)}${b}<div class="msg" id="wm${i}"></div><div class="wb">${p>1?`<button class="o" data-a="wb" data-i="${i}">← Voltar</button>`:'<span></span>'}${p<3?`<button data-a="wn" data-i="${i}">Próximo passo →</button>`:`<button class="red" data-a="wf" data-i="${i}">✔ Concluir este horário</button>`}</div></div>`}
 const opts=sel=>'<option value="">Escolha o horário…</option>'+S.hor.filter(hOK).map(h=>`<option value="${h.id}"${sel==h.id?' selected':''}>Horário ${h.id}${h.apelido?' – '+esc(h.apelido):''} (${h.ent}–${h.sai})</option>`).join('');
 const ropt=()=>S.hor.forEach((h,i)=>{const e=$('#hh'+i);if(e)e.innerHTML=hdr(h)});
@@ -455,7 +460,7 @@ function check(i){const e=S.emp;
 function show_d(i){nav();rs(i);$('#s'+i).scrollIntoView({behavior:'smooth',block:'start'})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a],[data-g]');if(!t)return;const d=t.dataset,i=+d.i;
  if(d.g!=null){if(+d.g<=S.max)show(+d.g);return}
- if(d.n!=null){const n=+d.n,m=check(n);$('#m'+n).textContent=m;if(m)return;if(S.max==n){S.max=n+1;if(n==1&&!S.vig)S.vig=S.emp.inicio||'';if(n==1)S.done=0}save();show(n+1);return}
+ if(d.n!=null){const n=+d.n,m=check(n);$('#m'+n).textContent=m;if(m)return;if(S.max==n){S.max=n+1;if(n==1)syncVig();if(n==1)S.done=0}save();show(n+1);return}
  const a=d.a;if(!a)return;
  if(a=='fimx'){$('#fim').classList.remove('on');return}if(a=='fim'){fim(S.fname);return}
  if(a!='mvsel'&&a!='rmsel')SEL.clear();
@@ -468,6 +473,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
  if(a=='cpb'){const h=S.hor[i],j=+d.d,q=eff(h,j);for(let n=j+1;n<7;n++)if(h.dias[n]=='T'){h.ov=h.ov||{};if(['ent','p1','p2','sai'].every(k=>(q[k]||'')==(h[k]||'')))delete h.ov[n];else h.ov[n]={ent:q.ent,p1:q.p1,p2:q.p2,sai:q.sai}}}
  if(a=='fol'){const h=S.hor[i];h.dias[+d.d]='F';if(h.ov)delete h.ov[+d.d]}
  if(a=='trb'){S.hor[i].dias[+d.d]='T'}
+ if(a=='vigr'){const h=S.hor[i];h.vigP=false;syncVig()}
  if(a=='rsd'){const h=S.hor[i];if(h.ov)delete h.ov[+d.d]}
  if(a=='edh'){const h=S.hor[i];h.fin=false;h.pg=1;S.act=i;save();show(1);return}
  if(a=='mvdup'){const o=findMat(d.m);if(o){o.h=S.hor[i].id;FMSG='A matrícula '+d.m+' ('+(o.nome||'sem nome')+') foi movida para este horário.'}}
@@ -480,7 +486,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
   if(!m&&p==3&&a=='wf'&&!S.fun.some(f=>f.h==h.id&&f.nome))m='Adicione pelo menos um funcionário a este horário.';
   if(!m&&p==3&&dupMats().length)m='Há matrícula repetida: '+dupMats().join(', ')+'. Corrija antes de continuar.';
   if(m){if(p==3){save();rs(1)}const q=$('#wm'+i);if(q)q.textContent=m;return}
-  if(a=='wn')h.pg=p+1;else{if(!h.vig)h.vig=S.vig||S.emp.inicio||'';h.fin=true;h.pg=1;S.act=null}}
+  if(a=='wn')h.pg=p+1;else{syncVig();h.fin=true;h.pg=1;S.act=null}}
  if(a=='we'){const h=S.hor[i];h.fin=false;h.pg=1;S.act=i}
  if(a=='addh'){S.hor.push(nh(nid()));S.act=S.hor.length-1}
  if(a=='rh'){S.act=null;const id=S.hor[i].id;S.hor.splice(i,1);S.fun=S.fun.filter(f=>f.h!=id)}
@@ -499,9 +505,9 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)retur
  if(l=='m'){if(t.value==='')return;const m=MOD[+t.value],h=S.hor[i];Object.assign(h,{ent:m.e,p1:m.a,p2:m.b,sai:m.s,semPausa:false,almoco:'Livre',fech:m.f,ov:{},dias:['T','T','T','T','T','F','F']});if(!h.apelido)h.apelido=m.k;save();rs(1);if(S.max>=2)rs(2);return}
  if(l=='q'){const n=+t.value;while(S.hor.length<n)S.hor.push(nh(nid()));while(S.hor.length>n){const u=S.hor[S.hor.length-1];if(u.ent||S.fun.some(f=>f.h==u.id))break;S.hor.pop()}save();rs(1);if(S.max>=2)rs(2);return}
  if(l=='t_old'){const h=S.hor[i];S.fun=S.fun.filter(f=>f.h!=h.id&&(f.nome||f.mat));t.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.split(/\t|;/),o=m.length>1?{mat:m[0].trim(),nome:m.slice(1).join(' ').trim()}:{mat:'',nome:x};if(o.nome)S.fun.push({...o,h:h.id})});save();return}
- if(l=='e'){S.emp[k]=t.type=='checkbox'?t.checked:t.value;if(k=='bh'){if(t.value!='Sim'){S.emp.ac='';S.emp.bhok=false}save();rs(0);return}}else if(l=='f'){S.fun[i][k]=t.value;if(k=='mat'){const o=findMat(t.value,S.fun[i]);t.classList.toggle('bad',!!o);const hi=S.hor.findIndex(x=>x.id==S.fun[i].h),fe=$('#fe'+hi);if(fe)fe.textContent=o?dm(t.value.trim(),o):''}}
+ if(l=='e'){S.emp[k]=t.type=='checkbox'?t.checked:t.value;if(k=='inicio'){syncVig();save();if(S.max>=1)rs(1);if(S.max>=2)rs(2);return}if(k=='bh'){if(t.value!='Sim'){S.emp.ac='';S.emp.bhok=false}save();rs(0);return}}else if(l=='f'){S.fun[i][k]=t.value;if(k=='mat'){const o=findMat(t.value,S.fun[i]);t.classList.toggle('bad',!!o);const hi=S.hor.findIndex(x=>x.id==S.fun[i].h),fe=$('#fe'+hi);if(fe)fe.textContent=o?dm(t.value.trim(),o):''}}
  else{const h=i!=null?S.hor[i]:S.hor[[...document.querySelectorAll('#c1 .card')].indexOf(t.closest('.card'))];
-  if(k=='dia')h.dias[+t.dataset.d]=t.value;else h[k]=t.type=='checkbox'?t.checked:t.value;
+  if(k=='dia')h.dias[+t.dataset.d]=t.value;else if(k=='vig'){h.vig=t.value;h.vigP=!!t.value&&t.value!==(S.emp.inicio||'');syncVig();save();const n=$('#vgn'+S.hor.indexOf(h));if(n)n.innerHTML=vgn(h,S.hor.indexOf(h));return}else h[k]=t.type=='checkbox'?t.checked:t.value;
   save();const ix=S.hor.indexOf(h);if(k=='semPausa'||k=='hx'){rs(1)}else{const pe=$('#pv'+ix);if(pe)pe.innerHTML=pv(h)}ropt();gt();return}save()});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||t.dataset.add==null)return;e.preventDefault();const i=t.dataset.add;if(t.id=='fm'+i&&!$('#fn'+i).value.trim()){$('#fn'+i).focus();return}document.querySelector('[data-a=addfn][data-i="'+i+'"]').click()});
 function askC(msg,ok){const o=document.createElement('div');o.className='fimw on';o.style.zIndex=300;o.innerHTML='<div class="fimc" style="max-width:420px;text-align:center"><h3 style="margin:0 0 10px;color:var(--az)">Confirmar</h3><p style="margin:0 0 20px;color:var(--mt)">'+msg+'</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button" class="o" data-cf="0">Cancelar</button><button type="button" class="red" data-cf="1">Confirmar</button></div></div>';o.addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b&&e.target!==o)return;e.stopPropagation();o.remove();if(b&&b.dataset.cf=='1')ok()});document.body.appendChild(o)}
