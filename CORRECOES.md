@@ -84,3 +84,10 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - durante a impressão, a troca de modo é ignorada e reavaliada ao terminar.
 - **Teste:** `t_15_impressao.js` (2 cenários). O PDF real foi conferido página a página.
 - **Resultado:** os testes passam; na versão anterior os 2 falham.
+
+## M8. Fórmula no CSV
+- **Problema:** um nome como `=HYPERLINK(...)` ou `-Maria` virava fórmula ao abrir o CSV no Excel.
+- **Correção:** campos que começam com `=`, `+`, `-`, `@`, tab ou CR recebem um apóstrofo na frente (`'=1+1`). As aspas e o `;` continuam escapados como antes. O xlsx não muda, porque grava texto puro.
+- **Observação:** se algum sistema de ponto importar o apóstrofo como parte do nome, isso aparece no exemplo de importação de cada sistema (pendência da Etapa 3).
+- **Teste:** `t_16_csv.js`.
+- **Resultado:** passa; na versão anterior falha.
