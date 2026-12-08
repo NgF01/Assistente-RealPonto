@@ -182,3 +182,9 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Correção:** `xesc()` remove do texto das células os caracteres que o XML não aceita (controles, U+FFFE/FFFF, surrogates sozinhos) e mantém emojis e acentos válidos. A altura de linha é limitada a 409.
 - **Teste:** `t_20_baixos.js` (B3): todas as partes do xlsx passam num parser XML estrito, a altura fica em no máximo 409 e o openpyxl lê os nomes limpos.
 - **Resultado:** passa; na versão anterior o `sheet3.xml` sai "not well-formed".
+
+## B5. Código morto
+- **Problema:** trechos que nenhum elemento da página aciona: as ações `paste`, `bulk`, `addf` e `t_old` (versões antigas de colar lista, atribuir horário em lote e adicionar funcionário) e as funções `frow`, `opts`, `ropt`, `hdr` e `cnt` (lista antiga de funcionários, cabeçalho e contador por horário). Além de pesar na manutenção, `paste` e `t_old` aceitavam funcionário sem matrícula: se alguém religasse esses trechos, a regra da C5 seria furada.
+- **Correção:** removidos (cerca de 2,2 KB), sem mudança de comportamento. Antes de remover, conferi que nenhum `data-a`/`data-l` é montado com valor dinâmico e que os elementos que esses trechos liam (`#pst`, `#bulk`, `#hh*`, `#ct*`) não existem. Ficam o CSS e o HTML de `.addf` e `.cnt` e a ação `pasteh`, que estão em uso.
+- **Teste:** suíte completa, no fonte e no build.
+- **Resultado:** 137 de 137 passam no fonte, sem erros no navegador; no build (29,64 MB), o teste do visualizador passa no desktop e no celular.
