@@ -17,7 +17,21 @@ const base = () => ({ max: 2, done: 0, vig: '2026-12-16', emp: { empresa: 'Açã
 
 let browser;
 async function getBrowser() { if (!browser) browser = await chromium.launch(); return browser; }
-async function closeBrowser() { if (browser) await browser.close(); browser = null; }
+let server, port;
+async function closeBrowser() { if (browser) await browser.close(); browser = null; if (server) server.close(); server = null; }
+// Servidor local mínimo: em file:// o Chromium headless (contexto anônimo) às vezes perde o localStorage
+// ao recarregar, o que tornava o teste de persistência instável. Por http o comportamento é determinístico.
+async function urlOf(file) {
+  if (!server) {
+    const http = require('http');
+    server = http.createServer((req, res) => {
+      const f = decodeURIComponent(req.url.split('?')[0]);
+      fs.readFile(f, (e, d) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' }); res.end(d); });
+    });
+    await new Promise(r => server.listen(0, '127.0.0.1', r)); port = server.address().port;
+  }
+  return `http://127.0.0.1:${port}${encodeURI(file)}`;
+}
 
 // Abre a página com um estado salvo (objeto, string bruta ou null) e captura erros.
 async function open(vp, { state = null, noLS = false, tour = false, html } = {}) {
@@ -30,13 +44,13 @@ async function open(vp, { state = null, noLS = false, tour = false, html } = {})
   p.on('dialog', d => { errs.push('dialog bloqueado: ' + d.type()); d.dismiss(); });
   await p.addInitScript(([s, noLS, tour]) => {
     if (noLS) { Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied') } }); return; }
-    if (sessionStorage.getItem('__init')) return;
-    sessionStorage.setItem('__init', '1');
+    if (window.name === '__init') return;
+    window.name = '__init';
     localStorage.clear();
     if (!tour) localStorage.setItem('e52tour', '1');
     if (s != null) localStorage.setItem('e52b', typeof s === 'string' ? s : JSON.stringify(s));
   }, [state, noLS, tour]);
-  await p.goto('file://' + (html || process.env.HTML || path.join(ROOT, 'Escala_5x2_fonte.html')));
+  await p.goto(await urlOf(html || process.env.HTML || path.join(ROOT, 'Escala_5x2_fonte.html')));
   await p.waitForTimeout(120);
   return { p, ctx, errs };
 }
@@ -69,4 +83,4 @@ const readCsv = f => {
 function assert(c, msg) { if (!c) throw new Error(msg); }
 function eq(a, b, msg) { const A = JSON.stringify(a), B = JSON.stringify(b); if (A !== B) throw new Error(`${msg}\n    esperado: ${B}\n    obtido:   ${A}`); }
 
-module.exports = { ROOT, OUT, VP, H, base, open, setSel, fillB, download, readXlsx, readCsv, assert, eq, getBrowser, closeBrowser };
+module.exports = { urlOf, ROOT, OUT, VP, H, base, open, setSel, fillB, download, readXlsx, readCsv, assert, eq, getBrowser, closeBrowser };
