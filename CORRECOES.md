@@ -121,3 +121,15 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Correção:** `save()` mostra um aviso no topo quando a gravação falha ("Seu progresso não está sendo salvo neste navegador… Não feche nem recarregue esta página até gerar e baixar o arquivo."). O aviso some quando a gravação volta a funcionar. No desktop ele fica fixo no topo; no celular rola com a página e usa uma versão curta do texto. O aviso entra antes do tour, para não deslocar o destaque, e fica abaixo dos modais.
 - **Teste:** `t_18_salvar.js` (armazenamento bloqueado; espaço cheio e recuperação).
 - **Resultado:** os testes passam; na versão anterior falham.
+
+## M12. Acessibilidade (em partes)
+### M12a. Stepper e menu pelo teclado
+- **Problema:** o stepper e o menu lateral (`<a>` sem `href`) não eram alcançáveis pelo Tab.
+- **Correção:** `stAx()`, chamado em `nav()`:
+  - os itens viram `role="button"` com `tabindex`;
+  - `aria-label` "Etapa 2: Horários", com "concluída" ou "bloqueada" quando for o caso;
+  - `aria-current="step"` na etapa atual e `aria-disabled` nas bloqueadas (fora do Tab);
+  - Enter e Espaço navegam.
+  
+  Também ganharam contorno de foco visível (`:focus-visible`) os botões, `summary`, as caixas de seleção e os itens do stepper.
+- **Teste:** `t_19_acess.js` (M12a).
