@@ -461,6 +461,11 @@ const TKN={ent:'Entrada',p1:'Pausa',p2:'Volta',sai:'Saída'};
 const tmA=v=>`type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="--:--" data-tm value="${esc(v||'')}"`;
 /* TMSG: última hora inválida {l,i,d,k,m}; a mensagem fica ao lado do campo até ele receber uma hora válida ou a etapa ser redesenhada */
 let TMSG=null,TMC=false;const tmX=(l,i,d,k)=>!!TMSG&&TMSG.l==l&&TMSG.i==i&&TMSG.k==k&&(l!='ce'||TMSG.d==d);
+/* avisos da prévia (ordem, 5 dias, pausa, limite semanal), em #pw: também atualizados ao editar a grade, sem sair dela */
+function pvW(h,c){let w=hSeq(h)?`<div class="msg" role="alert">${hSeq(h)}</div>`:'';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
+  w+=pauseWarn(h,c);
+  w+=limBox(h)}
+ return w}
 function pv_d(h){const c=calc(h),ix=S.hor.indexOf(h);
  const ce=(j,key,v)=>`<td><input class="ce" ${tmA(v)} data-l="ce" data-i="${ix}" data-d="${j}" data-k="${key}" aria-label="${DN[j]}, ${TKN[key]}"></td>`;
  const rows=DN.map((n,i)=>{const t=h.dias[i],s=eff(h,i),ov=!!(h.ov&&h.ov[i]);
@@ -468,10 +473,7 @@ function pv_d(h){const c=calc(h),ix=S.hor.indexOf(h);
   const ab=t=='T'?`<div class="dnb">${ov?`<span class="df">diferente</span><button type="button" class="lk" data-a="rsd" data-i="${ix}" data-d="${i}">↺ restaurar</button>`:''}</div>`:'';
   const cells=h.semPausa?ce(i,'ent',s.ent)+ce(i,'sai',s.sai)+'<td></td><td></td>':ce(i,'ent',s.ent)+ce(i,'p1',s.p1)+ce(i,'p2',s.p2)+ce(i,'sai',s.sai);
   return `<tr><td class="dn">${n}<br><select data-l="h" data-i="${ix}" data-k="dia" data-d="${i}" aria-label="${DN[i]}: tipo do dia">${Object.keys(TP).map(o=>`<option value="${o}"${t==o?' selected':''}>${TP[o]}</option>`).join('')}</select>${ab}</td>`+(t=='T'?cells+`<td class="c" id="cg${ix}_${i}">${hm(dur(h,i))}</td>`:`<td colspan="4" class="${t}">${TP[t]}</td><td class="c">00:00</td>`)+`<td class="ac">${act}</td></tr>`}).join('');
- let w=hSeq(h)?`<div class="msg" role="alert">${hSeq(h)}</div>`:'';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
-  w+=pauseWarn(h,c);
-  w+=limBox(h)}
- return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="hint" style="margin:0 0 8px">Dica: clique num horário da tabela e digite o novo (ex.: 8, 0830 ou 17:30) para alterar só aquele dia, como uma sexta mais curta.</div><table class="gr"><tr><th></th><th>Entrada 1</th><th>Saída 1</th><th>Entrada 2</th><th>Saída 2</th><th>Carga</th><th class="ac">Ações</th></tr>${rows}<tr class="tot"><td class="dn">Total semanal</td><td colspan="4"></td><td class="c" id="tt${ix}">${c?hm(c.w):'00:00'}</td><td class="ac"></td></tr></table><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div>${w}${tip(h)}`}
+ return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="hint" style="margin:0 0 8px">Dica: clique num horário da tabela e digite o novo (ex.: 8, 0830 ou 17:30) para alterar só aquele dia, como uma sexta mais curta.</div><table class="gr"><tr><th></th><th>Entrada 1</th><th>Saída 1</th><th>Entrada 2</th><th>Saída 2</th><th>Carga</th><th class="ac">Ações</th></tr>${rows}<tr class="tot"><td class="dn">Total semanal</td><td colspan="4"></td><td class="c" id="tt${ix}">${c?hm(c.w):'00:00'}</td><td class="ac"></td></tr></table><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div><div id="pw${ix}">${pvW(h,c)}</div>${tip(h)}`}
 const vgn=(h,i)=>h.vigP?`Data própria deste horário. <button type="button" class="lk" data-a="vigr" data-i="${i}">Voltar a seguir a data de início da empresa (${dt(S.emp.inicio)||'não informada'})</button>`:'Segue a data de início da empresa. Se a empresa mudar essa data, este horário acompanha.';
 const STP=['Grade do horário','Configuração do horário','Funcionários deste horário'];
 let QMSG='',FOC='',FMSG='',SRT='',QF='',QFH='',PSTO=false;/* fq: o funcionário aparece com a busca ativa do horário hid */const fq=(f,hid)=>{const q=QFH==hid?QF.toLowerCase():'';return !q||((f.nome||'')+' '+(f.mat||'')).toLowerCase().includes(q)};/* QFH: horário ao qual a busca pertence */const SEL=new Set();
@@ -592,7 +594,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const l=t.dataset.l,i=t.dataset.i;
  /* hora: a máscara formata o texto enquanto se digita (tmMask); grava só quando o texto já é uma hora válida (a prévia acompanha); o texto do campo é normalizado ao sair (tmCommit) */
  let tv=t.value;if(t.dataset.tm!=null){if(!TMC)tmMask(t,e);tv=ptm(t.value);if(tv==null)return;if(!TMC&&tv&&tmX(l,i,t.dataset.d==null?null:+t.dataset.d,k)){TMSG=null;tmShow()}}
- if(l=='ce'){const h=S.hor[i],j=+t.dataset.d;h.ov=h.ov||{};const cur=h.ov[j]||{ent:h.ent,p1:h.p1,p2:h.p2,sai:h.sai};cur[k]=tv;if(['ent','p1','p2','sai'].every(q=>(cur[q]||'')==(h[q]||'')))delete h.ov[j];else h.ov[j]=cur;save();const cg=$('#cg'+i+'_'+j);if(cg)cg.textContent=hm(dur(h,j));const sm=$('#sm'+i),c=calc(h);const tt=$('#tt'+i);if(tt&&c)tt.textContent=hm(c.w);if(sm&&c)sm.innerHTML=`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`;gt();return}
+ if(l=='ce'){const h=S.hor[i],j=+t.dataset.d;h.ov=h.ov||{};const cur=h.ov[j]||{ent:h.ent,p1:h.p1,p2:h.p2,sai:h.sai};cur[k]=tv;if(['ent','p1','p2','sai'].every(q=>(cur[q]||'')==(h[q]||'')))delete h.ov[j];else h.ov[j]=cur;save();const cg=$('#cg'+i+'_'+j);if(cg)cg.textContent=hm(dur(h,j));const sm=$('#sm'+i),c=calc(h);const tt=$('#tt'+i);if(tt&&c)tt.textContent=hm(c.w);if(sm&&c)sm.innerHTML=`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`;
+  /* avisos e limite semanal: só troca o que mudou (um aviso igual não é anunciado de novo) */
+  const pw=$('#pw'+i);if(pw){const x=document.createElement('div');x.innerHTML=pvW(h,c);if(x.innerHTML!==pw.innerHTML)pw.innerHTML=x.innerHTML}gt();return}
  if(l=='srt'){SRT=t.value;rs(1);return}
  if(l=='sel'){t.checked?SEL.add(+i):SEL.delete(+i);sbarUp(t);return}
  if(l=='selall'){const hid=S.hor[i].id;S.fun.forEach((f,gi)=>{if(f.h==hid&&(f.nome||f.mat)&&fq(f,hid))t.checked?SEL.add(gi):SEL.delete(gi)});const nr=t.closest('.nr');if(nr)nr.querySelectorAll('.fr .sk').forEach(c=>c.checked=SEL.has(+c.dataset.i));sbarUp(t);return}
@@ -694,10 +698,7 @@ function nav_m(){$('#stp').innerHTML=ST.map((n,i)=>`<a data-g="${i}" class="${i<
 function pv_m(h){const c=calc(h),ix=S.hor.indexOf(h);
  const ci=(j,key,v)=>`<input class="ce" ${tmA(v)} data-l="ce" data-i="${ix}" data-d="${j}" data-k="${key}" aria-label="${DN[j]}, ${TKN[key]}">`;
  const rows=DN.map((n,i)=>{const t=h.dias[i],s=eff(h,i),ov=!!(h.ov&&h.ov[i]);return `<div class="dy ${t}"><div class="dh"><b>${n}${ov?' <span class="df">diferente</span>':''}</b><select data-l="h" data-i="${ix}" data-k="dia" data-d="${i}" aria-label="${DN[i]}: tipo do dia">${Object.keys(TP).map(o=>`<option value="${o}"${t==o?' selected':''}>${TP[o]}</option>`).join('')}</select></div>`+(t=='T'?`<div class="dt">${h.semPausa?ci(i,'ent',s.ent)+ci(i,'sai',s.sai):ci(i,'ent',s.ent)+ci(i,'p1',s.p1)+ci(i,'p2',s.p2)+ci(i,'sai',s.sai)}<em id="cg${ix}_${i}">${hm(dur(h,i))}</em></div><div class="dnb">${ov?`<button type="button" class="lk" data-a="rsd" data-i="${ix}" data-d="${i}">↺ restaurar</button>`:''}<button type="button" class="lk" data-a="cpd" data-i="${ix}" data-d="${i}">⧉ copiar para todos</button></div>`:`<div class="dt off">${TP[t]} · 00:00</div>`)+'</div>'}).join('');
- let w=hSeq(h)?`<div class="msg" role="alert">${hSeq(h)}</div>`:'';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
-  w+=pauseWarn(h,c);
-  w+=limBox(h)}
- return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="dys">${rows}</div><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div>${w}${tip(h)}`}
+ return `<h4 class="sh" style="margin-top:0">Prévia da semana</h4>${tl(h)}<div class="dys">${rows}</div><div class="sum" id="sm${ix}">${c?`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`:'Preencha entrada e saída para calcular a carga.'}</div><div id="pw${ix}">${pvW(h,c)}</div>${tip(h)}`}
 const ASD=$('#rs').parentNode;function place(){MQ.matches?$('#s0').appendChild($('#rs')):ASD.appendChild($('#rs'))}place();
 /* PRN: durante a impressão a largura da página pode ativar o modo celular; o app não redesenha nesse intervalo */
 let MQL=MQ.matches;const mqc=()=>{if(PRN||MQ.matches===MQL)return;MQL=MQ.matches;place();CUR=S.done?2:Math.min(S.max,2);for(let i=0;i<3;i++)rs(i);nav()};MQ.addEventListener&&MQ.addEventListener('change',mqc);

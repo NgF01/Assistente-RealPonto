@@ -36,4 +36,29 @@ module.exports = [
       assert(await download(p, () => p.click('[data-a=gen]')), 'gera normalmente (só aviso)');
     },
   },
+  {
+    name: 'limite e avisos da prévia acompanham a edição na grade, também ao passar de célula em célula',
+    fn: async ({ open, vp }) => {
+      const s = base(); s.max = 1; s.hor[0] = H({ fin: false }); s.act = 0;
+      const { p } = await open({ state: s });
+      const ce = (d, k) => `#c1 input.ce[data-d="${d}"][data-k=${k}]`;
+      const caixa = () => p.evaluate(() => [...document.querySelectorAll('#pv0 .sum.okk, #pv0 .sum.wn, #pv0 .msg')].map(e => e.textContent));
+      const foco = () => p.evaluate(() => [document.activeElement.getAttribute('aria-label'), document.activeElement.value]);
+      const ok = 'Tudo certo com o cadastro deste horário: 42:00 por semana, dentro do limite de 42h para a vigência a partir de 16/12/2026.';
+      const acima = 'Atenção: este horário soma 50:00 por semana, acima do limite de 42h para a vigência a partir de 16/12/2026. Confirme com o seu contador ou jurídico antes de seguir.';
+      eq(await caixa(), [ok], 'início');
+      await (vp == 'mobile' ? p.tap(ce(0, 'ent')) : p.click(ce(0, 'ent')));
+      await p.keyboard.type('0000');
+      eq([await caixa(), await p.locator('#sm0').innerText()], [[acima], 'Carga diária 08:24 · semanal 50:00 (5 dias de trabalho)'], 'digitando 00:00 na Entrada de segunda: o aviso acompanha o total');
+      eq(await foco(), ['Segunda-feira, Entrada', '00:00'], 'o foco e o texto continuam no campo');
+      await p.keyboard.press('Tab');
+      eq([await foco(), await caixa()], [['Segunda-feira, Pausa', '12:00'], [acima]], 'Tab para a célula ao lado: ainda na grade, o aviso continua certo');
+      await p.keyboard.press('Shift+Tab');
+      await p.keyboard.type('08');
+      eq([await foco(), await caixa()], [['Segunda-feira, Entrada', '08:'], [ok]], 'de volta a 08:00: tudo certo de novo, sem sair do campo');
+      await p.keyboard.press('Tab');
+      await p.keyboard.type('7');
+      eq(await caixa(), ['Segunda-feira: A pausa precisa ficar entre a entrada e a saída, e a volta da pausa precisa ser depois da saída para a pausa.'], 'pausa 07:00 antes da entrada: a mensagem da ordem aparece');
+    },
+  },
 ];

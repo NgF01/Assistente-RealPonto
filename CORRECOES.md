@@ -310,7 +310,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - Suíte inteira no fonte: 154 de 154 (3 min 38 s).
   - Build: `t_07` com 11 de 11.
 
-## Pedido. Hora já formatada enquanto se digita
+## Pedido. Hora já formatada enquanto se digita (commit 190776b)
 - **Pedido:** nas células de entrada, pausa e saída, a hora deve aparecer no formato de hora enquanto é digitada. Na captura enviada, "000000" ficava no campo e a carga mostrava 16:24.
 - **Antes:**
   - o campo mostrava o texto como foi digitado ("0800", "000000") e só virava HH:MM ao sair;
@@ -344,4 +344,27 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - Suíte inteira no fonte: 159 de 159 (3 min 46 s).
   - Build: `t_21` com 15 de 15.
   - Capturas `shots/mask-*.png`: "000000" na Entrada de segunda mostra 00:00 com carga 16:24; "17" na Saída de terça mostra "17:" ainda com o foco.
+
+## Extra. Limite semanal e avisos da prévia desatualizados durante a edição na grade
+- **Problema (encontrado na captura da máscara):** ao editar uma célula da grade e passar para outra, o quadro da prévia continuava "Tudo certo com o cadastro deste horário: 42:00 por semana", com o total já em 49:36 ou 50:00. O aviso de ordem e o de pausa também ficavam com o valor antigo.
+- **Causa:**
+  - enquanto se digita na grade, o tratador de `input` atualiza só a carga do dia, o total e o resumo;
+  - a prévia inteira só é redesenhada quando o foco sai da grade (`focusout` com `rePv`);
+  - de célula em célula, o bloco de avisos não era refeito.
+- **Correção:**
+  - os avisos (ordem, 5 dias, pausa, limite semanal) saíram de `pv_d`/`pv_m` para `pvW()`, dentro de `#pw<n>`;
+  - o ramo da grade no tratador de `input` refaz esse bloco a cada hora válida digitada, como já fazem os campos do passo 1;
+  - só troca o conteúdo se ele mudou, para um aviso igual não ser anunciado de novo pelo leitor de tela;
+  - as marcas "diferente" e "restaurar" do dia continuam a aparecer quando o foco sai da grade, para a linha não mudar de altura enquanto se digita.
+- **Teste:** `t_12_limite.js`, no desktop e no celular:
+  - "0000" na Entrada de segunda mostra o aviso de 50:00 sem sair do campo, com o foco e o texto preservados;
+  - Tab para a célula ao lado mantém o aviso certo;
+  - "08" volta ao "Tudo certo";
+  - uma pausa antes da entrada mostra a mensagem de ordem.
+- **Resultado:**
+  - o teste falha na versão anterior: mostra "Tudo certo... 42:00" com 50:00 na semana;
+  - as capturas da prévia parada (`lim_ok`, `lim_alto`, `f1`) ficaram idênticas pixel a pixel antes e depois;
+  - a captura `mask` mostra o aviso de 49:36.
+  - Suíte inteira no fonte: 161 de 161 (3 min 40 s).
+  - Build: `t_12` com 9 de 9.
 
