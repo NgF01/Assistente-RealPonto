@@ -20,6 +20,8 @@ const SC = {
   m12c: { state: () => { const s = require('./lib').base(); s.max = 1; s.hor.push(H({ id: '2', apelido: 'Turno' })); return s; }, act: async p => { await p.focus('[data-a=rh][data-i="1"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(120); }, el: '.fimw.on .fimc' },
   m12d: { state: () => wiz({ pg: 1 }), act: async p => { await p.focus('[data-a=wn][data-i="0"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(100); }, el: '#wc0 .wb' },
   b1: { state: () => { const s = require('./lib').base(); s.max = 1; s.hor.push(H({ id: '2', apelido: 'Turno' })); s.fun.push({ mat: '9', nome: 'Zeca', h: '2' }); return s; }, act: async p => { await require('./lib').setSel(p, 'select[data-k=qtd]', '1'); }, el: '#c1 .qc' },
+  tm: { state: () => wiz(), act: async (p, vp) => { const c = '#c1 input.ce[data-d="1"][data-k=sai]'; await (vp == 'mobile' ? p.tap(c) : p.click(c)); await p.keyboard.type('25:00'); await p.keyboard.press('Tab'); await p.waitForTimeout(80); }, el: '#pv0' },
+  tm1: { state: () => wiz(), act: async (p, vp) => { const c = '#c1 input[data-l=h][data-k=sai]'; await (vp == 'mobile' ? p.tap(c) : p.click(c)); await p.keyboard.type('1773'); await p.keyboard.press('Tab'); await p.waitForTimeout(80); }, el: '#wc0 .gc' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };

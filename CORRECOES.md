@@ -188,3 +188,23 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Correção:** removidos (cerca de 2,2 KB), sem mudança de comportamento. Antes de remover, conferi que nenhum `data-a`/`data-l` é montado com valor dinâmico e que os elementos que esses trechos liam (`#pst`, `#bulk`, `#hh*`, `#ct*`) não existem. Ficam o CSS e o HTML de `.addf` e `.cnt` e a ação `pasteh`, que estão em uso.
 - **Teste:** suíte completa, no fonte e no build.
 - **Resultado:** 137 de 137 passam no fonte, sem erros no navegador; no build (29,64 MB), o teste do visualizador passa no desktop e no celular.
+
+## Melhoria. Hora digitada como numa célula do Excel
+- **Pedido:** na tabela, digitar a hora direto, sem selecionar as casas de hora e minuto do `<input type=time>`.
+- **O que mudou:** todos os campos de hora (a grade no desktop e no celular e os campos Entrada, Saída final, Saída para pausa e Volta da pausa do passo 1) viraram campos de texto (`data-tm`, teclado numérico no celular). Isso também resolve a pendência do CLAUDE.md sobre o risco de AM/PM conforme o idioma do navegador.
+  - Formatos aceitos (24h): `8`, `08`, `800`, `0800`, `8:00`, `8h`, `8h30`, `08:30:00`. Viram `08:00`/`08:30` ao sair do campo ou com Enter. `24:00` vira `00:00`.
+  - Recusados: hora acima de 23, minuto acima de 59, minuto com 1 dígito (`8:3`), AM/PM e ponto ou vírgula (`8,50` pode ser 8h50 ou 8,5 horas).
+  - Clicar ou entrar com Tab seleciona a hora toda: digitar substitui, como no Excel. O clique duplo põe o cursor no fim, para editar parte da hora.
+  - Enter grava e, na grade, desce para a mesma coluna do próximo dia de trabalho.
+  - Enquanto se digita, a prévia (cargas e avisos) acompanha quando o texto já é uma hora válida, como antes. Ao sair, o campo só é normalizado e a página só é redesenhada se o valor gravado mudar, para não mexer na página no meio de um clique.
+  - Hora inválida: o campo fica vazio e uma mensagem ao lado diz qual campo, o que foi digitado e os formatos aceitos (o campo fica marcado em vermelho, com `aria-invalid`). Vazio, o Próximo bloqueia como em qualquer hora não preenchida, então a hora antiga nunca continua valendo escondida.
+  - Os botões gravam antes de agir a hora que ainda está no campo, porque alguns celulares não tiram o foco do campo ao tocar num botão.
+- **Teste:** `t_21_hora.js` (5 cenários):
+  - tabela de formatos;
+  - grade: clique, Tab, Enter e clique duplo;
+  - hora inválida na grade, com a prévia redesenhada e o Próximo bloqueado até corrigir;
+  - passo 1, inclusive hora inválida seguida de clique em Próximo;
+  - botão acionado sem o campo perder o foco.
+
+  O teste de cliques aleatórios já usava valores de hora inválidos (`25:99`, `0800`, `8`) nos campos `data-tm`.
+- **Resultado:** os 9 testes novos falham na versão anterior; suíte completa com 146 de 146 no fonte, sem erros no navegador; no build (29,64 MB), o teste do visualizador e os testes de hora passam no desktop e no celular.
