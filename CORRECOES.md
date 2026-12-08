@@ -511,7 +511,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - no build: `t_19` com 22 de 22;
   - nada muda na tela (só o que o leitor de tela anuncia).
 
-## Pedido 25b. Seletor "Quantos horários" abaixo da pergunta, no celular
+## Pedido 25b. Seletor "Quantos horários" abaixo da pergunta, no celular (commit 3964592)
 - **Pedido (resposta 25):** no celular, o "tem?" de "Quantos horários diferentes a sua empresa tem?" ficava sozinho na 2ª linha, ao lado do seletor.
 - **Causa:**
   - no celular, o seletor é o `select` nativo, com no máximo 120 px;
@@ -525,3 +525,19 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - `shots/b1-desktop.png` ficou idêntica pixel a pixel à de antes;
   - suíte inteira no fonte: 182 de 182;
   - no build: `t_08` com 4 de 4.
+
+## Pedido 25c. "Fica salvo neste navegador"
+- **Pedido (resposta 25):** a etapa Empresa e o tour diziam que o preenchimento "fica salvo neste aparelho". O dado fica no armazenamento do navegador (`localStorage`): em outro navegador do mesmo aparelho, ou no modo anônimo, ele não aparece.
+- **Correção:** "neste navegador" nos dois textos:
+  - etapa Empresa: "o que foi preenchido fica salvo neste navegador. Nada é enviado pela internet.";
+  - tour, passo "Preencha por aqui": "O que você digita fica salvo neste navegador.".
+  - O "guardar no aparelho" do visualizador de PDF do build continua: ali se trata de baixar o PDF.
+- **Teste:** `t_20_baixos.js` (desktop e celular):
+  - abre as orientações e percorre o tour até o passo "Preencha por aqui";
+  - confere o texto do passo e o da etapa Empresa;
+  - confere que "neste aparelho" não aparece em nenhum lugar da página, script incluído.
+- **Resultado:**
+  - o teste falha na versão anterior;
+  - captura `shots/f0-*.png` com o texto novo;
+  - suíte inteira no fonte: 184 de 184;
+  - no build: `t_20` com 7 de 7.

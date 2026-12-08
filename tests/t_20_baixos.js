@@ -1,4 +1,4 @@
-// Itens baixos: B1 (quantidade de horários), B3 (xlsx com caracteres de controle e altura de linha).
+// Itens baixos: B1 (quantidade de horários), B3 (xlsx com caracteres de controle e altura de linha), 25c (onde o preenchimento fica salvo).
 const { base, H, setSel, download, readXlsx, assert, eq } = require('./lib');
 
 module.exports = [
@@ -44,5 +44,23 @@ print(json.dumps({'bad':bad,'maxht':max(hts) if hts else 0}))`, x.file]).toStrin
     const fn = readXlsx(x.file).data['Funcionários'];
     const nomes = fn.filter(r => ['1', '2', '3'].includes(r[0])).map(r => r[1]);
     eq(nomes.sort(), ['AnaLúcia', 'Bruno  Silva', 'Cida 😀'], 'nomes limpos, emoji válido mantido');
+  },
+});
+module.exports.push({
+  name: '25c: a etapa Empresa e o tour dizem que o preenchimento fica salvo neste navegador (não "neste aparelho")',
+  fn: async ({ open }) => {
+    const { p } = await open({ tour: true });
+    await p.click('#go1'); await p.click('#go2');
+    await p.waitForSelector('.tour .tc b');
+    const vistos = [];
+    for (let k = 0; k < 6 && await p.locator('.tour').count(); k++) {
+      vistos.push(await p.locator('.tour .tc b').innerText() + ': ' + await p.locator('.tour .tc p').innerText());
+      await p.click('.tour [data-tr=next]');
+    }
+    const t = vistos.find(x => x.startsWith('Preencha por aqui'));
+    eq(t, 'Preencha por aqui: Responda uma pergunta por vez. O que você digita fica salvo neste navegador.', 'passo do tour (vistos: ' + vistos.length + ')');
+    const corpo = await p.evaluate(() => document.body.innerText);
+    assert(corpo.includes('o que foi preenchido fica salvo neste navegador. Nada é enviado pela internet.'), 'texto da etapa Empresa');
+    eq(await p.evaluate(() => document.documentElement.outerHTML.includes('neste aparelho')), false, 'nenhum "neste aparelho" na página');
   },
 });
