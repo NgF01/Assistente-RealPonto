@@ -354,7 +354,10 @@ let S=S0();try{const r=JSON.parse(localStorage.getItem('e52b'));if(r&&Array.isAr
 /* tolerância CLT Art. 58: 5 min por marcação e 10 min por dia; personalizada só se desmarcada */
 function art58Fix(h){if(h.art58!==false){h.art58=true;h.tolE='5';h.tolF='5';h.limE='10';h.limF='10'}else{if(h.limE==null)h.limE='10';if(h.limF==null)h.limF='10'}}
 const nI=(v,a,b)=>/^\d+$/.test(String(v==null?'':v).trim())&&+v>=a&&+v<=b;
-function cfgErr(h){if(h.hx=='alterar'&&!(nI(h.hx1,50,300)&&nI(h.hx2,50,300)))return'Informe os percentuais de hora extra entre 50% e 300% (o mínimo legal é 50%).';if(h.art58===false&&!(nI(h.tolE,0,60)&&nI(h.tolF,0,60)&&nI(h.limE,0,60)&&nI(h.limF,0,60)))return'Informe as tolerâncias em minutos inteiros, de 0 a 60.';return''}
+/* virada do dia: o fechamento não pode cair depois da entrada e até a saída (em nenhum dia de trabalho) */
+function fechIn(h,f){const F=mn(f||'03:00');return h.dias.some((x,j)=>{if(x!='T')return false;const q=eff(h,j),e=mn(q.ent),s2=mn(q.sai);if(e==null||s2==null)return false;const r=v=>(v-e+1440)%1440;return r(F)>0&&r(F)<=r(s2)})}
+function fechErr(h){const f=h.fech||'03:00';if(!fechIn(h,f))return'';const o=f=='03:00'?'12:00':'03:00',on=o=='12:00'?'Noturno (12:00)':'Diurno (03:00)';return`A virada do dia (fechamento às ${f}) cai dentro da jornada, e as marcações seriam divididas em duas linhas do cartão. `+(fechIn(h,o)?'Nenhuma das opções de fechamento fica fora desta jornada: confirme o horário com a RealPonto antes de continuar.':`Escolha o fechamento ${on}.`)}
+function cfgErr(h){{const fe=fechErr(h);if(fe)return fe}if(h.hx=='alterar'&&!(nI(h.hx1,50,300)&&nI(h.hx2,50,300)))return'Informe os percentuais de hora extra entre 50% e 300% (o mínimo legal é 50%).';if(h.art58===false&&!(nI(h.tolE,0,60)&&nI(h.tolF,0,60)&&nI(h.limE,0,60)&&nI(h.limF,0,60)))return'Informe as tolerâncias em minutos inteiros, de 0 a 60.';return''}
 const tolT=h=>h.art58!==false?'CLT Art. 58 (padrão)':'Personalizada';
 /* vigência: horários sem data própria seguem sempre a data de início da empresa */
 function syncVig(){S.vig=S.emp.inicio||'';S.hor.forEach(h=>{if(!h.vigP||!h.vig){h.vigP=false;h.vig=S.vig}})}
