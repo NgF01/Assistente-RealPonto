@@ -22,3 +22,37 @@ module.exports = [
     },
   },
 ];
+module.exports.push({
+  name: 'M12b: seletor customizado com nome do campo, listbox/option, setas, Enter e Escape',
+  vp: ['desktop'],
+  fn: async ({ open }) => {
+    const { p } = await open({ state: base() });
+    await p.evaluate(() => show(0)); await p.waitForTimeout(80);
+    const B = '.cs:has(select[data-k=sis]) .cs-b';
+    const info = () => p.evaluate(B => { const b = document.querySelector(B), l = document.getElementById(b.getAttribute('aria-controls')); return { lab: b.getAttribute('aria-label'), pop: b.getAttribute('aria-haspopup'), exp: b.getAttribute('aria-expanded'), ad: b.getAttribute('aria-activedescendant') && document.getElementById(b.getAttribute('aria-activedescendant')).textContent, role: l.getAttribute('role'), lname: l.getAttribute('aria-label'), opts: [...l.children].map(o => o.getAttribute('role') + (o.getAttribute('aria-selected') == 'true' ? '*' : '')) }; }, B);
+    eq(await info(), { lab: 'Qual sistema de ponto você utiliza?: RHiD', pop: 'listbox', exp: 'false', ad: null, role: 'listbox', lname: 'Qual sistema de ponto você utiliza?', opts: ['option', 'option*', 'option', 'option', 'option'] }, 'atributos');
+    await p.focus(B); await p.keyboard.press('Enter');
+    eq(await info().then(r => [r.exp, r.ad]), ['true', 'RHiD'], 'abre no item atual');
+    await p.keyboard.press('ArrowDown');
+    eq(await info().then(r => r.ad), 'iPonto Plus', 'seta move o item ativo');
+    eq(await p.evaluate(() => S.emp.sis), 'rhid', 'ainda não escolheu');
+    await p.keyboard.press('Enter');
+    eq(await p.evaluate(() => S.emp.sis), 'iponto', 'Enter escolhe');
+    eq((await info()).exp, 'false', 'fecha após escolher');
+    await p.focus(B); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Escape');
+    eq([(await info()).exp, await p.evaluate(() => S.emp.sis)], ['false', 'iponto'], 'Escape fecha sem mudar');
+  },
+});
+module.exports.push({
+  name: 'M12b: todos os seletores visíveis (empresa, grade, configuração, funcionários) têm nome',
+  fn: async ({ open }) => {
+    const s = base(); s.hor.push(require('./lib').H({ id: '2' })); s.hor[0].fin = false; s.act = 0;
+    const { p } = await open({ state: s });
+    const sem = [];
+    for (const [g, pg] of [[0, 1], [1, 1], [1, 2], [1, 3]]) {
+      await p.evaluate(([g, pg]) => { S.hor[0].pg = pg; show(g); }, [g, pg]); await p.waitForTimeout(80);
+      sem.push(...await p.evaluate(() => [...document.querySelectorAll('select, .cs-b')].filter(e => e.offsetParent || (e.tagName == 'SELECT' && !e.classList.contains('cs-n') && e.getClientRects().length)).filter(e => !(e.getAttribute('aria-label') || (e.labels && e.labels.length) || e.closest('label'))).map(e => e.outerHTML.slice(0, 80))));
+    }
+    eq(sem, [], 'seletores sem nome');
+  },
+});

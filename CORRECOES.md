@@ -133,3 +133,12 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   
   Também ganharam contorno de foco visível (`:focus-visible`) os botões, `summary`, as caixas de seleção e os itens do stepper.
 - **Teste:** `t_19_acess.js` (M12a).
+
+### M12b. Seletor customizado `.cs`
+- **Problema:** o seletor não tinha nome, `aria-expanded` nem `aria-haspopup`, e as opções eram `<div>` sem papel. Os seletores Trabalho/Folga da grade não tinham nome nem no `select` nativo (celular).
+- **Correção:**
+  - o botão recebe o nome do campo (texto do `<label>` ou `aria-label` do `select`) mais o valor atual, por exemplo "Qual sistema de ponto você utiliza?: RHiD", além de `aria-haspopup="listbox"`, `aria-expanded` e `aria-controls`;
+  - a lista é `role="listbox"` e as opções são `role="option"` com `aria-selected`;
+  - com a lista aberta: setas, Home e End movem o item ativo (`aria-activedescendant`, com destaque visual), Enter ou Espaço escolhem, e Escape ou Tab fecham sem mudar;
+  - os seletores do tipo do dia ganharam o `aria-label` "Segunda-feira: tipo do dia".
+- **Teste:** `t_19_acess.js` (M12b: atributos e teclado; nenhum seletor visível sem nome em todas as etapas).

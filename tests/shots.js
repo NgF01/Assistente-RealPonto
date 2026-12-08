@@ -16,6 +16,7 @@ const SC = {
   m9: { state: () => { const s = require('./lib').base(); s.done = 1; s.gsig = 'x'; s.fname = 'Escala5x2_Acao_Cia_Ltda.xlsx'; return s; }, act: async p => { await p.evaluate(() => { save(); show(2); }); }, el: '#c2 > :first-child' },
   m10: { state: () => { const s = wiz({ pg: 3 }); s.hor.push(H({ id: '2', apelido: 'Turno' })); s.fun.push({ mat: '3', nome: 'Pedro Alves', h: '1' }, { mat: '4', nome: 'Paulo Lima', h: '1' }); return s; }, act: async p => { await p.locator('#c1 .fr .sk').nth(0).click(); await p.locator('#c1 .fr .sk').nth(2).click(); await require('./lib').setSel(p, '#mvs0', '2'); }, el: '#wc0' },
   m12a: { state: () => { const s = require('./lib').base(); s.max = 1; return s; }, act: async p => { await p.evaluate(() => { const a = document.querySelector('#stp a[data-g="0"]'); a.focus(); a.blur(); }); await p.evaluate(() => document.querySelector('#stp a[data-g="1"]').previousElementSibling.previousElementSibling.focus()); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); }, el: '#stp' },
+  m12b: { state: () => require('./lib').base(), act: async (p, vp) => { await p.evaluate(() => show(0)); await p.waitForTimeout(100); if (vp == 'mobile') return; await p.evaluate(() => { const e = document.querySelector('.cs:has(select[data-k=sis])'); scrollTo(0, e.getBoundingClientRect().top + scrollY - 120); }); await p.focus('.cs:has(select[data-k=sis]) .cs-b'); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowDown'); } },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };
@@ -37,7 +38,7 @@ if (require.main === module) (async () => {
         const H0 = await p.evaluate(() => document.documentElement.scrollHeight);
         await p.setViewportSize({ width: o.viewport.width, height: Math.min(H0, 16000) }); await p.waitForTimeout(150);
         const r2 = await p.locator(sc.el).first().evaluate(e => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
-        await p.screenshot({ path: f, clip: r2 });
+        if (sc.pad) r2.height += sc.pad; await p.screenshot({ path: f, clip: r2 });
       } else await p.screenshot({ path: f, fullPage: !!sc.full });
       console.log(f); await ctx.close();
     }
