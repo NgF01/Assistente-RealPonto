@@ -2,13 +2,16 @@
 
 Situação em 08/12/2026:
 - etapas 1 e 2 concluídas, testadas no fonte e no build;
-- a Etapa 3 depende de respostas e arquivos seus (veja "Etapa 3" no fim).
+- Etapa 3:
+  - as respostas 13b, 21a e 25 viraram 5 mudanças, cada uma com o seu commit;
+  - nas respostas 20a, 22b e 24, fica o que já existia;
+- continuam com você as perguntas 16 a 19 e 23, e três decisões novas sobre a hora noturna (veja "Etapa 3: o que ainda depende de você", no fim).
 
 ## Arquivos
 | Arquivo | O que é |
 |---|---|
-| `Escala_5x2_fonte.html` | Código-fonte editável (0,20 MB). |
-| `dist/Escala_5x2_Assistente_RealPonto.html` | Arquivo para distribuir, com os 4 PDFs de apoio embutidos (29,64 MB). É gerado com `python3 build_embed.py` e fica fora do git. |
+| `Escala_5x2_fonte.html` | Código-fonte editável (0,21 MB). |
+| `dist/Escala_5x2_Assistente_RealPonto.html` | Arquivo para distribuir: um arquivo só, com os 4 PDFs de apoio embutidos (29,65 MB), como você pediu (resposta 24). É gerado com `python3 build_embed.py` e fica fora do git. |
 | `AUDITORIA.md` | Auditoria da etapa 1: 30 achados, 27 reproduzidos na prática. |
 | `CORRECOES.md` | Problema, causa, correção, teste e resultado de cada item. |
 | `CLAUDE.md` | Guia do projeto: arquitetura, regras de negócio, pendências e como testar. |
@@ -65,19 +68,33 @@ Situação em 08/12/2026:
 | Extra: avisos da prévia | O quadro "Tudo certo" ou "Atenção" do limite semanal e os avisos de pausa e de ordem acompanham a edição na grade. Antes, ao passar de célula em célula, o quadro dizia "Tudo certo... 42:00" com 50:00 na semana. | 04702b6 |
 | Extra: xlsx sem texto cortado | A altura de cada linha do xlsx acompanha o texto: tolerâncias, jornada com dias diferentes, 3 folgas, nomes longos e observações. Os cabeçalhos de Funcionários cabem numa linha. | 17dcf4c |
 
+## O que mudou (Etapa 3)
+| Resposta | O que mudou | Commit |
+|---|---|---|
+| 13b. Hora noturna reduzida | Cada 52min30s trabalhado entre 22h e 5h conta como 1h (CLT art. 73). Vale na carga do dia e da semana, no aviso de limite, no Conferir e no xlsx, que ganha a linha "Hora noturna" com o total de relógio. O aviso de pausa continua pela hora de relógio. Exemplo: o modelo Turno 3 (22:00 às 07:24) passou de 42:00 para 46:15 por semana. | 38bf828 |
+| 21a. Datas digitadas | A data de início e a data própria do horário são digitadas como dd/mm/aaaa, e as barras entram sozinhas: 16122026 vira 16/12/2026. Em navegador em inglês também aparece dd/mm/aaaa. Data que não existe, como 31/02, é recusada com mensagem. | 3be33a8 |
+| 25a. Leitor de tela na lista | A caixa de seleção e o botão de remover de cada linha levam o nome da pessoa ("Selecionar Maria Conceição"); sem nome, a matrícula. | 233bad7 |
+| 25b. "tem?" no celular | O seletor "Quantos horários" fica abaixo da pergunta inteira. | 3964592 |
+| 25c. "neste navegador" | A etapa Empresa e o guia da primeira visita dizem que o preenchimento fica salvo "neste navegador", e não "neste aparelho". | 5e35250 |
+
+Sem mudança, como você respondeu:
+- 20a: o limite semanal segue a vigência (44h, 42h, 40h);
+- 22b: o cabeçalho "No sistema ✔" da aba Funcionários fica como está;
+- 24: um arquivo só, com os 4 PDFs.
+
 ## Testes
-São 84 testes em 24 arquivos de `tests/`:
-- 80 rodam no desktop (1366x900) e no celular emulado (390x844), e 4 só no desktop;
+São 95 testes em 26 arquivos de `tests/`:
+- 88 rodam no desktop (1366x900) e no celular emulado (390x844), e 7 só no desktop;
 - antes de todos, há a checagem de sintaxe do script;
-- no total, 165 verificações;
+- no total, 184 verificações;
 - qualquer `pageerror`, `console.error` ou diálogo nativo (`alert`, `confirm`, `prompt`) reprova o teste;
 - os arquivos gerados são lidos com openpyxl (xlsx) e com o módulo `csv` do Python;
 - `tests/xlsx_texto.py` confere se o texto de cada célula do xlsx cabe, com as métricas da Arial.
 
 | Onde | Resultado | Tempo |
 |---|---|---|
-| Fonte (`Escala_5x2_fonte.html`, 0,20 MB) | 165 de 165 | 3 min 46 s |
-| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,64 MB) | 165 de 165 | 4 min 44 s |
+| Fonte (`Escala_5x2_fonte.html`, 0,21 MB) | 184 de 184 | 3 min 58 s |
+| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,65 MB) | 184 de 184 | 5 min 02 s |
 
 O `CORRECOES.md` registra, em cada item, se o teste novo também foi rodado na versão anterior e falhou lá.
 
@@ -103,7 +120,7 @@ Automatizado aqui significa: Playwright com Chromium, em desktop (1366x900) e ce
 Algumas só passam pelos cliques aleatórios de `t_03`, que conferem a ausência de erro mas não o resultado.
 1. **Guia da primeira visita (tour):** não há teste. Nem os botões Próximo e Pular nem a gravação de `e52tour` são testados.
 2. **Duplicar horário:** não há teste.
-3. **Dias da grade:** marcar um dia como folga, voltar a ser dia de trabalho e restaurar o padrão do dia não têm teste próprio.
+3. **Dias da grade:** marcar um dia como folga e voltar a ser dia de trabalho não têm teste próprio. Restaurar o padrão do dia passou a ser testado no `t_25`.
 4. **Seleção em lote:** "Remover selecionados" (com confirmação) e "Limpar seleção" não têm teste. "Mover selecionados" tem.
 5. **Ordenar a lista de funcionários** por nome ou matrícula: não há teste.
 6. **"Mover para este horário"**, que aparece ao cadastrar uma matrícula que já está em outro horário: não há teste.
@@ -116,7 +133,8 @@ Na aba Cliente, os testes conferem:
 - início;
 - "Horários valem a partir de";
 - sistema;
-- total de funcionários.
+- total de funcionários;
+- carga semanal de cada horário (no `t_25`, com a hora noturna).
 
 Não conferem:
 - contato;
@@ -127,10 +145,10 @@ Não conferem:
 
 ### Fora do que a suíte alcança
 1. **E-mail de retorno:** o endereço (`MAIL`) está vazio e o conteúdo do link `mailto:` não é testado.
-2. **Hora noturna reduzida:** não implementada. Aguarda a sua decisão (pergunta 13).
+2. **Hora noturna reduzida:** a conta é conferida com 17 casos calculados à mão, mas não foi comparada com a apuração do RHiD, do iPonto Plus e dos Secullum, que podem arredondar de outro jeito.
 3. **Importação real** no RHiD, no iPonto Plus, no Secullum Ponto Offline e no Secullum RH: o CSV é conferido no formato que a própria ferramenta define, não no formato de cada sistema, porque faltam exemplos.
 4. **Outros navegadores:** os testes usam o Chromium, o mesmo motor do Chrome e do Edge. Ficam de fora:
-   - Safari no iPhone e no Mac (WebKit), onde o download de arquivos, o teclado numérico e o calendário dos campos de data podem se comportar de outro jeito;
+   - Safari no iPhone e no Mac (WebKit), onde o download de arquivos e o teclado numérico podem se comportar de outro jeito;
    - Firefox.
 5. **Excel e LibreOffice:**
    - o xlsx é lido com openpyxl, e o `t_24` estima com as métricas da Arial se cada texto cabe;
@@ -140,26 +158,27 @@ Não conferem:
 7. **Desempenho:** `tests/perf.js` mede a lista com 600 funcionários, mas não faz parte da suíte e não reprova.
 8. **Leitores de tela reais** (NVDA, VoiceOver, TalkBack): os testes conferem papéis ARIA, nomes, foco e teclado, mas não a fala.
 9. **Impressão em papel ou PDF:** os testes conferem a página em modo de impressão emulado, não o resultado impresso.
-10. **Teclados reais de celular na máscara de hora:**
+10. **Teclados reais de celular na máscara de hora e de data:**
     - os testes digitam com o teclado do Playwright;
     - teclados que compõem o texto antes de entregar (alguns do Android) passam pelo `compositionend`, que não é testado;
     - colar é simulado com o evento de entrada, sem a área de transferência real.
 
-## Etapa 3: pendências que dependem de você
-1. **E-mail de retorno:** falta o endereço de destino (`MAIL` está vazio).
-2. **Formato de importação:** falta um exemplo de cada sistema para ajustar o CSV.
+## Etapa 3: o que ainda depende de você
+### Perguntas ainda sem resposta
+1. **E-mail de retorno (16):** falta o endereço de destino (`MAIL` está vazio).
+2. **Formato de importação (17):** falta um exemplo de cada sistema para ajustar o CSV.
    - Também é preciso confirmar se o `'` de proteção contra fórmula é aceito.
    - Os cabeçalhos de hora extra do CSV (`HoraExtraDiasTrabalho`, `HoraExtraFolgaDomFeriado`) não mudaram com a separação das células no xlsx; podem ser ajustados junto com o formato.
-3. **Logo:** falta o arquivo original da marca.
-4. **Texto jurídico da introdução:** precisa de revisão (datas, EC 141/2026, decisão do STF).
-5. **Hora noturna reduzida:** falta definir se a ferramenta calcula ou se fica com o sistema de ponto.
-6. **Limite semanal:** confirmar se o limite segue a vigência (44h, 42h, 40h) ou fica fixo em 42h.
-7. **Campos de data:** em navegador em inglês aparecem como mm/dd/aaaa.
-8. **Cabeçalho do xlsx:** "No sistema ✔", da aba Funcionários.
-9. **Indicador "Etapa X de 3":** no desktop mostra a etapa mais avançada; no celular, a atual.
-10. **Versão leve por sistema:** o arquivo completo tem 29,6 MB.
-11. **Ajustes pequenos:**
-    - rótulo "Selecionar" das caixas de seleção;
-    - "tem?" ao lado do seletor no celular;
-    - "fica salvo neste aparelho".
-12. **Repositório git remoto:** os commits estão só neste repositório local.
+3. **Logo (18):** falta o arquivo original da marca.
+4. **Texto jurídico da introdução (19):** precisa de revisão (datas, EC 141/2026, decisão do STF).
+5. **Indicador "Etapa X de 3" (23):** no desktop mostra a etapa mais avançada; no celular, a atual. Sem resposta, ficou como está.
+
+### Decisões novas sobre a hora noturna (vieram da resposta 13b)
+6. **Modelos Turno 2 e Turno 3 (26):** com a hora reduzida, o Turno 2 (14:00 às 23:24) soma 43:00 e o Turno 3 (22:00 às 07:24) soma 46:15 por semana, e os dois mostram o aviso de limite. Os modelos não mudaram.
+   - Para ficar abaixo de 42h, o Turno 2 terminaria às 23:13 e o Turno 3 às 06:32: 08:23 por dia e 41:55 por semana.
+   - Com saída às 06:33, o Turno 3 mostraria 42:00, mas sem o arredondamento ao minuto seriam 42:02.
+7. **Aviso de pausa, art. 71 (27):** o aviso usa a hora de relógio. Falta decidir se passa a usar a hora reduzida.
+8. **Depois das 5h (28):** só conta como noturno o que fica entre 22h e 5h. Falta decidir se o trabalho que continua depois das 5h, numa jornada que cobre a noite inteira, também entra na redução (prorrogação: art. 73, § 5º, da CLT e Súmula 60 do TST).
+
+### Fora da ferramenta
+9. **Repositório git remoto:** os commits estão só neste repositório local.

@@ -526,7 +526,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - suíte inteira no fonte: 182 de 182;
   - no build: `t_08` com 4 de 4.
 
-## Pedido 25c. "Fica salvo neste navegador"
+## Pedido 25c. "Fica salvo neste navegador" (commit 5e35250)
 - **Pedido (resposta 25):** a etapa Empresa e o tour diziam que o preenchimento "fica salvo neste aparelho". O dado fica no armazenamento do navegador (`localStorage`): em outro navegador do mesmo aparelho, ou no modo anônimo, ele não aparece.
 - **Correção:** "neste navegador" nos dois textos:
   - etapa Empresa: "o que foi preenchido fica salvo neste navegador. Nada é enviado pela internet.";

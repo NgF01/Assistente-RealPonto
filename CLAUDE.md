@@ -68,11 +68,12 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 ## Pendências conhecidas
 - `MAIL` (e-mail de destino do envio) está vazio.
 - Falta um exemplo do formato de importação de cada sistema para ajustar o CSV. Conferir também se o `'` de proteção contra fórmula é aceito.
-- Arquivo final tem 29,6 MB por causa dos PDFs: considerar versão leve por sistema.
+- Arquivo final tem 29,6 MB por causa dos PDFs. O cliente quer um arquivo só, com os 4 PDFs (resposta 24): não separar versão leve por sistema sem novo pedido.
 - Logo é um SVG vetorizado a partir de imagem pequena; trocar pelo original da marca, se houver.
 - Revisar texto jurídico da introdução (datas, EC 141/2026, STF).
 - Cabeçalho "No sistema ✔" da aba Funcionários do xlsx ainda usa U+2714 (o cliente pediu para manter, resposta 22b).
-- Hora noturna: decidir se o aviso de pausa (art. 71) passa a usar a hora reduzida, se a prorrogação depois das 5h entra na redução e se os modelos Turno 2 e Turno 3 (agora acima de 42h) mudam de horário.
+- Hora noturna (perguntas 26 a 28): decidir se os modelos Turno 2 e Turno 3 (agora acima de 42h) mudam de horário, se o aviso de pausa (art. 71) passa a usar a hora reduzida e se a prorrogação depois das 5h entra na redução.
+- Indicador "Etapa X de 3": no desktop mostra a etapa mais avançada; no celular, a atual (pergunta 23, sem resposta).
 
 ## Testes
 Playwright (chromium) e Python 3 com `openpyxl`. Sempre rodar a suíte inteira depois de cada mudança.
