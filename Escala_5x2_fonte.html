@@ -412,11 +412,18 @@ function dsig(){const j=JSON.stringify([S.emp,S.vig,S.hor.map(h=>{const r=Object
 const save=()=>{if(S.gsig){const d=dsig()===S.gsig?1:0;if(d!==S.done){S.done=d;if(typeof nav=='function'&&$('#stp'))nav()}}try{localStorage.setItem('e52b',JSON.stringify(S));svWarn(false)}catch(e){svWarn(true)}};
 const mn=t=>{if(!t)return null;const a=t.split(':');return +a[0]*60+ +a[1]};
 const p2=n=>String(n).padStart(2,'0'),hm=m=>{m=Math.round(+m||0);const g=m<0?'-':'';m=Math.abs(m);return g+p2(Math.floor(m/60))+':'+p2(m%60)};
-/* hora digitada como numa célula do Excel (24h): 8, 08, 800, 0800, 8:00, 8h, 8h30, 08:30:00 viram "08:00"/"08:30"; 24:00 vira "00:00".
+/* hora digitada como numa célula do Excel (24h): 8, 08, 08:, 800, 0800, 8:00, 8h, 8h30, 08:30:00 viram "08:00"/"08:30"; 24:00 vira "00:00".
    vazio → ''; qualquer outra coisa → null (inválida). Ponto e vírgula não são aceitos: "8,50" pode ser 8h50 ou 8,5 horas. */
 const ptm=v=>{const s=String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,'');if(!s)return'';
- const m=s.match(/^(\d{1,2})(?:h|hs|hrs?)?$/)||s.match(/^(\d{1,2})[:h](\d{2})(?::00)?(?:h|hs|min|m)?$/)||s.match(/^(\d{1,2})(\d{2})$/);
+ const m=s.match(/^(\d{1,2})(?:h|hs|hrs?|:)?$/)||s.match(/^(\d{1,2})[:h](\d{2})(?::00)?(?:h|hs|min|m)?$/)||s.match(/^(\d{1,2})(\d{2})$/);
  if(!m)return null;let H=+m[1];const M=+(m[2]||0);if(H==24&&!M)H=0;return H<24&&M<60?p2(H)+':'+p2(M):null};
+/* máscara enquanto se digita no fim do campo: o texto já sai como hora. 8 → "08:", 17 → "17:", 0830 → "08:30", 8h30 → "08:30", 1: → "01:".
+   Devolve o texto formatado; false para recusar a tecla (o campo já tem 4 dígitos); null para deixar como foi digitado
+   (letras como pm, ponto, vírgula: a validação ao sair explica). Não confere a faixa: "25:" aparece e é recusado ao sair. */
+const tmFmt=v=>{const s=String(v).toLowerCase().replace(/\s+/g,'');let m;
+ if(/^\d*$/.test(s)){if(s.length<2&&!(s>'2'))return s;const c=s[0]>'2'?1:2,R=s.slice(c);return R.length>2?false:s.slice(0,c).padStart(2,'0')+':'+R}
+ if(!(m=s.match(/^(\d{1,2})[:h](.*)$/)))return null;const H=m[1].padStart(2,'0'),r=m[2];
+ return /^[:hrs]*$/.test(r)?H+':':/^\d{1,2}$/.test(r)?H+':'+r:/^\d{2}[\d:hmsinr]+$/.test(r)?false:null};
 const dt=s=>(s||'').split('-').reverse().join('/');
 const cfg=h=>h.semPausa?'Sem pausa':(h.almoco=='Livre'?'Almoço livre':'Compensado');
 const hOK=h=>h.ent&&h.sai&&(h.semPausa||(h.p1&&h.p2&&h.almoco))&&ovOK(h)&&!hSeq(h);
@@ -583,8 +590,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
  if(a=='csv'){if(csv()!==false)fmark(2);return}if(a=='pdf'){window.print();return}if(a=='gen'){gen();return}
  save();rs(1);if(S.max>=2)rs(2);if(['wn','wb','wf','we','dup','addh'].includes(a)){const w=$('#c1 [id^=wc]');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const l=t.dataset.l,i=t.dataset.i;
- /* hora: enquanto se digita, grava só quando o texto já é uma hora válida (a prévia acompanha); o texto do campo é normalizado ao sair (tmCommit) */
- let tv=t.value;if(t.dataset.tm!=null){tv=ptm(t.value);if(tv==null)return;if(!TMC&&tv&&tmX(l,i,t.dataset.d==null?null:+t.dataset.d,k)){TMSG=null;tmShow()}}
+ /* hora: a máscara formata o texto enquanto se digita (tmMask); grava só quando o texto já é uma hora válida (a prévia acompanha); o texto do campo é normalizado ao sair (tmCommit) */
+ let tv=t.value;if(t.dataset.tm!=null){if(!TMC)tmMask(t,e);tv=ptm(t.value);if(tv==null)return;if(!TMC&&tv&&tmX(l,i,t.dataset.d==null?null:+t.dataset.d,k)){TMSG=null;tmShow()}}
  if(l=='ce'){const h=S.hor[i],j=+t.dataset.d;h.ov=h.ov||{};const cur=h.ov[j]||{ent:h.ent,p1:h.p1,p2:h.p2,sai:h.sai};cur[k]=tv;if(['ent','p1','p2','sai'].every(q=>(cur[q]||'')==(h[q]||'')))delete h.ov[j];else h.ov[j]=cur;save();const cg=$('#cg'+i+'_'+j);if(cg)cg.textContent=hm(dur(h,j));const sm=$('#sm'+i),c=calc(h);const tt=$('#tt'+i);if(tt&&c)tt.textContent=hm(c.w);if(sm&&c)sm.innerHTML=`Carga diária <b>${hm(c.d)}</b> · semanal <b>${hm(c.w)}</b> (${c.n} dias de trabalho)`;gt();return}
  if(l=='srt'){SRT=t.value;rs(1);return}
  if(l=='sel'){t.checked?SEL.add(+i):SEL.delete(+i);sbarUp(t);return}
@@ -753,6 +760,13 @@ document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.qf!=null){QF=t.value;QFH=t.dataset.qf;S.fun.forEach((f,gi)=>{if(f.h==QFH&&SEL.has(gi)&&!fq(f,QFH))SEL.delete(gi)});const q=QF.toLowerCase(),nr=t.closest('.nr');nr.querySelectorAll('.fr').forEach(r=>{r.hidden=!!q&&!(r.dataset.q||'').includes(q);const c=r.querySelector('.sk');if(c)c.checked=SEL.has(+c.dataset.i)});const sa=nr.querySelector('[data-l=selall]');if(sa)sa.parentNode.lastChild.textContent=q?'Selecionar todos os encontrados':'Selecionar todos';sbarUp(t)}});
 /* hora digitada: normaliza ao sair do campo ou com Enter e grava pelo mesmo caminho do 'input'.
    Inválida: o campo fica vazio (Próximo bloqueia, como em qualquer hora vazia) e uma mensagem explica ao lado do campo. */
+/* só formata quando se digita no fim do campo; apagar, desfazer e editar no meio ficam como estão. Colar: vira HH:MM se for hora válida.
+   Tecla recusada (passou de 4 dígitos): volta o texto de antes (t._mv, guardado no beforeinput). Durante a composição (IME) espera o compositionend. */
+function tmMask(t,e){const it=e.inputType||'',v=t.value,n=v.length;if(e.isComposing||!it.startsWith('insert'))return;
+ const put=x=>{t.value=x;t.setSelectionRange(x.length,x.length)};
+ if(/Paste|Drop|Yank|Replacement/.test(it)){const q=ptm(v);if(q&&q!==v)put(q);return}
+ if(t.selectionStart!==n||t.selectionEnd!==n)return;const f=tmFmt(v);
+ if(f===false){if(t._mv!=null&&(e.data||'').length==1)put(t._mv);return}if(f!=null&&f!==v)put(f)}
 function tmCommit(t){if(t._c===t.value)return;const raw=t.value,v=ptm(raw),l=t.dataset.l,i=+t.dataset.i,d=t.dataset.d==null?null:+t.dataset.d,k=t.dataset.k;
  if(v==null){const lb=t.getAttribute('aria-label')||((t.closest('label')||{}).textContent||'').trim();
   TMSG={l,i,d,k,m:`${esc(lb)}: “${esc(raw.trim().slice(0,20))}” não é uma hora válida. Digite de 00:00 a 23:59, por exemplo 8, 0800 ou 8:30. O campo ficou vazio.`}}
@@ -770,6 +784,8 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||e.is
 /* como no Excel: ao entrar no campo ou com um clique, o texto fica todo selecionado e digitar substitui a hora;
    o clique duplo permite editar parte dela (sem o preventDefault, o mouseup do clique desfaria a seleção) */
 let TMF=null;document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.tm!=null){t._c=t.value;t.select()}});
+document.addEventListener('beforeinput',e=>{const t=e.target;if(t.dataset&&t.dataset.tm!=null)t._mv=t.value});
+document.addEventListener('compositionend',e=>{const t=e.target;if(!t.dataset||t.dataset.tm==null)return;const v=t.value;tmMask(t,{inputType:'insertText',data:e.data});if(t.value!==v)t.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('mousedown',e=>{const t=e.target;TMF=t.dataset&&t.dataset.tm!=null&&!t.disabled&&e.detail<2?t:null},true);
 document.addEventListener('mouseup',e=>{if(TMF&&e.target===TMF){e.preventDefault();TMF.select()}TMF=null},true);
 document.addEventListener('dblclick',e=>{const t=e.target;if(t.dataset&&t.dataset.tm!=null&&!t.disabled){const n=t.value.length;t.setSelectionRange(n,n)}});

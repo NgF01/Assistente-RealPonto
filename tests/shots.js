@@ -28,6 +28,8 @@ const SC = {
   conc: { state: () => wiz({ pg: 3 }), el: '#wc0 .wb' },
   vwr: { state: () => require('./lib').base(), act: async p => { await p.click('#pdf'); await p.click('[data-pdf=rhid]'); await p.waitForTimeout(400); } },
   he: { state: () => wiz({ pg: 2, hx: 'alterar', hx1: '60', hx2: '100' }), el: '#wc0 div:has(> .q2):has(input[data-k=hx1])' },
+  // máscara de hora: 000000 na Entrada de segunda (o caso da captura do usuário) e 17 digitado na Saída de terça, ainda com o foco
+  mask: { state: () => wiz(), act: async (p, vp) => { const t = c => (vp == 'mobile' ? p.tap(c) : p.click(c)), a = '#c1 input.ce[data-d="0"][data-k=ent]', b = '#c1 input.ce[data-d="1"][data-k=sai]'; await t(a); await p.keyboard.type('000000'); await p.waitForTimeout(700); await t(b); await p.keyboard.type('17'); await p.waitForTimeout(80); }, el: '#pv0' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };

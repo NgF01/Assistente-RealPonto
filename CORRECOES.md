@@ -292,7 +292,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - suíte completa no fonte: 152 de 152, sem erros no navegador;
   - no build: os testes de foco e do material de apoio passam.
 
-## Pedido. Hora extra em células separadas
+## Pedido. Hora extra em células separadas (commit bfc0a70)
 - **Pedido:** separar as células de percentual de hora extra. Opção escolhida: pela escala, como já era. Os dias de trabalho usam um percentual; descanso (Folga ou Extra) e feriado usam o outro.
 - **Antes:**
   - no xlsx, uma célula só: "Dias úteis 60% · Fim de semana/folga/feriado 100%";
@@ -309,3 +309,39 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Resultado:** os dois testes falham na versão anterior (rótulo antigo; a linha "HE dias de trabalho" não existe).
   - Suíte inteira no fonte: 154 de 154 (3 min 38 s).
   - Build: `t_07` com 11 de 11.
+
+## Pedido. Hora já formatada enquanto se digita
+- **Pedido:** nas células de entrada, pausa e saída, a hora deve aparecer no formato de hora enquanto é digitada. Na captura enviada, "000000" ficava no campo e a carga mostrava 16:24.
+- **Antes:**
+  - o campo mostrava o texto como foi digitado ("0800", "000000") e só virava HH:MM ao sair;
+  - "000000" não é hora: o campo não gravava, mas a carga já mostrava 16:24, de quando o texto ainda era "0";
+  - ao sair, o campo esvaziava com a mensagem de erro.
+- **Causa:** não havia máscara; só a validação ao sair (`ptm` no `tmCommit`).
+- **Agora:**
+  - `tmFmt()` formata o texto enquanto se digita no fim do campo:
+    - "8" vira "08:"; "0" a "2" esperam o 2º dígito; "17" vira "17:"; "0830" vira "08:30";
+    - "h" e os dois-pontos digitados viram o separador: "17h30" e "8:30" mostram "17:30" e "08:30"; "8hs" mostra "08:";
+  - o 5º dígito é recusado: "000000" fica "00:00", e a carga é a de 00:00;
+  - letras que mudam a hora (pm, am) e ponto ou vírgula ficam como foram digitados, e a validação ao sair recusa e explica;
+  - apagar, desfazer e editar no meio do texto ficam como estão; o Backspace não trava nos dois-pontos;
+  - colar uma hora válida já mostra HH:MM; fora do padrão, fica como veio;
+  - `ptm` passa a aceitar "08:" (o que aparece depois de digitar 8): vale 08:00.
+- **Mudança de comportamento:** 3 dígitos começando por 0, 1 ou 2 agora seguem a máscara. "123" mostra "12:3", que é recusado ao sair (antes virava 01:23 sem que o campo mostrasse isso). Para 01:23, digite 0123 ou 1:23. Com 3 a 9 na frente nada muda: "730" continua 07:30.
+- **Teste:** `t_21_hora.js`:
+  - a tabela do `ptm` ganhou "08:", "17:", "0:", "24:" e "25:";
+  - uma tabela nova do `tmFmt`;
+  - dois testes de digitação no desktop e no celular:
+    - "000000" e a carga 16:24 da captura;
+    - Backspace;
+    - "7" no passo 1, que grava 07:00 ao vivo;
+    - o 5º dígito;
+    - "18" com Tab;
+    - "17h30", "18hs", "7:" e "1:";
+    - colar "0715" e "8.30";
+    - "8pm" e "123" recusados com a mensagem;
+  - o teste do passo 1 agora espera a mensagem com “17:73”, que é o que o campo mostra.
+- **Resultado:** os testes novos e os alterados falham na versão anterior (8 de 15 no `t_21`).
+  - Suíte inteira no fonte: 159 de 159 (3 min 46 s).
+  - Build: `t_21` com 15 de 15.
+  - Capturas `shots/mask-*.png`: "000000" na Entrada de segunda mostra 00:00 com carga 16:24; "17" na Saída de terça mostra "17:" ainda com o foco.
+

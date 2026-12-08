@@ -31,7 +31,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `mqc()` só redesenha quando o modo muda de fato, e nunca durante a impressão (`PRN`).
 - Campos de hora: `<input type=text data-tm>` com teclado numérico, nunca `type=time` (sem risco de AM/PM).
   - `ptm()` aceita 8, 0800, 8:00, 8h30 e devolve `HH:MM`.
-  - Enquanto se digita, grava quando o texto já é hora válida. Ao sair ou com Enter, `tmCommit()` normaliza.
+  - Máscara: enquanto se digita no fim do campo, `tmFmt()` (via `tmMask()`) já mostra a hora: 8 vira "08:" e 0830 vira "08:30". O 5º dígito é recusado. Letras como pm, ponto e vírgula ficam como foram digitados. Apagar e editar no meio não são formatados.
+  - Enquanto se digita, grava quando o texto já é hora válida ("08:" vale 08:00). Ao sair ou com Enter, `tmCommit()` normaliza.
   - Inválida esvazia o campo, com a mensagem `TMSG` ao lado. Enter na grade desce para o próximo dia.
 - Controles:
   - seletor customizado `.cs` (ignorado em pointer:coarse), com ARIA listbox e teclado;
@@ -46,7 +47,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - Ordem entrada < pausa < volta < saída (aceita virada da meia-noite), no padrão e nos dias diferentes. Bloqueia.
 - Fechamento padrão 03:00 (diurno) e 12:00 (noturno). Fechamento dentro da jornada bloqueia.
 - DSR padrão.
-- Hora extra padrão ou alterar (`hx1` dias úteis, `hx2` fim de semana/folga/feriado). Alterada: de 50% a 300%.
+- Hora extra padrão ou alterar, pela escala: `hx1` nos dias de Trabalho; `hx2` nos dias de Folga ou Extra e no feriado. Alterada: de 50% a 300%. No xlsx, cada percentual fica na sua célula (`hxV`/`hxD`).
 - Pausa (CLT art. 71) e dias de trabalho diferentes de 5: só avisos.
 - Matrícula e nome obrigatórios. Matrícula única em toda a lista, comparada sem zeros à esquerda (0123 = 123).
 - Banco de horas Sim exige confirmar acordo/convenção (`bhok`).
