@@ -107,3 +107,48 @@ module.exports.push(
     },
   },
 );
+// M12d: foco depois de redesenhar
+const foco = p => p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return 'BODY'; const d = a.dataset || {}; return a.id ? '#' + a.id : d.a ? d.a + ':' + d.i : a.tagName == 'H2' ? 'h2:' + a.closest('section').id : a.classList.contains('q') ? 'q' : a.tagName; });
+module.exports.push(
+  {
+    name: 'M12d: pelo teclado, o foco fica no botão depois de avançar/voltar no assistente e ao adicionar/remover funcionário',
+    fn: async ({ open }) => {
+      const { H, fillB } = require('./lib');
+      const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 1 }); s.act = 0;
+      const { p } = await open({ state: s });
+      await p.focus('[data-a=wn][data-i="0"]'); await p.keyboard.press('Enter');
+      eq([await p.evaluate(() => S.hor[0].pg), await foco(p)], [2, 'wn:0'], 'Próximo');
+      await p.keyboard.press('Enter');
+      // no passo 3 não há "Próximo": o foco vai para a pergunta do passo
+      eq([await p.evaluate(() => S.hor[0].pg), await foco(p), await p.evaluate(() => document.activeElement.textContent)], [3, 'q', 'Quem trabalha neste horário?'], 'passo 3');
+      // adicionar pelo botão: o app devolve o foco ao campo matrícula para o próximo cadastro (foco explícito é respeitado)
+      await p.fill('#fm0', '777'); await p.fill('#fn0', 'Novo Nome'); await p.focus('[data-a=addfn][data-i="0"]'); await p.keyboard.press('Enter');
+      eq([await p.evaluate(() => S.fun.length), await foco(p)], [3, '#fm0'], 'adicionar');
+      await p.focus('[data-a=wb][data-i="0"]'); await p.keyboard.press('Enter');
+      eq([await p.evaluate(() => S.hor[0].pg), await foco(p)], [2, 'wb:0'], 'Voltar');
+      await p.focus('[data-a=wn][data-i="0"]'); await p.keyboard.press('Enter');
+      // remover um funcionário pelo teclado: o foco vai para o "remover" que ocupa a mesma posição
+      await p.focus('#c1 .fr [data-a=rf]'); const gi = await p.evaluate(() => document.activeElement.dataset.i);
+      await p.keyboard.press('Enter');
+      eq([await p.evaluate(() => S.fun.length), await foco(p)], [2, 'rf:' + gi], 'remover funcionário');
+    },
+  },
+  {
+    name: 'M12d: concluir o horário pelo teclado leva o foco ao título; Continuar leva ao título da etapa seguinte; mouse não muda o foco',
+    fn: async ({ open }) => {
+      const { H } = require('./lib');
+      const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 3 }); s.act = 0;
+      const { p } = await open({ state: s });
+      await p.focus('[data-a=wf][data-i="0"]'); await p.keyboard.press('Enter');
+      eq([await p.evaluate(() => S.hor[0].fin), (await foco(p)) !== 'BODY'], [true, true], 'concluir: foco não se perde');
+      await p.focus('[data-n="1"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(50);
+      eq(await foco(p), 'h2:s2', 'Continuar leva ao título do Conferir');
+      await p.focus('#stp a[data-g="0"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(50);
+      eq(await foco(p), 'h2:s0', 'stepper leva ao título da etapa');
+      // mouse: nenhum foco programático
+      await p.evaluate(() => { S.hor[0].fin = false; S.hor[0].pg = 1; S.act = 0; show(1); });
+      await p.click('[data-a=wn][data-i="0"]');
+      eq(await foco(p), 'BODY', 'com mouse o app não move o foco');
+    },
+  },
+);

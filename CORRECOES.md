@@ -154,3 +154,12 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - se um painel interno troca (escolher o sistema abre o visualizador), o foco vai para o painel visível.
 - **Teste:** `t_19_acess.js` (M12c, 3 cenários) e `t_13_material.js` (fluxo do visualizador no build, pelo teclado).
 - **Resultado:** os testes passam; na versão anterior os 3 falham.
+
+### M12d. Foco depois de redesenhar
+- **Problema:** cada ação recria o HTML da etapa (`innerHTML`), e quem usa teclado perdia a posição: o foco caía no `BODY`.
+- **Correção:** `rs()` guarda uma chave do controle focado (id ou atributos `data-*`; no seletor customizado, a chave do `select`) e o refoca no HTML novo. Se o controle não existe mais, o foco vai para a pergunta do passo, o título do cartão ou o título da etapa. Navegar entre etapas (Continuar, stepper, Voltar) leva o foco ao título da etapa de destino.
+  - Só age quando a última interação foi pelo teclado, então mouse e toque não mudam.
+  - Campos de texto ficam de fora, para não atrapalhar o Tab.
+  - Foco explícito do app (por exemplo, voltar ao campo matrícula depois de adicionar) é respeitado.
+- **Teste:** `t_19_acess.js` (M12d, 2 cenários: avançar/voltar, passo 3, adicionar, remover, concluir, Continuar, stepper, e o mouse sem mudança).
+- **Resultado:** os testes passam; na versão anterior os 2 falham.
