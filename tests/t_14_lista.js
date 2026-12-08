@@ -16,3 +16,18 @@ module.exports = [
     },
   },
 ];
+module.exports.push({
+  name: 'M4: busca feita num horário não esconde funcionários de outro; campo segue visível com busca ativa',
+  fn: async ({ open }) => {
+    const { base, H, fillB, eq } = require('./lib');
+    const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 3 }); s.act = 0;
+    s.hor.push(H({ id: '2', fin: true })); s.fun.push({ mat: '3', nome: 'Pedro', h: '1' }, { mat: '10', nome: 'Carla', h: '2' }, { mat: '11', nome: 'Bruno', h: '2' });
+    const { p } = await open({ state: s });
+    await fillB(p, '#qf0', 'zzz');
+    eq(await p.evaluate(() => [...document.querySelectorAll('#c1 .fr')].filter(r => !r.hidden).length), 0, 'filtro aplicado no horário 1');
+    await p.click('[data-a=wf][data-i="0"]'); await p.click('[data-a=we][data-i="1"]'); await p.click('[data-a=wn][data-i="1"]'); await p.click('[data-a=wn][data-i="1"]');
+    eq(await p.evaluate(() => [...document.querySelectorAll('#c1 .fr')].filter(r => !r.hidden).length), 2, 'horário 2 mostra todos');
+    await p.evaluate(() => { S.act = 0; S.hor[0].fin = false; S.hor[0].pg = 3; S.fun = S.fun.filter(f => f.mat != '3'); rs(1); });
+    eq(await p.evaluate(() => [document.querySelectorAll('#c1 .fr').length, !!document.querySelector('#qf0'), document.querySelector('#qf0').value]), [2, true, 'zzz'], 'com 2 funcionários e busca ativa, o campo continua para poder limpar');
+  },
+});
