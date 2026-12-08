@@ -214,3 +214,12 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Correção:** removido o `<link>` do Google Fonts. As duas regras `body{font...}` usam a fonte do sistema (`system-ui`): Segoe UI no Windows, San Francisco no Mac e no iPhone, Roboto no Android. Nas capturas deste ambiente (Linux) a fonte do sistema é a Inter; o layout não mudou (comparação antes/depois das 3 etapas no desktop e no celular).
 - **Teste:** `t_22_externo.js`: depois de abrir e percorrer as etapas, nenhuma requisição a outro endereço, nenhuma fonte da web, nenhum `src`/`href` externo e nenhum `@import`/`url()` externo no CSS.
 - **Resultado:** o teste novo falha na versão anterior (requisição a `fonts.googleapis.com`); suíte completa com 148 de 148 no fonte, sem erros no navegador; no build, o teste do visualizador e o de dependências externas passam no desktop e no celular.
+
+## Emojis na interface (regra 6)
+- **Problema:** o botão "✔ Concluir este horário" usava U+2714, que é emoji (alguns celulares mostram colorido). No build, o visualizador de PDF tinha "⬇ Baixar PDF", "↗ Abrir em tela cheia" e a nota "💡 No celular…".
+- **Correção:**
+  - o botão passa a usar "✓" (U+2713), o mesmo do selo "✓ Concluído";
+  - no `build_embed.py`: "↓ Baixar PDF", "Abrir em tela cheia" (sem ícone) e a nota começa com "**Dica:**", como as outras dicas do app.
+- **Ficou de fora, para você decidir:** o cabeçalho "No sistema ✔" da aba Funcionários do xlsx (é o arquivo que o suporte usa, não a tela).
+- **Teste:** `t_23_emoji.js`. Junta o texto visível e os rótulos de todas as etapas, dos 3 passos do horário, do material de apoio e, no build, do visualizador, e não encontra nenhum caractere com a propriedade Unicode `Emoji` (fora ASCII, ©, ® e ™).
+- **Resultado:** o teste novo falha na versão anterior (✔ no fonte; ⬇, ↗ e 💡 no build); suíte completa com 150 de 150 no fonte, sem erros no navegador; no build, os testes do visualizador, de dependências externas e de emojis passam no desktop e no celular.

@@ -25,6 +25,8 @@ const SC = {
   f0: { state: () => require('./lib').base(), act: async p => { await p.evaluate(() => { show(0); scrollTo(0, 0); }); } },
   f1: { state: () => wiz(), el: '#wc0' },
   f2: { state: () => require('./lib').base(), act: async p => { await p.evaluate(() => show(2)); }, el: '#c2' },
+  conc: { state: () => wiz({ pg: 3 }), el: '#wc0 .wb' },
+  vwr: { state: () => require('./lib').base(), act: async p => { await p.click('#pdf'); await p.click('[data-pdf=rhid]'); await p.waitForTimeout(400); } },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };
