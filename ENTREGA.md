@@ -60,19 +60,24 @@ Situação em 08/12/2026:
 | Sem emojis | Na interface e no visualizador do build. | 69556ae |
 | Extra: redesenho | Mudar o tamanho da tela sem trocar de modo não apaga mais mensagens nem o foco. | 2ec53e3 |
 | Extra: foco | Remover funcionário pelo teclado não deixa o foco no ✕ do próximo. | 06539e2 |
+| Hora extra em células | No xlsx, "HE dias de trabalho" e "HE descanso e feriado" ficam em células separadas. Na tela, o 2º campo é "Descanso/feriado (%)". A regra segue a escala: dia de Trabalho usa o 1º percentual; Folga, Extra e feriado usam o 2º. | bfc0a70 |
+| Hora já formatada | Ao digitar, 8 vira "08:" e 0830 vira "08:30". O 5º dígito é recusado. pm, ponto e vírgula são recusados ao sair, com a mensagem. Mudança: "123" agora mostra "12:3" e é recusado (antes virava 01:23 sem aparecer no campo). | 190776b |
+| Extra: avisos da prévia | O quadro "Tudo certo" ou "Atenção" do limite semanal e os avisos de pausa e de ordem acompanham a edição na grade. Antes, ao passar de célula em célula, o quadro dizia "Tudo certo... 42:00" com 50:00 na semana. | 04702b6 |
+| Extra: xlsx sem texto cortado | A altura de cada linha do xlsx acompanha o texto: tolerâncias, jornada com dias diferentes, 3 folgas, nomes longos e observações. Os cabeçalhos de Funcionários cabem numa linha. | 17dcf4c |
 
 ## Testes
-São 77 testes em 23 arquivos de `tests/`:
-- 74 rodam no desktop (1366x900) e no celular emulado (390x844), e 3 só no desktop;
+São 84 testes em 24 arquivos de `tests/`:
+- 80 rodam no desktop (1366x900) e no celular emulado (390x844), e 4 só no desktop;
 - antes de todos, há a checagem de sintaxe do script;
-- no total, 152 verificações;
+- no total, 165 verificações;
 - qualquer `pageerror`, `console.error` ou diálogo nativo (`alert`, `confirm`, `prompt`) reprova o teste;
-- os arquivos gerados são lidos com openpyxl (xlsx) e com o módulo `csv` do Python.
+- os arquivos gerados são lidos com openpyxl (xlsx) e com o módulo `csv` do Python;
+- `tests/xlsx_texto.py` confere se o texto de cada célula do xlsx cabe, com as métricas da Arial.
 
 | Onde | Resultado | Tempo |
 |---|---|---|
-| Fonte (`Escala_5x2_fonte.html`, 0,20 MB) | 152 de 152 | 3 min 38 s |
-| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,64 MB) | 152 de 152 | 4 min 21 s |
+| Fonte (`Escala_5x2_fonte.html`, 0,20 MB) | 165 de 165 | 3 min 46 s |
+| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,64 MB) | 165 de 165 | 4 min 44 s |
 
 O `CORRECOES.md` registra, em cada item, se o teste novo também foi rodado na versão anterior e falhou lá.
 
@@ -127,15 +132,24 @@ Não conferem:
 4. **Outros navegadores:** os testes usam o Chromium, o mesmo motor do Chrome e do Edge. Ficam de fora:
    - Safari no iPhone e no Mac (WebKit), onde o download de arquivos, o teclado numérico e o calendário dos campos de data podem se comportar de outro jeito;
    - Firefox.
-5. **Excel e LibreOffice:** o xlsx é lido com openpyxl, não aberto nesses programas.
+5. **Excel e LibreOffice:**
+   - o xlsx é lido com openpyxl, e o `t_24` estima com as métricas da Arial se cada texto cabe;
+   - nesta entrega, o arquivo foi aberto no LibreOffice e conferido a olho;
+   - no Excel, ele não foi aberto.
 6. **Aparência:** as capturas de tela são conferidas a olho, sem comparação automática de imagem.
 7. **Desempenho:** `tests/perf.js` mede a lista com 600 funcionários, mas não faz parte da suíte e não reprova.
 8. **Leitores de tela reais** (NVDA, VoiceOver, TalkBack): os testes conferem papéis ARIA, nomes, foco e teclado, mas não a fala.
 9. **Impressão em papel ou PDF:** os testes conferem a página em modo de impressão emulado, não o resultado impresso.
+10. **Teclados reais de celular na máscara de hora:**
+    - os testes digitam com o teclado do Playwright;
+    - teclados que compõem o texto antes de entregar (alguns do Android) passam pelo `compositionend`, que não é testado;
+    - colar é simulado com o evento de entrada, sem a área de transferência real.
 
 ## Etapa 3: pendências que dependem de você
 1. **E-mail de retorno:** falta o endereço de destino (`MAIL` está vazio).
-2. **Formato de importação:** falta um exemplo de cada sistema para ajustar o CSV. Também é preciso confirmar se o `'` de proteção contra fórmula é aceito.
+2. **Formato de importação:** falta um exemplo de cada sistema para ajustar o CSV.
+   - Também é preciso confirmar se o `'` de proteção contra fórmula é aceito.
+   - Os cabeçalhos de hora extra do CSV (`HoraExtraDiasTrabalho`, `HoraExtraFolgaDomFeriado`) não mudaram com a separação das células no xlsx; podem ser ajustados junto com o formato.
 3. **Logo:** falta o arquivo original da marca.
 4. **Texto jurídico da introdução:** precisa de revisão (datas, EC 141/2026, decisão do STF).
 5. **Hora noturna reduzida:** falta definir se a ferramenta calcula ou se fica com o sistema de ponto.
