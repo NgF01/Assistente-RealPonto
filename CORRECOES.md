@@ -59,3 +59,15 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Correção:** `fq()` diz se o funcionário aparece com a busca ativa. Com busca, o rótulo vira "Selecionar todos os encontrados" e marca só os encontrados. Mudar a busca tira da seleção quem ficou escondido (o campo mantém o foco e o texto). Sem resultados, a caixa fica desabilitada.
 - **Teste:** `t_14_lista.js` (M5), incluindo mover em lote só os encontrados.
 - **Resultado:** passa; na versão anterior reprova.
+
+## M6. Estado salvo corrompido ou antigo
+- **Problema:** números no lugar de texto (matrícula 123, nome nulo), `dias` em texto, ids de horário repetidos, `ov` com chaves inválidas, `max`/`done` fora da faixa e funcionários apontando para um horário inexistente passavam direto e podiam travar a tela ou sumir do arquivo. Uma lista de horários vazia descartava empresa e funcionários; um JSON inválido era perdido sem cópia.
+- **Correção:** `normS()` converte cada campo para o tipo esperado e descarta valores inválidos:
+  - horas fora de HH:MM viram vazio, e o horário fica incompleto e bloqueia;
+  - dias inválidos viram folga;
+  - ids repetidos são renumerados, e os funcionários ficam com o primeiro horário;
+  - `max` fica entre 0 e 2, e `done` só vale com `max` 2.
+  
+  Lista de horários vazia mantém empresa e funcionários. Sempre que algo é corrigido, ou o JSON é inválido, o texto original fica em `localStorage['e52b_bak']`. Funcionários sem horário aparecem num aviso no topo da etapa Horários, onde é possível escolher o horário ou remover cada um, e bloqueiam a geração.
+- **Teste:** `t_02_estado.js` (7 cenários novos).
+- **Resultado:** os testes passam; na versão anterior os 6 primeiros falham.

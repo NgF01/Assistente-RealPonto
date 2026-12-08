@@ -12,6 +12,7 @@ const SC = {
   lim_ok: { state: () => wiz(), el: '#pv0' },
   lim_alto: { state: () => wiz({ sai: '17:36' }), el: '#pv0' },
   m5: { state: () => { const s = wiz({ pg: 3 }); s.hor.push(H({ id: '2' })); s.fun.push({ mat: '3', nome: 'Maria Souza', h: '1' }, { mat: '4', nome: 'Pedro', h: '1' }); return s; }, act: async p => { await p.locator('#qf0').pressSequentially('maria'); await p.click('[data-l=selall]'); }, el: '#wc0' },
+  m6: { state: () => { const s = require('./lib').base(); s.hor.push(H({ id: '2', apelido: 'Turno' })); s.fun.push({ mat: '77', nome: 'Carlos Souza', h: '9' }, { mat: '78', nome: 'Rita Lima', h: '9' }); return s; }, act: async p => { await p.click('[data-g="1"]'); }, el: '#orf' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };
