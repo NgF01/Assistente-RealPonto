@@ -115,3 +115,9 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 
 - **Teste:** `t_14_lista.js` (M10: sem seletor por linha, linha é o mesmo elemento depois de marcar, destino mantido, mover em lote).
 - **Resultado:** passa; na versão anterior falha.
+
+## M11. Falha ao salvar era silenciosa
+- **Problema:** em modo anônimo, com o armazenamento bloqueado ou cheio, o progresso não era salvo e o cliente não sabia. O texto da etapa 1 diz que "fica salvo neste aparelho".
+- **Correção:** `save()` mostra um aviso no topo quando a gravação falha ("Seu progresso não está sendo salvo neste navegador… Não feche nem recarregue esta página até gerar e baixar o arquivo."). O aviso some quando a gravação volta a funcionar. No desktop ele fica fixo no topo; no celular rola com a página e usa uma versão curta do texto. O aviso entra antes do tour, para não deslocar o destaque, e fica abaixo dos modais.
+- **Teste:** `t_18_salvar.js` (armazenamento bloqueado; espaço cheio e recuperação).
+- **Resultado:** os testes passam; na versão anterior falham.
