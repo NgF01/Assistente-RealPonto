@@ -8,7 +8,7 @@ async function preencherEmpresa(p) {
   await p.click('#go1'); await p.click('#go2');
   await fillB(p, 'input[data-l=e][data-k=empresa]', 'Ação & Cia Ltda');
   await fillB(p, 'input[data-l=e][data-k=resp]', 'Ana Lúcia');
-  await fillB(p, 'input[data-l=e][data-k=inicio]', '2026-12-16');
+  await fillB(p, 'input[data-l=e][data-k=inicio]', '16/12/2026');
   await setSel(p, 'select[data-k=sis]', 'rhid');
   await setSel(p, 'select[data-k=bh]', 'Não');
   await p.click('[data-n="0"]');

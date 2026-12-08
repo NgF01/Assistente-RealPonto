@@ -34,6 +34,10 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - Máscara: enquanto se digita no fim do campo, `tmFmt()` (via `tmMask()`) já mostra a hora: 8 vira "08:" e 0830 vira "08:30". O 5º dígito é recusado. Letras como pm, ponto e vírgula ficam como foram digitados. Apagar e editar no meio não são formatados.
   - Enquanto se digita, grava quando o texto já é hora válida ("08:" vale 08:00). Ao sair ou com Enter, `tmCommit()` normaliza.
   - Inválida esvazia o campo, com a mensagem `TMSG` ao lado. Enter na grade desce para o próximo dia.
+- Campos de data (início da escala e data própria do horário): `<input type=text data-tm="d">` (`dtA`), no mesmo mecanismo dos de hora.
+  - `pdt()` aceita 16/12/2026, 16122026, 16-12-2026, 1/2/2027 e 2026-12-16 e devolve ISO. Ano com 2 dígitos vira 20aa só ao sair. Aceita de 2000 a 2099, só dia que existe.
+  - `dtFmt()` põe as barras enquanto se digita. O estado fica em ISO; o campo mostra dd/mm/aaaa (`dt`), em qualquer idioma do navegador.
+  - Data própria do horário vazia ou inválida volta a seguir a data da empresa.
 - Controles:
   - seletor customizado `.cs` (ignorado em pointer:coarse), com ARIA listbox e teclado;
   - confirmações usam `askC()` (não usar `confirm()`/`alert()`/`prompt()`: bloqueados em visualizadores);
@@ -67,7 +71,6 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - Arquivo final tem 29,6 MB por causa dos PDFs: considerar versão leve por sistema.
 - Logo é um SVG vetorizado a partir de imagem pequena; trocar pelo original da marca, se houver.
 - Revisar texto jurídico da introdução (datas, EC 141/2026, STF).
-- Campos de data usam o calendário do navegador (em navegador em inglês aparece mm/dd/aaaa).
 - Cabeçalho "No sistema ✔" da aba Funcionários do xlsx ainda usa U+2714 (o cliente pediu para manter, resposta 22b).
 - Hora noturna: decidir se o aviso de pausa (art. 71) passa a usar a hora reduzida, se a prorrogação depois das 5h entra na redução e se os modelos Turno 2 e Turno 3 (agora acima de 42h) mudam de horário.
 
@@ -77,6 +80,7 @@ Playwright (chromium) e Python 3 com `openpyxl`. Sempre rodar a suíte inteira d
   - Começa com `node --check` no script extraído.
   - Qualquer `pageerror`, `console.error` ou diálogo nativo reprova o teste.
 - `node tests/run.js --only <texto>` roda só os testes cujo arquivo ou nome contém o texto.
+- `open({ state, locale })` nos testes: `locale` muda o idioma do navegador (ex.: 'en-US').
 - `node tests/run.js --html dist/Escala_5x2_Assistente_RealPonto.html` roda no build.
 - Versão anterior: `git show HEAD:Escala_5x2_fonte.html > /tmp/antes.html` e `--html /tmp/antes.html` (um teste novo deve falhar nela).
 - `node tests/shots.js <cenário...>` grava capturas em `shots/` (desktop e celular, escala 2). Com `HTML=/caminho/absoluto.html`, usa outro arquivo.

@@ -34,9 +34,10 @@ async function urlOf(file) {
 }
 
 // Abre a página com um estado salvo (objeto, string bruta ou null) e captura erros.
-async function open(vp, { state = null, noLS = false, tour = false, html } = {}) {
+// locale: idioma do navegador (ex.: 'en-US'); sem ele, o padrão do Chromium.
+async function open(vp, { state = null, noLS = false, tour = false, html, locale } = {}) {
   const b = await getBrowser();
-  const ctx = await b.newContext({ ...VP[vp], acceptDownloads: true });
+  const ctx = await b.newContext({ ...VP[vp], acceptDownloads: true, ...(locale ? { locale } : {}) });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));

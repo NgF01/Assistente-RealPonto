@@ -403,7 +403,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - Suíte inteira no fonte: 165 de 165 (3 min 46 s).
   - Build: os testes com "xlsx" no nome, 23 de 23; `t_04`, 7 de 7.
 
-## Pedido 13b. Hora noturna reduzida na carga, no limite e no xlsx
+## Pedido 13b. Hora noturna reduzida na carga, no limite e no xlsx (commit 38bf828)
 - **Pedido (resposta 13b):** a ferramenta passa a contar cada 52min30s trabalhado entre 22h e 5h como uma hora (CLT art. 73): na carga semanal, no aviso de limite e no xlsx.
 - **Antes:** a carga era só a de relógio. O Turno 3 (22:00–02:00 / 03:00–07:24) mostrava 08:24 por dia e 42:00 por semana, "dentro do limite".
 - **Agora:**
@@ -449,3 +449,45 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - no build: `t_25` com 7 de 7 e `t_01` com 5 de 5;
   - capturas `shots/not-*.png` (prévia) e `shots/notc-*.png` (Conferir);
   - xlsx conferido no LibreOffice: a linha "Hora noturna" ocupa 2 linhas e aparece inteira.
+
+## Pedido 21a. Campos de data digitados (dd/mm/aaaa)
+- **Pedido (resposta 21a):** trocar o calendário do navegador por um campo digitado dd/mm/aaaa, como os de hora.
+- **Antes:** a data de início da escala e a data própria de cada horário usavam `<input type="date">`. Em navegador em inglês, o campo mostrava mm/dd/aaaa: 05/01/2027 podia ser lido como 1º de maio.
+- **Agora:**
+  - campo de texto com teclado numérico e "dd/mm/aaaa" de exemplo (`dtA`). Usa o mecanismo dos campos de hora (`data-tm="d"`):
+    - seleciona tudo ao entrar;
+    - grava quando a data está completa;
+    - normaliza ao sair ou com Enter;
+    - mostra mensagem ao lado quando a data é inválida;
+  - `dtFmt()`, enquanto se digita:
+    - as barras entram sozinhas: 16122026 vira 16/12/2026; 4 vira "04/"; 16/3 vira "16/03/";
+    - barra repetida é ignorada, e ponto e hífen viram barra;
+    - o 9º dígito é recusado;
+  - `pdt()`, ao gravar:
+    - aceita 16/12/2026, 16122026, 16-12-2026, 16.12.2026, 1/2/2027 e 2026-12-16 (colado);
+    - ano com 2 dígitos vira 20aa ao sair; enquanto se digita, espera os 4;
+    - aceita anos de 2000 a 2099 e só dias que existem (29/02 só em ano bissexto); recusa 31/02, mês 13 e texto;
+  - o estado continua em ISO: xlsx, CSV, limite semanal e estados salvos não mudam;
+  - data inválida:
+    - no início da escala, o campo fica vazio, com a mensagem; o Próximo pede a data, como antes;
+    - na data própria do horário, o horário volta a seguir a data da empresa, e o campo mostra essa data;
+  - `tmMask`, `tmCommit` e `tmShow` tratam hora e data. A mensagem da etapa Empresa não some quando a etapa Horários é redesenhada, e vice-versa.
+- **Teste:**
+  - `t_26_data.js` (novo):
+    - tabela do `pdt` (29 casos) e do `dtFmt` (25 casos);
+    - data de início (desktop e celular):
+      - máscara e gravação ao completar;
+      - 9º dígito recusado;
+      - ano de 2 dígitos com Enter;
+      - 31/02 com mensagem e `aria-invalid`;
+      - barras digitadas;
+    - data própria do horário (desktop e celular): própria, inválida, própria de novo e apagada;
+    - navegador em inglês (en-US): mostra e aceita dd/mm/aaaa;
+  - `tests/lib.js`: `open()` aceita `locale`;
+  - `t_01` e `t_06` passam a digitar dd/mm/aaaa no lugar do formato do calendário (aaaa-mm-dd); `t_06` espera o campo mostrando 20/12/2026;
+  - `t_03` (aleatório) sorteia, nos campos de data, datas digitadas válidas e inválidas.
+- **Resultado:**
+  - os 7 testes novos falham na versão anterior;
+  - suíte inteira no fonte: 178 de 178;
+  - no build: `t_26` com 8 de 8, `t_06` com 7 de 7 e `t_01` com 5 de 5;
+  - capturas: `shots/dat-*.png` (31/02/2027 recusada) e `shots/datv-*.png` (máscara enquanto se digita a data própria).

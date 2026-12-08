@@ -33,6 +33,9 @@ const SC = {
   // hora noturna reduzida: prévia do Turno 3 (22:00–02:00 / 03:00–07:24) e o card do Conferir
   not: { state: () => wiz({ ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' }), el: '#pv0' },
   notc: { state: () => { const s = require('./lib').base(); s.hor = [H({ apelido: 'Noite', ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' })]; return s; }, act: async p => { await p.evaluate(() => show(2)); }, el: '#c2 .hc' },
+  // datas digitadas: 31/02/2027 recusada no início da escala (navegador em inglês com LOC=en-US) e data própria do horário
+  dat: { state: () => require('./lib').base(), act: async (p, vp) => { await p.click('#stp a[data-g="0"]'); const c = 'input[data-l=e][data-k=inicio]'; await (vp == 'mobile' ? p.tap(c) : p.click(c)); await p.keyboard.type('31022027'); await p.keyboard.press('Tab'); await p.waitForTimeout(80); }, el: '#c0' },
+  datv: { state: () => wiz({ pg: 3 }), act: async (p, vp) => { const c = 'input[data-l=h][data-k=vig]'; await (vp == 'mobile' ? p.tap(c) : p.click(c)); await p.keyboard.type('1001202'); await p.waitForTimeout(80); }, el: '#wc0 div:has(> .q2):has(input[data-k=vig])' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };

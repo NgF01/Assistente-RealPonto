@@ -9,7 +9,7 @@ module.exports = [
       const s = base(); s.emp.inicio = s.vig = '2026-12-01'; s.hor[0] = H({ vig: '2026-12-01', sai: '17:36' }); // 43h/semana
       const { p } = await open({ state: s });
       await p.click('#stp a[data-g="0"]');
-      await fillB(p, 'input[data-l=e][data-k=inicio]', '2026-12-20');
+      await fillB(p, 'input[data-l=e][data-k=inicio]', '20/12/2026');
       eq(await p.evaluate(() => [S.vig, S.hor[0].vig, S.hor[0].vigP]), ['2026-12-20', '2026-12-20', false], 'estado');
       await p.click('#stp a[data-g="2"]');
       const x = await download(p, () => p.click('[data-a=gen]'));
@@ -26,13 +26,13 @@ module.exports = [
     fn: async ({ open }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 3 }); s.act = 0;
       const { p } = await open({ state: s });
-      await fillB(p, 'input[data-l=h][data-k=vig]', '2027-01-10');
+      await fillB(p, 'input[data-l=h][data-k=vig]', '10/01/2027');
       assert((await p.locator('#vgn0').innerText()).includes('Data própria'), 'aviso de data própria');
       await p.evaluate(() => { S.emp.inicio = '2026-12-20'; syncVig(); });
       eq(await p.evaluate(() => [S.vig, S.hor[0].vig, S.hor[0].vigP]), ['2026-12-20', '2027-01-10', true], 'mantém data própria');
       await p.click('[data-a=vigr]');
       eq(await p.evaluate(() => [S.hor[0].vig, S.hor[0].vigP]), ['2026-12-20', false], 'voltou a seguir');
-      eq(await p.inputValue('input[data-l=h][data-k=vig]'), '2026-12-20', 'campo atualizado');
+      eq(await p.inputValue('input[data-l=h][data-k=vig]'), '20/12/2026', 'campo atualizado (mostra dd/mm/aaaa)');
     },
   },
   {

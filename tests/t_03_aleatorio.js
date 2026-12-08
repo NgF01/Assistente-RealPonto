@@ -9,7 +9,7 @@ async function monkey(open, seed, steps, state) {
     window.print = () => {};
     let s = seed >>> 0; const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const pick = a => a[Math.floor(r() * a.length)];
-    const V = { time: ['08:00', '12:00', '13:00', '17:24', '22:00', '02:00', '', '00:00', '23:59', '0800', '8', '25:99'], number: ['5', '0', '-3', '999', '', '50'], date: ['2026-12-16', '2027-12-20', '2026-01-01', ''], text: ['Maria', '0123', '123', '', '=1+1', 'José "Zé"; Silva', 'a'.repeat(80), '08:00', '1300'], search: ['ma', '', 'zz'], textarea: ['0123;Maria\n456;José', 'Souza;Carlos', 'Maria da Silva;', ''] };
+    const V = { time: ['08:00', '12:00', '13:00', '17:24', '22:00', '02:00', '', '00:00', '23:59', '0800', '8', '25:99'], number: ['5', '0', '-3', '999', '', '50'], date: ['16/12/2026', '20/12/2027', '01/01/2026', '', '16122026', '16/12/26', '31/02/2027', '2026-12-16', '16/13/2026', 'dez'], text: ['Maria', '0123', '123', '', '=1+1', 'José "Zé"; Silva', 'a'.repeat(80), '08:00', '1300'], search: ['ma', '', 'zz'], textarea: ['0123;Maria\n456;José', 'Souza;Carlos', 'Maria da Silva;', ''] };
     const log = [], err = []; addEventListener('error', e => err.push(e.message));
     // o download real é substituído para não abrir janelas; o conteúdo continua sendo gerado
     const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) return; return oc.call(this); };
@@ -20,7 +20,7 @@ async function monkey(open, seed, steps, state) {
       const e = pick(els);
       if (e.tagName === 'SELECT') { e.value = pick([...e.options].map(o => o.value)); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); log.push('select ' + (e.dataset.k || '') + '=' + e.value); }
       else if ((e.tagName === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || e.tagName === 'TEXTAREA') {
-        const v = pick(V[e.tagName === 'TEXTAREA' ? 'textarea' : (e.dataset.tm != null || e.classList.contains('ce') ? 'time' : e.type)] || V.text);
+        const v = pick(V[e.tagName === 'TEXTAREA' ? 'textarea' : (e.dataset.tm === 'd' ? 'date' : e.dataset.tm != null || e.classList.contains('ce') ? 'time' : e.type)] || V.text);
         e.focus(); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); e.blur();
         if (r() < .15) e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         log.push((e.dataset.k || e.id || e.type) + '=' + v);
