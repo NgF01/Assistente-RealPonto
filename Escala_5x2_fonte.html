@@ -510,6 +510,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
   if(a=='wn')h.pg=p+1;else{syncVig();h.fin=true;h.pg=1;S.act=null}}
  if(a=='we'){const h=S.hor[i];h.fin=false;h.pg=1;S.act=i}
  if(a=='addh'){S.hor.push(nh(nid()));S.act=S.hor.length-1}
+ if(a=='rh'&&!CFOK){const x=S.hor[i],n=S.fun.filter(f=>f.h==x.id&&(f.nome||f.mat)).length;askC('Remover o Horário '+esc(x.id)+(x.apelido?' ('+esc(x.apelido)+')':'')+(n?' e os <b>'+n+' funcionário(s)</b> vinculados a ele':'')+'? Esta ação não pode ser desfeita.',()=>{CFOK=true;try{t.click()}finally{CFOK=false}});return}
  if(a=='rh'){S.act=null;const id=S.hor[i].id;S.hor.splice(i,1);S.fun=S.fun.filter(f=>f.h!=id)}
  if(a=='noite')S.hor[i].fech='12:00';if(a=='dup'&&S.hor.length<50){const c=JSON.parse(JSON.stringify(S.hor[i]));c.id=nid();c.apelido=c.apelido?c.apelido+' (cópia)':'';c.fin=false;c.pg=1;S.hor.push(c);S.act=S.hor.length-1}if(a=='addf')S.fun.push({});
  if(a=='rf'){S.fun.splice(i,1);if(!S.fun.length)S.fun.push({})}

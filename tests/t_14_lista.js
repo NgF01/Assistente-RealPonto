@@ -1,0 +1,18 @@
+// Remoções, busca e seleção na lista de funcionários (M3, M4, M5).
+const { base, H, fillB, assert, eq } = require('./lib');
+
+module.exports = [
+  {
+    name: 'M3: remover horário pede confirmação; Cancelar mantém, Confirmar remove com os funcionários',
+    fn: async ({ open }) => {
+      const s = base(); s.max = 1; s.hor.push(H({ id: '2', apelido: 'Turno' })); s.fun.push({ mat: '9', nome: 'Zeca', h: '2' });
+      const { p } = await open({ state: s });
+      await p.click('[data-a=rh][data-i="1"]');
+      eq(await p.locator('.fimw.on p').innerText(), 'Remover o Horário 2 (Turno) e os 1 funcionário(s) vinculados a ele? Esta ação não pode ser desfeita.', 'texto');
+      await p.click('[data-cf="0"]');
+      eq(await p.evaluate(() => [S.hor.length, S.fun.length]), [2, 3], 'cancelar mantém');
+      await p.click('[data-a=rh][data-i="1"]'); await p.click('[data-cf="1"]');
+      eq(await p.evaluate(() => [S.hor.length, S.fun.length]), [1, 2], 'confirmar remove');
+    },
+  },
+];
