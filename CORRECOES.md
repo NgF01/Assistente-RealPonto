@@ -91,3 +91,13 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Observação:** se algum sistema de ponto importar o apóstrofo como parte do nome, isso aparece no exemplo de importação de cada sistema (pendência da Etapa 3).
 - **Teste:** `t_16_csv.js`.
 - **Resultado:** passa; na versão anterior falha.
+
+## M9. "Concluído 100%" continuava depois de editar
+- **Problema:** depois de gerar, editar a empresa, um horário ou um funcionário mantinha "Concluído 100%", e o cliente podia enviar o arquivo antigo.
+- **Correção:**
+  - ao gerar, o app guarda uma assinatura dos dados (`gsig`: empresa, vigência, horários e funcionários; a página atual do assistente não conta);
+  - a cada gravação, compara a assinatura: se mudou, a conclusão volta a pendente, o progresso sai de 100% e o Conferir avisa que o arquivo (com o nome) está desatualizado;
+  - desfazer a mudança volta a concluído;
+  - estados antigos já concluídos partem dos dados atuais.
+- **Teste:** `t_17_regerar.js` (3 cenários).
+- **Resultado:** os testes passam; na versão anterior os 3 falham.
