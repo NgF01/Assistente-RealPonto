@@ -20,7 +20,9 @@ module.exports = [
           hmNeg: hm(-90),
         };
       });
-      eq(r, { comercial: [false, '08:24', '42:00'], invertida: [true, '-13:36', '-68:00'], aposSaida: [true, '08:00', '40:00'], iguais: [true, '-01:00', '-05:00'], pausaNaEntrada: [true, '08:24', '42:00'], noturno: [false, '08:24', '42:00'], pausaMeiaNoite: [false, '08:24', '42:00'], semPausaNoite: [false, '06:00', '30:00'], hmNeg: '-01:30' }, 'resultado');
+      // noturnos com a hora noturna reduzida (cada 52min30s entre 22h e 5h vale 1h; detalhes em t_25_noturna):
+      // noturno 504 + 360/7 = 555,43; pausa na meia-noite 504 + 264/7 = 541,71; sem pausa 360 + 360/7 = 411,43
+      eq(r, { comercial: [false, '08:24', '42:00'], invertida: [true, '-13:36', '-68:00'], aposSaida: [true, '08:00', '40:00'], iguais: [true, '-01:00', '-05:00'], pausaNaEntrada: [true, '08:24', '42:00'], noturno: [false, '09:15', '46:15'], pausaMeiaNoite: [false, '09:02', '45:10'], semPausaNoite: [false, '06:51', '34:15'], hmNeg: '-01:30' }, 'resultado');
     },
   },
   {

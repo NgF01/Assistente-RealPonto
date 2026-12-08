@@ -45,11 +45,12 @@ module.exports = [
       const caixa = () => p.evaluate(() => [...document.querySelectorAll('#pv0 .sum.okk, #pv0 .sum.wn, #pv0 .msg')].map(e => e.textContent));
       const foco = () => p.evaluate(() => [document.activeElement.getAttribute('aria-label'), document.activeElement.value]);
       const ok = 'Tudo certo com o cadastro deste horário: 42:00 por semana, dentro do limite de 42h para a vigência a partir de 16/12/2026.';
-      const acima = 'Atenção: este horário soma 50:00 por semana, acima do limite de 42h para a vigência a partir de 16/12/2026. Confirme com o seu contador ou jurídico antes de seguir.';
+      // segunda 00:00–12:00 / 13:00–17:24: 984 de relógio, 300 entre 0h e 5h (hora noturna reduzida): 1026,86 → 17:07; semana 4 × 08:24 + 17:07 = 50:43
+      const acima = 'Atenção: este horário soma 50:43 por semana (com hora noturna reduzida), acima do limite de 42h para a vigência a partir de 16/12/2026. Confirme com o seu contador ou jurídico antes de seguir.';
       eq(await caixa(), [ok], 'início');
       await (vp == 'mobile' ? p.tap(ce(0, 'ent')) : p.click(ce(0, 'ent')));
       await p.keyboard.type('0000');
-      eq([await caixa(), await p.locator('#sm0').innerText()], [[acima], 'Carga diária 08:24 · semanal 50:00 (5 dias de trabalho)'], 'digitando 00:00 na Entrada de segunda: o aviso acompanha o total');
+      eq([await caixa(), await p.locator('#sm0').innerText()], [[acima], 'Carga diária 08:24 · semanal 50:43 (5 dias de trabalho)\nInclui a hora noturna reduzida (CLT art. 73): cada 52min30s trabalhado entre 22h e 5h conta como 1h. No relógio, são 50:00 por semana.'], 'digitando 00:00 na Entrada de segunda: o aviso acompanha o total');
       eq(await foco(), ['Segunda-feira, Entrada', '00:00'], 'o foco e o texto continuam no campo');
       await p.keyboard.press('Tab');
       eq([await foco(), await caixa()], [['Segunda-feira, Pausa', '12:00'], [acima]], 'Tab para a célula ao lado: ainda na grade, o aviso continua certo');

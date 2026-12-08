@@ -50,6 +50,11 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - Fechamento padrão 03:00 (diurno) e 12:00 (noturno). Fechamento dentro da jornada bloqueia.
 - DSR padrão.
 - Hora extra padrão ou alterar, pela escala: `hx1` nos dias de Trabalho; `hx2` nos dias de Folga ou Extra e no feriado. Alterada: de 50% a 300%. No xlsx, cada percentual fica na sua célula (`hxV`/`hxD`).
+- Hora noturna reduzida (CLT art. 73, resposta 13b): cada 52min30s trabalhado entre 22h e 5h conta como 1h (minuto noturno vale 8/7).
+  - `nt(s,sp)` soma os minutos noturnos do dia, sem a pausa; `durR` é a carga de relógio e `dur` a carga com a redução, arredondada ao minuto.
+  - `calc(h)`: `d` diária e `w` semanal com a redução (`w` soma os `dur`), `r`/`wr` de relógio, `nx` minutos noturnos da semana.
+  - Vale na prévia, no Conferir, no aviso de limite e no xlsx (linha "Hora noturna" com o total de relógio). O aviso de pausa usa `c.r` (relógio).
+  - Só 22h às 5h: sem prorrogação depois das 5h. Ordem inválida não soma hora noturna.
 - Pausa (CLT art. 71) e dias de trabalho diferentes de 5: só avisos.
 - Matrícula e nome obrigatórios. Matrícula única em toda a lista, comparada sem zeros à esquerda (0123 = 123).
 - Banco de horas Sim exige confirmar acordo/convenção (`bhok`).
@@ -63,7 +68,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - Logo é um SVG vetorizado a partir de imagem pequena; trocar pelo original da marca, se houver.
 - Revisar texto jurídico da introdução (datas, EC 141/2026, STF).
 - Campos de data usam o calendário do navegador (em navegador em inglês aparece mm/dd/aaaa).
-- Cabeçalho "No sistema ✔" da aba Funcionários do xlsx ainda usa U+2714.
+- Cabeçalho "No sistema ✔" da aba Funcionários do xlsx ainda usa U+2714 (o cliente pediu para manter, resposta 22b).
+- Hora noturna: decidir se o aviso de pausa (art. 71) passa a usar a hora reduzida, se a prorrogação depois das 5h entra na redução e se os modelos Turno 2 e Turno 3 (agora acima de 42h) mudam de horário.
 
 ## Testes
 Playwright (chromium) e Python 3 com `openpyxl`. Sempre rodar a suíte inteira depois de cada mudança.

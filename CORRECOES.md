@@ -368,7 +368,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - Suíte inteira no fonte: 161 de 161 (3 min 40 s).
   - Build: `t_12` com 9 de 9.
 
-## Extra. Texto cortado no xlsx (altura de linha fixa)
+## Extra. Texto cortado no xlsx (altura de linha fixa) (commit 17dcf4c)
 - **Problema (encontrado ao abrir o xlsx no LibreOffice):**
   - em Horários criados, "5 min por marcação" quebrava em 2 linhas numa linha de 22 pt e ficava cortado em cima e embaixo;
   - em Funcionários, o cabeçalho "Fechamento" quebrava no meio da palavra ("Fechament / o");
@@ -403,3 +403,49 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - Suíte inteira no fonte: 165 de 165 (3 min 46 s).
   - Build: os testes com "xlsx" no nome, 23 de 23; `t_04`, 7 de 7.
 
+## Pedido 13b. Hora noturna reduzida na carga, no limite e no xlsx
+- **Pedido (resposta 13b):** a ferramenta passa a contar cada 52min30s trabalhado entre 22h e 5h como uma hora (CLT art. 73): na carga semanal, no aviso de limite e no xlsx.
+- **Antes:** a carga era só a de relógio. O Turno 3 (22:00–02:00 / 03:00–07:24) mostrava 08:24 por dia e 42:00 por semana, "dentro do limite".
+- **Agora:**
+  - `nt()` soma os minutos de relógio trabalhados entre 22h e 5h. A pausa não entra. Cada minuto noturno vale 8/7: 7h de relógio entre 22h e 5h viram 8h.
+  - `dur()` é a carga do dia com a redução, arredondada ao minuto; `durR()` é a de relógio.
+    - A semana soma os dias já arredondados, então a tabela fecha (5 × 09:15 = 46:15).
+    - O arredondamento muda no máximo 30 segundos por dia.
+  - `calc()` também devolve a carga de relógio (`r` do dia, `wr` da semana) e os minutos noturnos da semana (`nx`).
+  - Na prévia (desktop e celular, também enquanto se digita na grade), a carga de cada dia, o total e o resumo já contam a redução. Quando há minuto noturno, uma nota explica a regra e mostra o total de relógio.
+  - O aviso de limite, o Conferir, o resumo do horário e o cabeçalho do passo acrescentam "(com hora noturna reduzida)".
+  - No xlsx, as cargas das abas Cliente e Horários criados contam a redução. A linha nova "Hora noturna" explica a regra e traz o total de relógio. O CSV não muda, porque não tem carga.
+  - Horário com ordem inválida não soma hora noturna, porque já fica bloqueado.
+- **Ficou como estava (falta a sua decisão):**
+  - o aviso de pausa (art. 71) continua pela hora de relógio;
+  - só conta o que fica entre 22h e 5h: o trabalho depois das 5h, mesmo emendado numa noite inteira, conta pelo relógio;
+  - os modelos Turno 2 (14:00 às 23:24) e Turno 3 (22:00 às 07:24) agora somam 43:00 e 46:15 por semana e mostram o aviso de limite.
+- **Teste:**
+  - `t_25_noturna.js` (novo):
+    - tabela de 17 casos calculados à mão (desktop):
+      - 7h noturnas sem pausa = 08:00; Turno 3 = 09:15; Turno 2 = 08:36;
+      - pausa na meia-noite; saída depois das 5h; pausa toda dentro da noite, fora da conta;
+      - entrada às 5h e saída às 22h, sem acréscimo;
+      - 1 e 4 minutos noturnos (arredondamento); quase 24h;
+      - ordem inválida; folga e extra; dia diferente;
+    - prévia, grade e aviso (desktop e celular):
+      - Turno 3 com a nota e o aviso de 46:15;
+      - saída de segunda às 06:00 digitada na grade: 07:51 no dia e 44:51 na semana, ao vivo;
+      - restaurar a segunda e trocar para o comercial tira a nota;
+    - Conferir e xlsx (desktop e celular):
+      - cargas e situação;
+      - linha "Hora noturna" só no horário noturno;
+      - resumo da aba Cliente;
+      - todo texto cabe na célula (`xlsx_texto.py`);
+    - aviso de pausa pela hora de relógio (desktop).
+  - Valores esperados atualizados pela regra nova, com a conta no comentário:
+    - `t_01`: Turno 3 com 46:15 e 09:15;
+    - `t_05`: os 3 casos noturnos;
+    - `t_12`: 00:00 na segunda dá 50:43, com a nota;
+    - `t_21`: 00:00 na segunda dá 17:07.
+- **Resultado:**
+  - os 6 testes novos falham na versão anterior;
+  - suíte inteira no fonte: 171 de 171 (4 min);
+  - no build: `t_25` com 7 de 7 e `t_01` com 5 de 5;
+  - capturas `shots/not-*.png` (prévia) e `shots/notc-*.png` (Conferir);
+  - xlsx conferido no LibreOffice: a linha "Hora noturna" ocupa 2 linhas e aparece inteira.

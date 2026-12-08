@@ -30,6 +30,9 @@ const SC = {
   he: { state: () => wiz({ pg: 2, hx: 'alterar', hx1: '60', hx2: '100' }), el: '#wc0 div:has(> .q2):has(input[data-k=hx1])' },
   // máscara de hora: 000000 na Entrada de segunda (o caso da captura do usuário) e 17 digitado na Saída de terça, ainda com o foco
   mask: { state: () => wiz(), act: async (p, vp) => { const t = c => (vp == 'mobile' ? p.tap(c) : p.click(c)), a = '#c1 input.ce[data-d="0"][data-k=ent]', b = '#c1 input.ce[data-d="1"][data-k=sai]'; await t(a); await p.keyboard.type('000000'); await p.waitForTimeout(700); await t(b); await p.keyboard.type('17'); await p.waitForTimeout(80); }, el: '#pv0' },
+  // hora noturna reduzida: prévia do Turno 3 (22:00–02:00 / 03:00–07:24) e o card do Conferir
+  not: { state: () => wiz({ ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' }), el: '#pv0' },
+  notc: { state: () => { const s = require('./lib').base(); s.hor = [H({ apelido: 'Noite', ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' })]; return s; }, act: async p => { await p.evaluate(() => show(2)); }, el: '#c2 .hc' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };

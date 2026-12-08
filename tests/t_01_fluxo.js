@@ -47,10 +47,11 @@ module.exports = [
       eq(row(cl, 'Sistema de ponto')[2], 'RHiD', 'sistema');
       eq(row(cl, 'Total de funcionários')[2], '3', 'total funcionários');
       const hq = X.data['Horários criados'];
-      eq(rowsWith(hq, 'Carga semanal').map(r => r[5]), ['42:00', '42:00'], 'carga semanal dos 2 horários');
+      // o noturno (22:00–02:00 / 03:00–07:24) tem 360 minutos entre 22h e 5h: com a hora noturna reduzida, 09:15 por dia e 46:15 por semana
+      eq(rowsWith(hq, 'Carga semanal').map(r => r[5]), ['42:00', '46:15'], 'carga semanal dos 2 horários');
       const seg = hq.filter(r => r[0] === 'Segunda-feira');
       eq(seg[0].slice(0, 6), ['Segunda-feira', '08:00', '12:00', '13:00', '17:24', '08:24'], 'segunda do comercial');
-      eq(seg[1].slice(0, 6), ['Segunda-feira', '22:00', '02:00', '03:00', '07:24', '08:24'], 'segunda do noturno (vira a meia-noite)');
+      eq(seg[1].slice(0, 6), ['Segunda-feira', '22:00', '02:00', '03:00', '07:24', '09:15'], 'segunda do noturno (vira a meia-noite, com hora noturna reduzida)');
       eq(hq.filter(r => r[0] === 'Sábado').map(r => r[1]), ['Folga', 'Folga'], 'sábado folga');
       eq(rowsWith(hq, 'Fechamento').map(r => r[3]), ['03:00', '12:00'], 'fechamento diurno/noturno');
       const fn = X.data['Funcionários'];

@@ -148,7 +148,7 @@ module.exports = [
       await p.keyboard.type('0');
       eq(await v(ce(0, 'ent')), '00:', 'no 2º dígito entram os dois-pontos');
       await p.keyboard.type('0000');
-      eq([await v(ce(0, 'ent')), await st(() => [S.hor[0].ov[0].ent, document.getElementById('cg0_0').textContent])], ['00:00', ['00:00', '16:24']], '000000: o campo para em 00:00, igual ao gravado e à carga');
+      eq([await v(ce(0, 'ent')), await st(() => [S.hor[0].ov[0].ent, document.getElementById('cg0_0').textContent])], ['00:00', ['00:00', '17:07']], '000000: o campo para em 00:00, igual ao gravado e à carga (00:00–05:00 com hora noturna reduzida)');
       eq(await foco(p), ['Segunda-feira, Entrada', 5, 5], 'cursor no fim');
       // apagar: cada Backspace tira um caractere; em "00" os dois-pontos não voltam sozinhos
       await p.keyboard.press('Backspace');
