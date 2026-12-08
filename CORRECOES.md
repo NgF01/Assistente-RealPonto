@@ -492,7 +492,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - no build: `t_26` com 8 de 8, `t_06` com 7 de 7 e `t_01` com 5 de 5;
   - capturas: `shots/dat-*.png` (31/02/2027 recusada) e `shots/datv-*.png` (máscara enquanto se digita a data própria).
 
-## Pedido 25a. Nome da pessoa nos botões de cada linha da lista de funcionários
+## Pedido 25a. Nome da pessoa nos botões de cada linha da lista de funcionários (commit 233bad7)
 - **Pedido (resposta 25: "verifique a melhor opção e inclua"):** o leitor de tela anunciava a caixa de seleção de cada funcionário só como "Selecionar".
 - **Problema:** o botão de remover de cada linha também era só "Remover". Navegando com Tab ou pela lista de controles, as linhas ficavam iguais: não dava para saber quem seria selecionado ou removido.
 - **Correção (a melhor opção):**
@@ -510,3 +510,18 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - suíte inteira no fonte: 180 de 180;
   - no build: `t_19` com 22 de 22;
   - nada muda na tela (só o que o leitor de tela anuncia).
+
+## Pedido 25b. Seletor "Quantos horários" abaixo da pergunta, no celular
+- **Pedido (resposta 25):** no celular, o "tem?" de "Quantos horários diferentes a sua empresa tem?" ficava sozinho na 2ª linha, ao lado do seletor.
+- **Causa:**
+  - no celular, o seletor é o `select` nativo, com no máximo 120 px;
+  - como elemento em linha dentro do rótulo, ele seguia o texto e dividia a linha com o fim da pergunta;
+  - no computador, o seletor customizado (`.cs`) já é um bloco e ficava embaixo.
+- **Correção:** `.qc label>select{display:block}`. O seletor fica numa linha só dele, abaixo da pergunta, com a mesma largura.
+- **Teste:** `t_08_layout.js` (desktop e celular): o controle começa abaixo da última linha do texto, alinhado à esquerda, com até 120 px.
+- **Resultado:**
+  - o teste falha na versão anterior só no celular, onde estava o problema;
+  - captura `shots/b1-mobile.png`: a pergunta inteira em cima e o seletor embaixo;
+  - `shots/b1-desktop.png` ficou idêntica pixel a pixel à de antes;
+  - suíte inteira no fonte: 182 de 182;
+  - no build: `t_08` com 4 de 4.

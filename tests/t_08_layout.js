@@ -16,3 +16,16 @@ module.exports = [
     },
   },
 ];
+module.exports.push({
+  name: '25b: o seletor "Quantos horários" fica abaixo da pergunta, sem dividir a linha com o fim do texto',
+  fn: async ({ open, vp }) => {
+    const s = base(); s.max = 1;
+    const { p } = await open({ state: s });
+    const r = await p.evaluate(() => {
+      const l = document.querySelector('#c1 .qc label'), t = document.createRange(); t.selectNodeContents(l.firstChild);
+      const sel = l.querySelector('select'), c = sel.closest('.cs') || sel, a = t.getBoundingClientRect(), b = c.getBoundingClientRect(), q = l.getBoundingClientRect();
+      return { custom: !!sel.closest('.cs'), abaixo: b.top >= a.bottom - 1, esquerda: Math.abs(b.left - q.left) < 2, largura: Math.round(b.width) };
+    });
+    eq([r.custom, r.abaixo, r.esquerda, r.largura <= 120], [vp == 'desktop', true, true, true], 'controle abaixo do texto, alinhado à esquerda, até 120 px: ' + JSON.stringify(r));
+  },
+});
