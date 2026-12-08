@@ -2,6 +2,7 @@
 const { base, H, fillB, download, readXlsx, readCsv, assert, eq } = require('./lib');
 const wiz2 = (o = {}) => { const s = base(); s.max = 1; s.hor[0] = H(Object.assign({ fin: false, pg: 2 }, o)); s.act = 0; return s; };
 const row = (sh, k) => sh.find(r => r[0] === k);
+const DIAS = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo', 'Feriado'];
 
 module.exports = [
   {
@@ -17,6 +18,8 @@ module.exports = [
     name: 'C4: hora extra vazia ou abaixo de 50% não avança; 50/100 vai para o xlsx',
     fn: async ({ open }) => {
       const { p } = await open({ state: wiz2({ hx: 'alterar', hx1: '', hx2: '' }) });
+      eq(await p.evaluate(() => ['hx1', 'hx2'].map(k => document.querySelector(`#c1 input[data-k=${k}]`).closest('label').textContent.trim())), ['Dias de trabalho (%)', 'Descanso/feriado (%)'], 'rótulos dos percentuais na tela');
+      eq(await p.evaluate(() => { const [a, b] = ['hx1', 'hx2'].map(k => document.querySelector(`#c1 input[data-k=${k}]`).getBoundingClientRect().top); return a === b; }), true, 'os dois campos na mesma altura (rótulos de uma linha)');
       const tenta = async () => { await p.click('[data-a=wn][data-i="0"]'); return p.locator('#wm0').innerText(); };
       assert((await tenta()).includes('entre 50% e 300%'), 'vazio bloqueia');
       await fillB(p, '#c1 input[data-k=hx1]', '40'); await fillB(p, '#c1 input[data-k=hx2]', '100');
@@ -25,7 +28,27 @@ module.exports = [
       await tenta(); eq(await p.evaluate(() => S.hor[0].pg), 3, 'avançou ao passo 3');
       await p.click('[data-a=wf][data-i="0"]'); await p.click('[data-n="1"]');
       const x = await download(p, () => p.click('[data-a=gen]'));
-      eq(row(readXlsx(x.file).data['Horários criados'], 'Hora extra')[1], 'Dias úteis 50% · Fim de semana/folga/feriado 100%', 'xlsx');
+      const X = readXlsx(x.file).data['Horários criados'];
+      eq(row(X, 'HE dias de trabalho'), ['HE dias de trabalho', '50%', 'HE descanso e feriado', '100%', 'DSR', 'Padrão do sistema', null], 'xlsx: percentuais em células separadas');
+      eq(DIAS.map(d => row(X, d)[6]), ['50%', '50%', '50%', '50%', '50%', '100%', '100%', '100%'], 'xlsx: hora extra por dia (trabalho 50%; folga e feriado 100%)');
+    },
+  },
+  {
+    name: 'hora extra pela escala: dia de Trabalho usa o 1º percentual; Folga, Extra e feriado usam o 2º (domingo de trabalho usa o 1º); padrão nas duas células',
+    fn: async ({ open }) => {
+      const s = base(); s.hor[0] = H({ hx: 'alterar', hx1: '60', hx2: '100', dias: ['F', 'T', 'T', 'T', 'T', 'E', 'T'] });
+      s.hor.push(H({ id: '2', apelido: 'Padrão' })); s.fun.push({ mat: '9', nome: 'Rui', h: '2' });
+      const { p } = await open({ state: s });
+      await p.evaluate(() => show(2));
+      const x = await download(p, () => p.evaluate(() => gen()));
+      assert(x, 'xlsx não foi baixado');
+      const X = readXlsx(x.file).data['Horários criados'];
+      const ini = X.findIndex(r => r[0] === 'HE dias de trabalho'), ini2 = X.findIndex((r, n) => n > ini && r[0] === 'HE dias de trabalho');
+      const h1 = X.slice(0, ini2), h2 = X.slice(ini2);
+      eq(row(h1, 'HE dias de trabalho'), ['HE dias de trabalho', '60%', 'HE descanso e feriado', '100%', 'DSR', 'Padrão do sistema', null], 'horário 1: células');
+      eq(DIAS.map(d => [d, row(h1, d)[1], row(h1, d)[6]]), [['Segunda-feira', 'Folga', '100%'], ['Terça-feira', '08:00', '60%'], ['Quarta-feira', '08:00', '60%'], ['Quinta-feira', '08:00', '60%'], ['Sexta-feira', '08:00', '60%'], ['Sábado', 'Extra', '100%'], ['Domingo', '08:00', '60%'], ['Feriado', 'Dia de feriado', '100%']], 'horário 1: por dia');
+      eq(row(h2, 'HE dias de trabalho'), ['HE dias de trabalho', 'Padrão do sistema', 'HE descanso e feriado', 'Padrão do sistema', 'DSR', 'Padrão do sistema', null], 'horário 2 (padrão): células');
+      eq([...new Set(DIAS.map(d => row(h2, d)[6]))], ['Padrão do sistema'], 'horário 2 (padrão): por dia');
     },
   },
   {

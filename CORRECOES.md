@@ -291,3 +291,21 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - os dois testes falham na versão anterior: foco no ✕ (`BUTTON.x`) e, na lista "sem horário", no ✕ da Bia (`rf`, `wc0`);
   - suíte completa no fonte: 152 de 152, sem erros no navegador;
   - no build: os testes de foco e do material de apoio passam.
+
+## Pedido. Hora extra em células separadas
+- **Pedido:** separar as células de percentual de hora extra. Opção escolhida: pela escala, como já era. Os dias de trabalho usam um percentual; descanso (Folga ou Extra) e feriado usam o outro.
+- **Antes:**
+  - no xlsx, uma célula só: "Dias úteis 60% · Fim de semana/folga/feriado 100%";
+  - "Dias úteis" e "Fim de semana" não batiam com a regra (um sábado de trabalho usa o 1º percentual; uma folga na quarta, o 2º) nem com a tela ("Dias de trabalho" e "Folga, domingo e feriado");
+  - no celular, o rótulo longo quebrava e desalinhava os campos.
+- **Agora:**
+  - no xlsx, a linha tem os pares "HE dias de trabalho | 60%", "HE descanso e feriado | 100%" e "DSR | Padrão do sistema";
+  - no padrão, as duas células dizem "Padrão do sistema";
+  - na tela, os campos são "Dias de trabalho (%)" e "Descanso/feriado (%)", com uma dica do que entra em cada um;
+  - a coluna "Hora extra" por dia e o CSV não mudaram (os cabeçalhos do CSV ficaram iguais, porque o formato de importação ainda está pendente).
+- **Teste:** `t_07_config.js`:
+  - o teste C4 confere os rótulos, os campos na mesma altura, a linha inteira do xlsx e a coluna por dia;
+  - um teste novo cobre folga na segunda, Extra no sábado, domingo de trabalho e um horário no padrão.
+- **Resultado:** os dois testes falham na versão anterior (rótulo antigo; a linha "HE dias de trabalho" não existe).
+  - Suíte inteira no fonte: 154 de 154 (3 min 38 s).
+  - Build: `t_07` com 11 de 11.
