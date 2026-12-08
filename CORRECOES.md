@@ -450,7 +450,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - capturas `shots/not-*.png` (prévia) e `shots/notc-*.png` (Conferir);
   - xlsx conferido no LibreOffice: a linha "Hora noturna" ocupa 2 linhas e aparece inteira.
 
-## Pedido 21a. Campos de data digitados (dd/mm/aaaa)
+## Pedido 21a. Campos de data digitados (dd/mm/aaaa) (commit 3be33a8)
 - **Pedido (resposta 21a):** trocar o calendário do navegador por um campo digitado dd/mm/aaaa, como os de hora.
 - **Antes:** a data de início da escala e a data própria de cada horário usavam `<input type="date">`. Em navegador em inglês, o campo mostrava mm/dd/aaaa: 05/01/2027 podia ser lido como 1º de maio.
 - **Agora:**
@@ -491,3 +491,22 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - suíte inteira no fonte: 178 de 178;
   - no build: `t_26` com 8 de 8, `t_06` com 7 de 7 e `t_01` com 5 de 5;
   - capturas: `shots/dat-*.png` (31/02/2027 recusada) e `shots/datv-*.png` (máscara enquanto se digita a data própria).
+
+## Pedido 25a. Nome da pessoa nos botões de cada linha da lista de funcionários
+- **Pedido (resposta 25: "verifique a melhor opção e inclua"):** o leitor de tela anunciava a caixa de seleção de cada funcionário só como "Selecionar".
+- **Problema:** o botão de remover de cada linha também era só "Remover". Navegando com Tab ou pela lista de controles, as linhas ficavam iguais: não dava para saber quem seria selecionado ou removido.
+- **Correção (a melhor opção):**
+  - a caixa e o botão levam o nome da pessoa: "Selecionar Maria Conceição", "Remover Maria Conceição";
+  - sem nome, levam a matrícula ("Selecionar matrícula 789"); sem os dois, o número da linha ("Selecionar funcionário 1");
+  - os rótulos acompanham a edição do nome e da matrícula na própria linha, sem redesenhar a lista;
+  - a lista de funcionários sem horário usa a mesma regra (`fLb`), que já trazia o nome.
+- **Teste:** `t_19_acess.js` (desktop e celular):
+  - rótulos das 3 linhas (nome, nome, só matrícula);
+  - o nome acessível calculado pelo navegador (`getByRole`);
+  - a lista de sem horário;
+  - edição do nome e da matrícula na linha, até ficar sem os dois.
+- **Resultado:**
+  - o teste falha na versão anterior;
+  - suíte inteira no fonte: 180 de 180;
+  - no build: `t_19` com 22 de 22;
+  - nada muda na tela (só o que o leitor de tela anuncia).

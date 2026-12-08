@@ -203,3 +203,22 @@ module.exports.push({
     eq(sem, [], 'campos sem nome');
   },
 });
+
+module.exports.push({
+  name: 'M12f (25a): caixa de seleção e botão de remover de cada funcionário com o nome da pessoa; acompanham a edição na linha',
+  fn: async ({ open }) => {
+    const s = base(); s.max = 1; s.hor[0].fin = false; s.hor[0].pg = 3; s.act = 0;
+    s.fun.push({ mat: '789', nome: '', h: '1' }, { mat: '0999', nome: 'Rita Lima', h: '9' });
+    const { p } = await open({ state: s });
+    const nomes = () => p.evaluate(() => [...document.querySelectorAll('#c1 .fr')].map(r => [r.querySelector('.sk').getAttribute('aria-label'), r.querySelector('[data-a=rf]').getAttribute('aria-label')]));
+    eq(await nomes(), [['Selecionar Maria Conceição', 'Remover Maria Conceição'], ['Selecionar João Ávila', 'Remover João Ávila'], ['Selecionar matrícula 789', 'Remover matrícula 789']], 'nome; sem nome, a matrícula');
+    eq(await p.getByRole('checkbox', { name: 'Selecionar Maria Conceição', exact: true }).count(), 1, 'nome acessível calculado pelo navegador');
+    eq(await p.evaluate(() => [...document.querySelectorAll('#orf select, #orf [data-a=rf]')].map(e => e.getAttribute('aria-label'))), ['Horário de Rita Lima', 'Remover Rita Lima'], 'lista de sem horário');
+    const linha = n => `#c1 .fr:nth-child(${n})`;
+    await p.locator(linha(3) + ' input[data-k=nome]').fill('Carlos Souza');
+    await p.locator(linha(1) + ' input[data-k=nome]').fill('');
+    eq((await nomes()).map(x => x[0]), ['Selecionar matrícula 0123', 'Selecionar João Ávila', 'Selecionar Carlos Souza'], 'acompanha a edição sem redesenhar a lista');
+    await p.locator(linha(1) + ' input[data-k=mat]').fill('');
+    eq((await nomes())[0], ['Selecionar funcionário 1', 'Remover funcionário 1'], 'sem nome e sem matrícula: o número da linha');
+  },
+});
