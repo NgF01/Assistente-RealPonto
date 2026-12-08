@@ -31,3 +31,32 @@ module.exports.push({
     eq(await p.evaluate(() => [document.querySelectorAll('#c1 .fr').length, !!document.querySelector('#qf0'), document.querySelector('#qf0').value]), [2, true, 'zzz'], 'com 2 funcionários e busca ativa, o campo continua para poder limpar');
   },
 });
+module.exports.push({
+  name: 'M5: com busca ativa, "Selecionar todos" marca só os encontrados; mudar a busca tira os escondidos da seleção',
+  fn: async ({ open }) => {
+    const { base, H, eq } = require('./lib');
+    const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 3 }); s.act = 0; s.hor.push(H({ id: '2', fin: true }));
+    s.fun.push({ mat: '3', nome: 'Maria Souza', h: '1' }, { mat: '4', nome: 'Pedro', h: '1' }, { mat: '5', nome: 'Paulo', h: '1' });
+    const { p } = await open({ state: s });
+    const sel = () => p.evaluate(() => [...SEL].map(g => S.fun[g].nome).sort());
+    await p.locator('#qf0').pressSequentially('maria');
+    eq(await p.locator('[data-l=selall]').evaluate(e => e.parentNode.textContent.trim()), 'Selecionar todos os encontrados', 'rótulo com busca');
+    await p.click('[data-l=selall]');
+    eq(await sel(), ['Maria Conceição', 'Maria Souza'], 'só os 2 encontrados');
+    eq(await p.locator('.sbar b').innerText(), '2 selecionado(s)', 'barra');
+    // a ação em lote atinge só os selecionados
+    await require('./lib').setSel(p, '#mvs0', '2'); await p.click('[data-a=mvsel][data-i="0"]');
+    eq(await p.evaluate(() => S.fun.filter(f => f.h == '2').map(f => f.nome).sort()), ['Maria Conceição', 'Maria Souza'], 'mover em lote só os encontrados');
+    eq(await p.evaluate(() => S.fun.filter(f => f.h == '1').map(f => f.nome).sort()), ['João Ávila', 'Paulo', 'Pedro'], 'os outros ficam');
+    // seleciona todos, depois refina a busca: quem some sai da seleção, o foco fica no campo
+    await p.fill('#qf0', ''); await p.click('[data-l=selall]');
+    eq((await sel()).length, 3, 'todos sem busca');
+    await p.locator('#qf0').pressSequentially('pe');
+    eq(await sel(), ['Pedro'], 'busca tira os escondidos');
+    eq(await p.evaluate(() => [document.activeElement.id, document.activeElement.value]), ['qf0', 'pe'], 'foco e texto mantidos');
+    eq(await p.locator('.sbar b').innerText(), '1 selecionado(s)', 'barra atualizada');
+    eq(await p.locator('[data-l=selall]').isChecked(), true, 'todos os encontrados marcados');
+    await p.locator('#qf0').pressSequentially('zz');
+    eq(await p.evaluate(() => [SEL.size, document.querySelector('[data-l=selall]').disabled]), [0, true], 'nenhum encontrado');
+  },
+});

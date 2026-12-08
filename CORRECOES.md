@@ -52,3 +52,10 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   O leitor de xlsx passa a entregar todas as colunas.
 - **Teste:** `t_10_importar.js` (colagem com 10 casos, csv com cabeçalho em outra ordem e vírgula no nome, xlsx com matrícula numérica).
 - **Resultado:** os testes passam; na versão anterior os 3 falham.
+
+## M5. "Selecionar todos" marcava quem estava escondido pela busca
+- **Problema:** com a busca "maria", "Selecionar todos" marcava também os funcionários escondidos, e "Mover"/"Remover" em lote atingia pessoas que o cliente não via.
+- **Causa:** o handler `selall` percorria todos os funcionários do horário, sem olhar a busca.
+- **Correção:** `fq()` diz se o funcionário aparece com a busca ativa. Com busca, o rótulo vira "Selecionar todos os encontrados" e marca só os encontrados. Mudar a busca tira da seleção quem ficou escondido (o campo mantém o foco e o texto). Sem resultados, a caixa fica desabilitada.
+- **Teste:** `t_14_lista.js` (M5), incluindo mover em lote só os encontrados.
+- **Resultado:** passa; na versão anterior reprova.
