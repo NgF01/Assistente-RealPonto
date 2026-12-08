@@ -169,3 +169,10 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
 - **Correção:** cada célula se chama "Segunda-feira, Entrada", "Segunda-feira, Pausa", "Segunda-feira, Volta" ou "Segunda-feira, Saída" (e assim nos outros dias), no desktop e no celular. O campo de colar usa como nome a instrução logo acima dele. Não há mudança visual.
 - **Teste:** `t_19_acess.js` (M12e): nomes da grade, e nenhum campo visível sem nome em todas as etapas e passos.
 - **Resultado:** passa; na versão anterior falha.
+
+## B1. Seletor "Quantos horários"
+- **Problema:** com 11 horários o seletor mostrava 1, porque só existiam as opções 1–10, 15, 20 etc. Reduzir a quantidade quando o último horário tinha dados não fazia nada e não avisava.
+- **Correção:** a quantidade atual entra na lista quando não está nela. Quando a redução é bloqueada, aparece uma mensagem com o horário, o motivo (grade preenchida e/ou número de funcionários) e como removê-lo ("Remover" no horário).
+- **Teste:** `t_20_baixos.js` (B1).
+- **Resultado:** passa; na versão anterior falha.
+- **Observação (visual, já existia):** no celular, o fim do rótulo ("tem?") fica ao lado do seletor.

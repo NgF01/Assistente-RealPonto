@@ -19,6 +19,7 @@ const SC = {
   m12b: { state: () => require('./lib').base(), act: async (p, vp) => { await p.evaluate(() => show(0)); await p.waitForTimeout(100); if (vp == 'mobile') return; await p.evaluate(() => { const e = document.querySelector('.cs:has(select[data-k=sis])'); scrollTo(0, e.getBoundingClientRect().top + scrollY - 120); }); await p.focus('.cs:has(select[data-k=sis]) .cs-b'); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowDown'); } },
   m12c: { state: () => { const s = require('./lib').base(); s.max = 1; s.hor.push(H({ id: '2', apelido: 'Turno' })); return s; }, act: async p => { await p.focus('[data-a=rh][data-i="1"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(120); }, el: '.fimw.on .fimc' },
   m12d: { state: () => wiz({ pg: 1 }), act: async p => { await p.focus('[data-a=wn][data-i="0"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(100); }, el: '#wc0 .wb' },
+  b1: { state: () => { const s = require('./lib').base(); s.max = 1; s.hor.push(H({ id: '2', apelido: 'Turno' })); s.fun.push({ mat: '9', nome: 'Zeca', h: '2' }); return s; }, act: async p => { await require('./lib').setSel(p, 'select[data-k=qtd]', '1'); }, el: '#c1 .qc' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };
