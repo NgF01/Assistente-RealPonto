@@ -152,3 +152,21 @@ module.exports.push(
     },
   },
 );
+module.exports.push({
+  name: 'M12e: células de hora da grade têm nome "Dia, Coluna"; nenhum campo visível sem nome',
+  fn: async ({ open }) => {
+    const { H } = require('./lib');
+    const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 1 }); s.act = 0;
+    const { p } = await open({ state: s });
+    const nomes = await p.evaluate(() => [...document.querySelectorAll('#c1 input.ce')].filter(e => e.getClientRects().length).map(e => e.getAttribute('aria-label')));
+    eq(nomes.slice(0, 4), ['Segunda-feira, Entrada', 'Segunda-feira, Pausa', 'Segunda-feira, Volta', 'Segunda-feira, Saída'], 'segunda');
+    eq(nomes.length, 20, '5 dias de trabalho x 4 colunas');
+    assert(nomes.includes('Sexta-feira, Saída'), 'sexta');
+    const sem = [];
+    for (const [g, pg] of [[0, 1], [1, 1], [1, 2], [1, 3], [2, 1]]) {
+      await p.evaluate(([g, pg]) => { if (g == 2) { S.hor[0].fin = true; } else { S.hor[0].fin = false; S.hor[0].pg = pg; S.act = 0; } show(g); }, [g, pg]); await p.waitForTimeout(60);
+      sem.push(...(await p.evaluate(() => [...document.querySelectorAll('input,textarea,select')].filter(e => e.getClientRects().length && e.type != 'hidden' && !e.classList.contains('cs-n')).filter(e => !(e.getAttribute('aria-label') || (e.labels && e.labels.length) || e.closest('label') || e.getAttribute('aria-labelledby'))).map(e => e.outerHTML.slice(0, 90)))).map(x => g + '/' + pg + ': ' + x));
+    }
+    eq(sem, [], 'campos sem nome');
+  },
+});

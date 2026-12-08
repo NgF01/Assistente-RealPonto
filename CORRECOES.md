@@ -163,3 +163,9 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - Foco explícito do app (por exemplo, voltar ao campo matrícula depois de adicionar) é respeitado.
 - **Teste:** `t_19_acess.js` (M12d, 2 cenários: avançar/voltar, passo 3, adicionar, remover, concluir, Continuar, stepper, e o mouse sem mudança).
 - **Resultado:** os testes passam; na versão anterior os 2 falham.
+
+### M12e. Nomes dos campos
+- **Problema:** as células de hora da grade se chamavam "ent", "p1", "p2" e "sai" para leitores de tela. O campo de colar lista não tinha nome.
+- **Correção:** cada célula se chama "Segunda-feira, Entrada", "Segunda-feira, Pausa", "Segunda-feira, Volta" ou "Segunda-feira, Saída" (e assim nos outros dias), no desktop e no celular. O campo de colar usa como nome a instrução logo acima dele. Não há mudança visual.
+- **Teste:** `t_19_acess.js` (M12e): nomes da grade, e nenhum campo visível sem nome em todas as etapas e passos.
+- **Resultado:** passa; na versão anterior falha.
