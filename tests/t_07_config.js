@@ -1,0 +1,62 @@
+// C4: hora extra mínima de 50% e tolerância CLT Art. 58 travada por padrão.
+const { base, H, fillB, download, readXlsx, readCsv, assert, eq } = require('./lib');
+const wiz2 = (o = {}) => { const s = base(); s.max = 1; s.hor[0] = H(Object.assign({ fin: false, pg: 2 }, o)); s.act = 0; return s; };
+const row = (sh, k) => sh.find(r => r[0] === k);
+
+module.exports = [
+  {
+    name: 'C4: Art. 58 vem marcado e travado (5/5 por marcação, 10/10 por dia)',
+    fn: async ({ open }) => {
+      const { p } = await open();
+      await p.evaluate(() => { S.max = 1; S.hor[0].pg = 2; S.act = 0; rs(1); });
+      eq(await p.evaluate(() => ['tolE', 'tolF', 'limE', 'limF'].map(k => { const e = document.querySelector(`#c1 input[data-k=${k}]`); return [e.value, e.disabled]; })), [['5', true], ['5', true], ['10', true], ['10', true]], 'campos travados');
+      assert(await p.isChecked('#c1 input[data-k=art58]'), 'Art. 58 marcado');
+    },
+  },
+  {
+    name: 'C4: hora extra vazia ou abaixo de 50% não avança; 50/100 vai para o xlsx',
+    fn: async ({ open }) => {
+      const { p } = await open({ state: wiz2({ hx: 'alterar', hx1: '', hx2: '' }) });
+      const tenta = async () => { await p.click('[data-a=wn][data-i="0"]'); return p.locator('#wm0').innerText(); };
+      assert((await tenta()).includes('entre 50% e 300%'), 'vazio bloqueia');
+      await fillB(p, '#c1 input[data-k=hx1]', '40'); await fillB(p, '#c1 input[data-k=hx2]', '100');
+      assert((await tenta()).includes('entre 50% e 300%'), '40% bloqueia');
+      await fillB(p, '#c1 input[data-k=hx1]', '50');
+      await tenta(); eq(await p.evaluate(() => S.hor[0].pg), 3, 'avançou ao passo 3');
+      await p.click('[data-a=wf][data-i="0"]'); await p.click('[data-n="1"]');
+      const x = await download(p, () => p.click('[data-a=gen]'));
+      eq(row(readXlsx(x.file).data['Horários criados'], 'Hora extra')[1], 'Dias úteis 50% · Fim de semana/folga/feriado 100%', 'xlsx');
+    },
+  },
+  {
+    name: 'C4: tolerância personalizada (desmarcar Art. 58) é validada e exportada',
+    fn: async ({ open }) => {
+      const { p } = await open({ state: wiz2() });
+      await p.click('#c1 input[data-k=art58]');
+      await fillB(p, '#c1 input[data-k=tolE]', '-3');
+      await p.click('[data-a=wn][data-i="0"]');
+      assert((await p.locator('#wm0').innerText()).includes('de 0 a 60'), 'valor negativo bloqueia');
+      await fillB(p, '#c1 input[data-k=tolE]', '10');
+      await p.click('[data-a=wn][data-i="0"]'); await p.click('[data-a=wf][data-i="0"]'); await p.click('[data-n="1"]');
+      const x = await download(p, () => p.click('[data-a=gen]'));
+      const hq = readXlsx(x.file).data['Horários criados'];
+      eq([row(hq, 'Tol. de extra')[1], row(hq, 'Tolerância')[1], row(hq, 'Tolerância')[5]], ['10 min por marcação', 'Personalizada', 'Extra 10 min · Falta 10 min'], 'xlsx');
+      const c = await download(p, () => p.click('#fim [data-a=csv]'));
+      const C = readCsv(c.file);
+      eq(C.rows[0].slice(-3), ['ToleranciaArt58', 'LimiteDiarioExtra', 'LimiteDiarioFalta'], 'colunas novas no fim');
+      eq([C.rows[1][11], C.rows[1][12], ...C.rows[1].slice(-3)], ['10', '5', 'Nao', '10', '10'], 'csv');
+    },
+  },
+  {
+    name: 'C4: estado salvo com % vazio não gera; estado antigo com tolerância 10 mantém o valor',
+    fn: async ({ open }) => {
+      const s = base(); s.hor[0] = H({ hx: 'alterar', hx1: '' });
+      const { p } = await open({ state: s });
+      eq(await download(p, () => p.click('[data-a=gen]')), null, 'não baixa');
+      assert((await p.locator('#done .msg').innerText()).includes('Horário 1: Informe os percentuais'), 'mensagem');
+      const s2 = base(); s2.hor[0] = H({ tolE: '10' }); delete s2.hor[0].art58;
+      const o = await open({ state: s2 });
+      eq(await o.p.evaluate(() => [S.hor[0].art58, S.hor[0].tolE, S.hor[0].tolF]), [false, '10', '5'], 'migração preserva');
+    },
+  },
+];

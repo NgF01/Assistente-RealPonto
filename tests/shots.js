@@ -7,6 +7,7 @@ const DIR = path.join(__dirname, '..', 'shots'); fs.mkdirSync(DIR, { recursive: 
 const wiz = (o = {}) => { const s = base(); s.max = 1; s.hor[0] = H(Object.assign({ fin: false }, o)); s.act = 0; return s; };
 
 const SC = {
+  c4: { state: () => { const s = wiz({ pg: 2, hx: 'alterar', hx1: '40', hx2: '100' }); return s; }, act: async p => { await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };
