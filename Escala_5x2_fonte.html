@@ -352,10 +352,13 @@ let S=S0();try{const r=JSON.parse(localStorage.getItem('e52b'));if(r&&Array.isAr
 (()=>{if(S.hor.some(h=>!/^\d+$/.test(String(h.id)))){const m={};S.hor.forEach((h,j)=>{m[h.id]=String(j+1)});S.fun.forEach(f=>{if(f.h in m)f.h=m[f.h]});S.hor.forEach(h=>h.id=m[h.id])}if(S.max>2)S.max=2})();
 const save=()=>{try{localStorage.setItem('e52b',JSON.stringify(S))}catch(e){}};
 const mn=t=>{if(!t)return null;const a=t.split(':');return +a[0]*60+ +a[1]};
-const p2=n=>String(n).padStart(2,'0'),hm=m=>p2(Math.floor(m/60))+':'+p2(m%60);
+const p2=n=>String(n).padStart(2,'0'),hm=m=>{m=Math.round(+m||0);const g=m<0?'-':'';m=Math.abs(m);return g+p2(Math.floor(m/60))+':'+p2(m%60)};
 const dt=s=>(s||'').split('-').reverse().join('/');
 const cfg=h=>h.semPausa?'Sem pausa':(h.almoco=='Livre'?'Almoço livre':'Compensado');
-const hOK=h=>h.ent&&h.sai&&(h.semPausa||(h.p1&&h.p2&&h.almoco))&&ovOK(h);
+const hOK=h=>h.ent&&h.sai&&(h.semPausa||(h.p1&&h.p2&&h.almoco))&&ovOK(h)&&!hSeq(h);
+/* ordem dos horários de um dia, contando a partir da entrada (aceita virada da meia-noite) */
+function seqErr(s,sp){const e=mn(s.ent),f=mn(s.sai);if(e==null||f==null)return'';const r=x=>(x-e+1440)%1440,t=r(f);if(!t)return'A entrada e a saída não podem ter o mesmo horário.';if(sp)return'';const a=mn(s.p1),b=mn(s.p2);if(a==null||b==null)return'';const ra=r(a),rb=r(b);if(!(ra>0&&ra<rb&&rb<t))return'A pausa precisa ficar entre a entrada e a saída, e a volta da pausa precisa ser depois da saída para a pausa.';return''}
+function hSeq(h){const m=seqErr(h,h.semPausa);if(m)return m;for(const j of Object.keys(h.ov||{}))if(h.dias[j]=='T'&&h.ov[j]&&typeof h.ov[j]=='object'){const q=seqErr(h.ov[j],h.semPausa);if(q)return DN[j]+': '+q}return''}
 S.hor.forEach(h=>{if(h.fin==null)h.fin=S.max>=2&&!!hOK(h);if(!h.pg)h.pg=1});
 const cel=h=>h.semPausa?[h.ent,h.sai,'','']:[h.ent,h.p1,h.p2,h.sai];
 const eff=(h,j)=>h.ov&&h.ov[j]?h.ov[j]:h;
@@ -388,7 +391,7 @@ function pv_d(h){const c=calc(h),ix=S.hor.indexOf(h);
   const ab=t=='T'?`<div class="dnb">${ov?`<span class="df">diferente</span><button type="button" class="lk" data-a="rsd" data-i="${ix}" data-d="${i}">↺ restaurar</button>`:''}</div>`:'';
   const cells=h.semPausa?ce(i,'ent',s.ent)+ce(i,'sai',s.sai)+'<td></td><td></td>':ce(i,'ent',s.ent)+ce(i,'p1',s.p1)+ce(i,'p2',s.p2)+ce(i,'sai',s.sai);
   return `<tr><td class="dn">${n}<br><select data-l="h" data-i="${ix}" data-k="dia" data-d="${i}">${Object.keys(TP).map(o=>`<option value="${o}"${t==o?' selected':''}>${TP[o]}</option>`).join('')}</select>${ab}</td>`+(t=='T'?cells+`<td class="c" id="cg${ix}_${i}">${hm(dur(h,i))}</td>`:`<td colspan="4" class="${t}">${TP[t]}</td><td class="c">00:00</td>`)+`<td class="ac">${act}</td></tr>`}).join('');
- let w='';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
+ let w=hSeq(h)?`<div class="msg" role="alert">${hSeq(h)}</div>`:'';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
   if(c.d>360&&!h.semPausa&&h.p1&&h.p2&&c.p<60)w+='<div class="sum wn">Jornadas acima de 6h costumam ter pausa de pelo menos 1h. Confira.</div>';
   if(c.d>360&&h.semPausa)w+='<div class="sum wn">Jornada acima de 6h sem pausa. Confira.</div>';
   const lm=(d=>d>='2027-12-16'?2400:d>='2026-12-16'?2520:2640)(h.vig||S.vig||S.emp.inicio||'');if(c.w>lm)w+=`<div class="sum wn">Total semanal acima de ${lm/60}h (limite da data de início). Confira.</div>`}
@@ -447,7 +450,7 @@ function nav_d(){$('#stp').innerHTML=ST.map((n,i)=>`<a data-g="${i}" class="${i<
  ST.forEach((n,i)=>$('#s'+i).classList.toggle('on',i<=S.max))}
 function check(i){const e=S.emp;
  if(i==0){if(!e.empresa)return'Informe o nome da empresa.';if(!e.resp)return'Informe quem está preenchendo.';if(!e.inicio)return'Informe a data de início da escala.';if(!e.bh)return'Responda se a empresa utiliza banco de horas (se não souber, escolha “Não sei”).';if(e.bh=='Sim'&&!e.bhok)return'Confirme que você validou a utilização do banco de horas.';if(e.bh=='Sim'&&!e.ac)return'Informe se existe acordo ou convenção coletiva (se não souber, escolha “Não sei”).'}
- if(i==1){const b=S.hor.filter(x=>!x.fin||!hOK(x));if(b.length)return'Falta concluir o Horário '+b.map(x=>x.id).join(', ')+'. Siga os 3 passos e clique em “Concluir este horário”.';if(dupMats().length)return'Há matrícula repetida: '+dupMats().join(', ')+'. Corrija no passo 3 do horário.';const z=S.hor.filter(x=>!S.fun.some(f=>f.h==x.id&&f.nome));if(z.length)return'Adicione funcionários ao Horário '+z.map(x=>x.id).join(', ')+'.'}
+ if(i==1){const b=S.hor.filter(x=>!x.fin||!hOK(x));if(b.length){const q=b.find(x=>hSeq(x));return'Falta concluir o Horário '+b.map(x=>x.id).join(', ')+'. Siga os 3 passos e clique em “Concluir este horário”.'+(q?' Horário '+q.id+': '+hSeq(q):'')}if(dupMats().length)return'Há matrícula repetida: '+dupMats().join(', ')+'. Corrija no passo 3 do horário.';const z=S.hor.filter(x=>!S.fun.some(f=>f.h==x.id&&f.nome));if(z.length)return'Adicione funcionários ao Horário '+z.map(x=>x.id).join(', ')+'.'}
  return''}
 function show_d(i){nav();rs(i);$('#s'+i).scrollIntoView({behavior:'smooth',block:'start'})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a],[data-g]');if(!t)return;const d=t.dataset,i=+d.i;
@@ -472,7 +475,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
  if(a=='rmsel'){if(!CFOK){askC('Remover '+SEL.size+' funcionário(s) da lista?',()=>{CFOK=true;try{t.click()}finally{CFOK=false}});return}S.fun=S.fun.filter((f,gi)=>!SEL.has(gi));if(!S.fun.length)S.fun.push({});SEL.clear();FMSG='Funcionários removidos.'}
  if(a=='pasteh'){const h=S.hor[i],pl=$('#pl'+i);if(!pl.value.trim()){$('#fe'+i).textContent='Cole a lista no campo antes de adicionar.';return}const r=addP(h,pl.value);if(r.sk.length)FMSG='Linhas ignoradas por matrícula repetida: '+r.sk.join(', ')+'.'}
  if(a=='wn'||a=='wf'){const h=S.hor[i],p=h.pg||1;let m='';if(p==3)m=flush(h,i);
-  if(p==1){if(!h.ent||!h.sai)m='Informe a entrada e a saída final.';else if(!h.semPausa&&(!h.p1||!h.p2))m='Informe a saída e a volta da pausa, ou marque “Este horário não possui pausa”.';else if(!ovOK(h))m='Complete os horários que você alterou direto na tabela, ou clique em “restaurar”.'}
+  if(p==1){if(!h.ent||!h.sai)m='Informe a entrada e a saída final.';else if(!h.semPausa&&(!h.p1||!h.p2))m='Informe a saída e a volta da pausa, ou marque “Este horário não possui pausa”.';else if(!ovOK(h))m='Complete os horários que você alterou direto na tabela, ou clique em “restaurar”.';else if(hSeq(h)){m='Corrija o horário indicado em vermelho na prévia da semana.';const q=$('#pv'+i+' .msg');if(q)q.scrollIntoView({block:'center'})}}
   if(p==2&&!h.semPausa&&!h.almoco)m='Escolha se o almoço é livre ou compensado.';
   if(!m&&p==3&&a=='wf'&&!S.fun.some(f=>f.h==h.id&&f.nome))m='Adicione pelo menos um funcionário a este horário.';
   if(!m&&p==3&&dupMats().length)m='Há matrícula repetida: '+dupMats().join(', ')+'. Corrija antes de continuar.';
@@ -560,7 +563,7 @@ function nav_m(){$('#stp').innerHTML=ST.map((n,i)=>`<a data-g="${i}" class="${i<
 function pv_m(h){const c=calc(h),ix=S.hor.indexOf(h);
  const ci=(j,key,v)=>`<input class="ce" type="time" data-l="ce" data-i="${ix}" data-d="${j}" data-k="${key}" value="${esc(v)}" aria-label="${key}">`;
  const rows=DN.map((n,i)=>{const t=h.dias[i],s=eff(h,i),ov=!!(h.ov&&h.ov[i]);return `<div class="dy ${t}"><div class="dh"><b>${n}${ov?' <span class="df">diferente</span>':''}</b><select data-l="h" data-i="${ix}" data-k="dia" data-d="${i}">${Object.keys(TP).map(o=>`<option value="${o}"${t==o?' selected':''}>${TP[o]}</option>`).join('')}</select></div>`+(t=='T'?`<div class="dt">${h.semPausa?ci(i,'ent',s.ent)+ci(i,'sai',s.sai):ci(i,'ent',s.ent)+ci(i,'p1',s.p1)+ci(i,'p2',s.p2)+ci(i,'sai',s.sai)}<em id="cg${ix}_${i}">${hm(dur(h,i))}</em></div><div class="dnb">${ov?`<button type="button" class="lk" data-a="rsd" data-i="${ix}" data-d="${i}">↺ restaurar</button>`:''}<button type="button" class="lk" data-a="cpd" data-i="${ix}" data-d="${i}">⧉ copiar para todos</button></div>`:`<div class="dt off">${TP[t]} · 00:00</div>`)+'</div>'}).join('');
- let w='';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
+ let w=hSeq(h)?`<div class="msg" role="alert">${hSeq(h)}</div>`:'';if(c){if(c.n!=5)w+=`<div class="sum wn">A escala 5x2 prevê 5 dias de trabalho; você marcou ${c.n}. Confira.</div>`;
   if(c.d>360&&!h.semPausa&&h.p1&&h.p2&&c.p<60)w+='<div class="sum wn">Jornadas acima de 6h costumam ter pausa de pelo menos 1h. Confira.</div>';
   if(c.d>360&&h.semPausa)w+='<div class="sum wn">Jornada acima de 6h sem pausa. Confira.</div>';
   const lm=(d=>d>='2027-12-16'?2400:d>='2026-12-16'?2520:2640)(h.vig||S.vig||S.emp.inicio||'');if(c.w>lm)w+=`<div class="sum wn">Total semanal acima de ${lm/60}h (limite da data de início). Confira.</div>`}

@@ -1,0 +1,59 @@
+// C1: ordem entrada → pausa → saída, virada da meia-noite e cargas.
+const { base, H, fillB, download, assert, eq } = require('./lib');
+
+module.exports = [
+  {
+    name: 'C1: regras de ordem e cálculo de carga (inclui noturno)',
+    fn: async ({ open }) => {
+      const { p } = await open({ state: base() });
+      const r = await p.evaluate(() => {
+        const t = o => { const h = Object.assign({}, S.hor[0], { ov: {} }, o); const c = calc(h); return [!!hSeq(h), hm(c.d), hm(c.w)]; };
+        return {
+          comercial: t({}),
+          invertida: t({ p1: '13:00', p2: '12:00' }),
+          aposSaida: t({ p1: '18:00', p2: '19:00', sai: '17:00' }),
+          iguais: t({ sai: '08:00' }),
+          pausaNaEntrada: t({ p1: '08:00', p2: '09:00' }),
+          noturno: t({ ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24' }),
+          pausaMeiaNoite: t({ ent: '18:00', p1: '23:30', p2: '00:30', sai: '03:24' }),
+          semPausaNoite: t({ ent: '22:00', sai: '04:00', semPausa: true }),
+          hmNeg: hm(-90),
+        };
+      });
+      eq(r, { comercial: [false, '08:24', '42:00'], invertida: [true, '-13:36', '-68:00'], aposSaida: [true, '08:00', '40:00'], iguais: [true, '-01:00', '-05:00'], pausaNaEntrada: [true, '08:24', '42:00'], noturno: [false, '08:24', '42:00'], pausaMeiaNoite: [false, '08:24', '42:00'], semPausaNoite: [false, '06:00', '30:00'], hmNeg: '-01:30' }, 'resultado');
+    },
+  },
+  {
+    name: 'C1: pausa invertida não avança no passo 1 e mostra o motivo',
+    fn: async ({ open }) => {
+      const s = base(); s.max = 1; s.hor[0].fin = false; s.act = 0;
+      const { p } = await open({ state: s });
+      await fillB(p, 'input[data-l=h][data-k=p1]', '13:00');
+      await fillB(p, 'input[data-l=h][data-k=p2]', '12:00');
+      assert((await p.locator('#pv0 .msg').innerText()).includes('A pausa precisa ficar entre'), 'aviso na prévia');
+      await p.click('[data-a=wn][data-i="0"]');
+      eq(await p.locator('#wm0').innerText(), 'Corrija o horário indicado em vermelho na prévia da semana.', 'mensagem ao avançar');
+      eq(await p.evaluate(() => S.hor[0].pg), 1, 'continua no passo 1');
+    },
+  },
+  {
+    name: 'C1: dia diferente com pausa depois da saída bloqueia e cita o dia',
+    fn: async ({ open }) => {
+      const s = base(); s.max = 1; s.hor[0].fin = false; s.act = 0;
+      const { p } = await open({ state: s });
+      await fillB(p, 'input.ce[data-d="4"][data-k=sai]', '11:00');
+      await p.click('[data-a=wn][data-i="0"]');
+      const m = await p.locator('#pv0 .msg').innerText();
+      assert(m.startsWith('Sexta-feira: A pausa precisa'), 'mensagem: ' + m);
+    },
+  },
+  {
+    name: 'C1: estado salvo com pausa invertida não gera arquivo',
+    fn: async ({ open }) => {
+      const s = base(); s.hor[0] = H({ p1: '13:00', p2: '12:00' });
+      const { p } = await open({ state: s });
+      eq(await download(p, () => p.click('[data-a=gen]')), null, 'não pode baixar');
+      assert((await p.locator('#done .msg').innerText()).includes('Horário 1: A pausa precisa'), 'mensagem');
+    },
+  },
+];
