@@ -657,7 +657,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/mail-*.png`: checklist;
     - `shots/frf-*.png`: checklist com folga rotativa.
 
-## Extra. Clique duplo no "Próximo" do tour
+## Extra. Clique duplo no "Próximo" do tour (commit 8790a6c)
 - **Achado:** numa rodada da suíte, o teste do 25c (`t_20`) falhou no computador com o erro de JavaScript `Cannot read properties of undefined (reading 's')`. Nas rodadas anteriores, o mesmo teste tinha passado.
 - **Causa:**
   - no tour da primeira visita, o "Próximo" avança o passo, rola a tela e agenda o desenho do passo para 60 ms depois (`setTimeout(pos,60)`);
@@ -674,3 +674,56 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - o teste novo falha na versão anterior nas 3 rodadas, no computador e no celular, com o mesmo erro;
   - suíte inteira no fonte: 195 de 195;
   - no build: `t_20` com 9 de 9.
+
+## Pedido. Analista que fechou a proposta, no e-mail de envio
+- **Pedido:** na opção de envio por e-mail, o cliente informa qual analista fechou a proposta, e o e-mail do analista entra junto com o do coordenador do suporte, Lucas Primitz, que vai sempre.
+  - Lista de 11 analistas, cada um com o seu e-mail @realponto.com.br.
+- **Respostas do cliente (perguntas desta mudança):**
+  - o analista vai como destinatário principal (Para), e o Lucas Primitz em cópia (Cc);
+  - a escolha é opcional: sem analista, o e-mail vai só para o Lucas Primitz, em Para;
+  - o texto do e-mail ganha a linha "Analista: Nome".
+- **Agora:**
+  - `ANL`: os 11 analistas, em ordem alfabética, com nome e e-mail.
+  - Passo 3 do checklist: seletor "Analista que fechou a proposta com você (opcional)".
+    - Começa em "Não sei ou não lembro".
+    - No computador, usa o seletor customizado da ferramenta; no celular, o nativo.
+  - Com um analista escolhido:
+    - o link fica `mailto:<analista>?cc=lucas.primitz@realponto.com.br&subject=…&body=…`. Há um endereço em cada campo e nenhum separador: com 2 endereços no mesmo campo, o Outlook no Windows espera ponto e vírgula, e o iPhone, vírgula;
+    - o texto do passo 3 diz "envie para <analista>, com cópia para lucas.primitz@realponto.com.br";
+    - a linha "Analista: Nome" entra no texto do e-mail, depois do contato.
+  - A troca atualiza na hora o texto do passo 3 e o link, sem redesenhar o checklist. O foco fica no seletor.
+  - A escolha fica salva (`S.ana`).
+    - `normS` só aceita um e-mail da lista; qualquer outro valor vira vazio.
+    - Fica fora da assinatura dos dados (`dsig`): escolher o analista depois de gerar não pede para gerar de novo.
+  - Seletor customizado dentro do checklist: ao abrir a lista, `raise` subia o `z-index` de todos os elementos acima dele até o `<body>`, e o fundo do checklist (`#fim`) caía de 200 para 75.
+    - Numa janela estreita com mouse, a barra do topo (`.tb`, 120) ficava por cima do checklist.
+    - Agora a subida para no fundo do checklist (`.fimw`), como já parava no `.mb2`.
+  - Escape com a lista do seletor aberta, dentro do checklist: fechava a lista e também o checklist inteiro.
+    - O diálogo já deixava a tecla para a lista quando ela estava aberta, mas o seletor customizado fechava a lista antes, e o diálogo não a via mais aberta.
+    - Agora o Escape com a lista aberta fecha só a lista, e o foco fica no seletor; outro Escape fecha o checklist. Vale para qualquer seletor customizado dentro de um diálogo.
+- **Teste:** `t_28_email.js`:
+  - novo (desktop e celular):
+    - a lista de analistas, com nome, e-mail e a ordem;
+    - o rótulo do seletor;
+    - escolher Tarcisio Lucas pela tela: no computador, pelo seletor customizado, com o checklist acima de tudo enquanto a lista está aberta; no celular, pelo nativo;
+    - Para, Cc, assunto e o texto inteiro, com a linha Analista;
+    - o texto do passo 3;
+    - a escolha salva, sem pedir para gerar de novo;
+    - reabrir o checklist mantém a escolha;
+    - voltar a "Não sei ou não lembro" tira o Cc e a linha;
+    - no computador, pelo teclado: Enter abre a lista; Escape fecha só a lista, com o checklist aberto e o foco no seletor; outro Escape fecha o checklist;
+  - desktop, no teste das linhas opcionais:
+    - analista com nomes longos e só com emoji: Para e Cc certos, com até 2.000 caracteres;
+    - `normS` com o analista ausente, vazio, da lista, fora da lista e número;
+    - assinatura dos dados sem o analista;
+  - "passo 3 cabe na tela": passa a ignorar o que não aparece na tela (opções da lista fechada), que tem retângulo vazio em (0,0). O que aparece continua conferido, e a falha agora diz qual elemento saiu do cartão.
+- **Resultado:**
+  - os 3 testes com analista falham na versão anterior, e o teste sem analista passa lá, como esperado;
+  - sem a correção do `raise`, o teste falha no computador (`z-index` 75 em vez de 200) e passa no celular, que usa o seletor nativo;
+  - sem a correção do Escape, o teste falha no computador (o checklist fechava junto com a lista) e passa no celular;
+  - suíte inteira no fonte: 197 de 197;
+  - no build: `t_28` com 6 de 6;
+  - capturas:
+    - `shots/ana-*.png`: checklist com o analista escolhido;
+    - `shots/anao-desktop.png`: lista aberta;
+    - `shots/mail-*.png`: checklist sem analista.

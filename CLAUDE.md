@@ -16,7 +16,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 ## Arquitetura
 - Estado global `S` salvo em `localStorage['e52b']`:
   - `emp{empresa,resp,contato,inicio,sis,bh,bhok,ac,obs}`, `vig`, `hor[]`, `fun[{mat,nome,h}]`;
-  - `act`, `max`, `done`, `fname`, `gsig` (assinatura dos dados na última geração: se mudarem, `done` volta a 0 e o Conferir pede para gerar de novo).
+  - `act`, `max`, `done`, `fname`, `gsig` (assinatura dos dados na última geração: se mudarem, `done` volta a 0 e o Conferir pede para gerar de novo);
+  - `ana`: e-mail do analista escolhido no checklist (vazio ou um de `ANL`). Fica fora do `dsig`, porque é escolhido depois de gerar.
 - Leitura: `normS()` normaliza estados antigos ou corrompidos (tipos, dias, ids repetidos, `ov`). Se precisou corrigir algo, guarda o texto original em `localStorage['e52b_bak']`. Falha ao gravar mostra o aviso `#svw`.
 - Horário:
   - campos: `{fin,pg,id,apelido,ent,p1,p2,sai,semPausa,almoco('Livre'|'Compensado'),fech,tolE,tolF,limE,limF,art58,hx,hx1,hx2,vig,vigP,dias[7]('T'|'F'|'E'),folga('fixas'|'rotativas'),ov{dia:{ent,p1,p2,sai}}}`;
@@ -39,7 +40,10 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `dtFmt()` põe as barras enquanto se digita. O estado fica em ISO; o campo mostra dd/mm/aaaa (`dt`), em qualquer idioma do navegador.
   - Data própria do horário vazia ou inválida volta a seguir a data da empresa.
 - Controles:
-  - seletor customizado `.cs` (ignorado em pointer:coarse), com ARIA listbox e teclado;
+  - seletor customizado `.cs` (ignorado em pointer:coarse), com ARIA listbox e teclado:
+    - entra sozinho em todo `<select>` novo;
+    - ao abrir a lista, `raise` sobe o `z-index` dos elementos acima dele e para em `SECTION`, `MAIN`, `.mb2` e `.fimw`;
+    - Escape com a lista aberta fecha só a lista, não o diálogo em volta;
   - confirmações usam `askC()` (não usar `confirm()`/`alert()`/`prompt()`: bloqueados em visualizadores);
   - modais (`askC`, `#fim`, `#mat`, `#intro`) são diálogos: o foco entra, Tab fica preso, Escape fecha e o foco volta.
 - XLSX escrito à mão (CRC32 + zip; `xesc()` remove caracteres inválidos para XML; linha até 409). Leitor de xlsx via `DecompressionStream('deflate-raw')`.
@@ -47,9 +51,10 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - A altura da linha é a maior entre a pedida em `sp(...)` e a que o texto precisa (`xht`: quebra por palavra na largura das colunas e na fonte do estilo). Ao mudar textos ou larguras, rode `t_24`.
 - CSV com `;`, BOM e CRLF. Campos que começam com `=`, `+`, `-`, `@`, tab ou CR ganham `'` na frente. Colunas novas entram no fim (a última é `Folgas`).
 - Nome dos arquivos baixados: `fnm(sufixo)` (Escala5x2_<empresa sem acentos> + `.xlsx` ou `_importacao.csv`).
-- Envio (checklist `fim()`, passo 3): `MAIL` é o destinatário (lucas.primitz@realponto.com.br).
-  - `mto(nm)` monta o link mailto: assunto e texto com os dados do cliente, em linhas CRLF. Contato e sistema só entram se preenchidos.
-  - O link fica com até 2.000 caracteres: no Windows, o Chrome e o Edge não abrem link mailto perto de 2.048. Acima disso, os textos são encurtados com reticências (nome de arquivo, no meio).
+- Envio (checklist `fim()`, passo 3): `MAIL` é o coordenador do suporte (lucas.primitz@realponto.com.br), e `ANL` traz os 11 analistas.
+  - O cliente escolhe, se quiser, o analista que fechou a proposta (`#ana`). Com analista: Para é o analista e Cc é `MAIL`. Sem analista: Para é `MAIL`. Um endereço por campo, sem separador.
+  - `mto(nm)` monta o link mailto: assunto e texto com os dados do cliente, em linhas CRLF. Contato, analista e sistema só entram se preenchidos. `fdst()` é o texto do passo 3.
+  - O link fica com até 2.000 caracteres: no Windows, o Chrome e o Edge deixam de abrir link mailto perto de 2.048. Acima disso, os textos são encurtados com reticências (nome de arquivo, no meio).
   - Ao mudar o texto, rode `t_28`.
 - Sem dependências externas: nada de Google Fonts, CDN ou imagens remotas (fonte do sistema). Sem emojis na interface.
 
