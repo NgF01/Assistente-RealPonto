@@ -54,13 +54,41 @@ module.exports.push({
     await p.waitForSelector('.tour .tc b');
     const vistos = [];
     for (let k = 0; k < 6 && await p.locator('.tour').count(); k++) {
+      const n = await p.locator('.tour .tb2 span').innerText();
       vistos.push(await p.locator('.tour .tc b').innerText() + ': ' + await p.locator('.tour .tc p').innerText());
       await p.click('.tour [data-tr=next]');
+      // o tour desenha o passo seguinte 60 ms depois do clique: espera o contador mudar (ou o tour fechar) antes de ler de novo
+      await p.waitForFunction(n => { const s = document.querySelector('.tour .tb2 span'); return !s || s.textContent !== n; }, n);
     }
+    eq(new Set(vistos).size, vistos.length, 'cada passo do tour lido uma vez');
     const t = vistos.find(x => x.startsWith('Preencha por aqui'));
     eq(t, 'Preencha por aqui: Responda uma pergunta por vez. O que você digita fica salvo neste navegador.', 'passo do tour (vistos: ' + vistos.length + ')');
     const corpo = await p.evaluate(() => document.body.innerText);
     assert(corpo.includes('o que foi preenchido fica salvo neste navegador. Nada é enviado pela internet.'), 'texto da etapa Empresa');
     eq(await p.evaluate(() => document.documentElement.outerHTML.includes('neste aparelho')), false, 'nenhum "neste aparelho" na página');
+  },
+});
+
+// Tour: o "Próximo" agenda o desenho do passo seguinte para 60 ms depois. Um 2º clique antes disso (clique duplo) não pode
+// desenhar um passo que não existe: no penúltimo passo, o clique duplo encerra o tour sem erro e grava que ele já foi visto.
+module.exports.push({
+  name: 'tour: clique duplo em "Próximo" não gera erro; no penúltimo passo, encerra o tour e grava que já foi visto',
+  fn: async ({ open }) => {
+    const { p, errs } = await open({ tour: true });
+    await p.click('#go1'); await p.click('#go2');
+    await p.waitForSelector('.tour .tc b');
+    const N = +(await p.locator('.tour .tb2 span').innerText()).split(' de ')[1];
+    assert(N >= 2, 'tour com ' + N + ' passos');
+    // até o penúltimo passo, um clique de cada vez
+    for (let k = 1; k < N - 1; k++) {
+      await p.click('.tour [data-tr=next]');
+      await p.waitForFunction(n => document.querySelector('.tour .tb2 span').textContent !== n, `${k} de ${N}`);
+    }
+    eq(await p.locator('.tour .tb2 span').innerText(), `${N - 1} de ${N}`, 'penúltimo passo');
+    // clique duplo: o 1º clique agenda o último passo, e o 2º encerra o tour antes do desenho agendado
+    await p.dblclick('.tour [data-tr=next]');
+    await p.waitForTimeout(200);
+    eq([await p.locator('.tour').count(), await p.evaluate(() => localStorage.getItem('e52tour'))], [0, '1'], 'tour encerrado e gravado');
+    eq(errs, [], 'sem erro no navegador');
   },
 });

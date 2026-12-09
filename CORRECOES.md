@@ -612,7 +612,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/frc-*.png`: Conferir;
     - `shots/frf-*.png`: checklist.
 
-## Pedido. E-mail de envio
+## Pedido. E-mail de envio (commit b728290)
 - **Pedido:** no checklist de envio, o botão do e-mail deve abrir a mensagem já endereçada a lucas.primitz@realponto.com.br, com o assunto do envio da planilha dos novos horários e um texto pronto com os dados do cliente ("Olá, segue planilha criada referente aos novos horários..."). Isso responde a pergunta 16 (o destinatário estava vazio).
 - **Antes:**
   - o link `mailto:` não tinha destinatário (`MAIL` vazio): o cliente precisava digitar o endereço, que não aparecia em lugar nenhum;
@@ -656,3 +656,21 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - capturas:
     - `shots/mail-*.png`: checklist;
     - `shots/frf-*.png`: checklist com folga rotativa.
+
+## Extra. Clique duplo no "Próximo" do tour
+- **Achado:** numa rodada da suíte, o teste do 25c (`t_20`) falhou no computador com o erro de JavaScript `Cannot read properties of undefined (reading 's')`. Nas rodadas anteriores, o mesmo teste tinha passado.
+- **Causa:**
+  - no tour da primeira visita, o "Próximo" avança o passo, rola a tela e agenda o desenho do passo para 60 ms depois (`setTimeout(pos,60)`);
+  - um 2º clique antes disso que encerre o tour (clique duplo no penúltimo passo, por exemplo) remove o tour, mas o desenho agendado continua;
+  - 60 ms depois, `pos()` procura o passo seguinte ao último, que não existe, e dá erro;
+  - o teste do 25c clicava no "Próximo" sem esperar o passo seguinte aparecer. Quando os cliques saíam mais rápidos que 60 ms, ele caía nessa corrida.
+- **Correção (`tour()`):**
+  - o desenho agendado fica guardado (`tmo`). Um novo clique cancela o anterior, e encerrar o tour cancela o pendente;
+  - `pos()` não desenha se o passo não existe, se o tour já saiu da página ou se o elemento do passo sumiu.
+- **Teste:** `t_20_baixos.js`:
+  - novo (desktop e celular): avança um passo de cada vez até o penúltimo e dá clique duplo no "Próximo". O tour fecha, grava que já foi visto, e não há erro no navegador;
+  - 25c: depois de cada "Próximo", espera o contador do passo mudar (ou o tour fechar) antes de ler o texto, e confere que cada passo foi lido uma vez. As checagens do texto continuam as mesmas.
+- **Resultado:**
+  - o teste novo falha na versão anterior nas 3 rodadas, no computador e no celular, com o mesmo erro;
+  - suíte inteira no fonte: 195 de 195;
+  - no build: `t_20` com 9 de 9.
