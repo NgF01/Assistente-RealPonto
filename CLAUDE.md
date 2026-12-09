@@ -46,6 +46,11 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - Fontes e estilos em `XFO`/`XXF` (a posição é o índice do estilo na célula).
   - A altura da linha é a maior entre a pedida em `sp(...)` e a que o texto precisa (`xht`: quebra por palavra na largura das colunas e na fonte do estilo). Ao mudar textos ou larguras, rode `t_24`.
 - CSV com `;`, BOM e CRLF. Campos que começam com `=`, `+`, `-`, `@`, tab ou CR ganham `'` na frente. Colunas novas entram no fim (a última é `Folgas`).
+- Nome dos arquivos baixados: `fnm(sufixo)` (Escala5x2_<empresa sem acentos> + `.xlsx` ou `_importacao.csv`).
+- Envio (checklist `fim()`, passo 3): `MAIL` é o destinatário (lucas.primitz@realponto.com.br).
+  - `mto(nm)` monta o link mailto: assunto e texto com os dados do cliente, em linhas CRLF. Contato e sistema só entram se preenchidos.
+  - O link fica com até 2.000 caracteres: no Windows, o Chrome e o Edge não abrem link mailto perto de 2.048. Acima disso, os textos são encurtados com reticências (nome de arquivo, no meio).
+  - Ao mudar o texto, rode `t_28`.
 - Sem dependências externas: nada de Google Fonts, CDN ou imagens remotas (fonte do sistema). Sem emojis na interface.
 
 ## Regras de negócio
@@ -71,7 +76,6 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - Sistemas aceitos: somente RHiD, iPonto Plus, Secullum Ponto Offline, Secullum RH.
 
 ## Pendências conhecidas
-- `MAIL` (e-mail de destino do envio) está vazio.
 - Falta um exemplo do formato de importação de cada sistema para ajustar o CSV. Conferir também se o `'` de proteção contra fórmula é aceito.
 - Arquivo final tem 29,6 MB por causa dos PDFs. O cliente quer um arquivo só, com os 4 PDFs (resposta 24): não separar versão leve por sistema sem novo pedido.
 - Logo é um SVG vetorizado a partir de imagem pequena; trocar pelo original da marca, se houver.

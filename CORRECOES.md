@@ -542,7 +542,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - suíte inteira no fonte: 184 de 184;
   - no build: `t_20` com 7 de 7.
 
-## Pedido. Folga rotativa
+## Pedido. Folga rotativa (commit 5541854)
 - **Pedido:** nos horários com folgas que não são fixas (rotativas), um informativo de como configurar a folga: o cliente marca manualmente no sistema a folga desses colaboradores, e cada colaborador precisa ter 2 folgas por semana (obrigatório).
 - **Respostas do cliente (perguntas desta mudança):**
   - pergunta no passo 1;
@@ -611,3 +611,48 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/frp-*.png`: prévia;
     - `shots/frc-*.png`: Conferir;
     - `shots/frf-*.png`: checklist.
+
+## Pedido. E-mail de envio
+- **Pedido:** no checklist de envio, o botão do e-mail deve abrir a mensagem já endereçada a lucas.primitz@realponto.com.br, com o assunto do envio da planilha dos novos horários e um texto pronto com os dados do cliente ("Olá, segue planilha criada referente aos novos horários..."). Isso responde a pergunta 16 (o destinatário estava vazio).
+- **Antes:**
+  - o link `mailto:` não tinha destinatário (`MAIL` vazio): o cliente precisava digitar o endereço, que não aparecia em lugar nenhum;
+  - o assunto era "Escala 5x2 – <empresa>", e o texto tinha só a saudação, a empresa e o responsável;
+  - as quebras de linha iam como `%0A`, e o padrão do link mailto (RFC 6068) pede CRLF (`%0D%0A`).
+- **Agora:**
+  - `MAIL='lucas.primitz@realponto.com.br'`.
+  - Assunto: "Envio da planilha dos novos horários (escala 5x2) – <empresa>".
+  - Texto (`mto()`), em linhas CRLF:
+    - "Olá, equipe RealPonto!";
+    - "Segue em anexo a planilha criada referente aos novos horários da escala 5x2 da empresa <empresa>, junto com o arquivo de importação para o sistema de ponto.";
+    - empresa, responsável, contato, sistema de ponto, início da nova escala 5x2, total de horários e total de funcionários. Os rótulos são os da aba Cliente do xlsx. Contato e sistema só aparecem se preenchidos;
+    - "Arquivos em anexo:", com o nome do xlsx e do csv, iguais aos baixados;
+    - "Fico à disposição para qualquer dúvida." e a assinatura (responsável e empresa).
+  - Tamanho do link: até 2.000 caracteres.
+    - No Windows, o Chrome e o Edge deixam de abrir um link mailto perto de 2.048 caracteres: o clique não faz nada. Os relatos medem 2.042 no Chrome e 2.046 no Edge.
+    - Um caso comum fica em cerca de 1.100 caracteres; uma empresa com nome longo e realista, contato e sistema, em cerca de 1.700.
+    - Acima de 2.000, os textos longos são encurtados com reticências. Nos nomes de arquivo, o corte é no meio, para manter o `.xlsx` e o `_importacao.csv`. Em último caso, vão o assunto sem a empresa e um texto curto.
+  - Passo 3 do checklist: "O e-mail abre com o destinatário, o assunto e o texto já preenchidos. Anexe os dois arquivos da pasta Downloads e envie para lucas.primitz@realponto.com.br." O endereço fica à vista para quem não tem programa de e-mail configurado.
+  - Celular: no checklist, o botão de cada passo fica abaixo do texto, alinhado com ele. Antes, o botão ficava ao lado, e o texto do passo 3 ia para uma coluna de uns 100 px, com o endereço quebrado em 3 linhas.
+  - O nome dos arquivos baixados vem de uma função só (`fnm`), usada no xlsx, no csv e no e-mail.
+- **Teste:** `t_28_email.js` (novo):
+  - desktop e celular: gera o xlsx e lê o link do botão "Abrir e-mail":
+    - destinatário, assunto e o texto inteiro, linha a linha;
+    - quebras só em CRLF e link com até 2.000 caracteres;
+    - nomes dos arquivos no texto iguais aos baixados (xlsx e csv);
+    - texto do passo 3 com o endereço, que cabe no cartão;
+    - no celular, botão abaixo do texto e endereço numa linha; no computador, botão ao lado do texto;
+    - clicar no botão marca o passo 3, e reabrir o checklist mantém o mesmo link;
+  - desktop:
+    - sem contato e sem sistema, as linhas somem;
+    - contagem com 3 horários e 4 funcionários;
+    - empresa e responsável muito longos: encurtados, com os nomes de arquivo cortados no meio;
+    - nomes só com emoji: texto curto;
+    - sempre com até 2.000 caracteres.
+- **Resultado:**
+  - os 3 testes novos falham na versão anterior: o destinatário vem vazio, e `mto` não existe;
+  - sem a regra nova do CSS, o teste falha no celular: endereço em 3 linhas e botão ao lado;
+  - suíte inteira no fonte: 193 de 193;
+  - no build: `t_28` com 4 de 4;
+  - capturas:
+    - `shots/mail-*.png`: checklist;
+    - `shots/frf-*.png`: checklist com folga rotativa.

@@ -42,6 +42,8 @@ const SC = {
   frp: { state: () => wiz({ folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] }), el: '#pv0' },
   frc: { state: () => { const s = require('./lib').base(); s.hor = [H({ apelido: 'Loja', folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] })]; return s; }, act: async p => { await p.evaluate(() => show(2)); }, el: '#c2 .hc' },
   frf: { state: () => { const s = require('./lib').base(); s.hor = [H({ apelido: 'Loja', folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] })]; return s; }, act: async p => { await p.evaluate(() => { show(2); fim('Escala5x2_Acao_Cia_Ltda.xlsx'); }); await p.waitForTimeout(400); }, el: '.fimw.on .fimc' },
+  // checklist de envio: passo 3 com o destinatário do e-mail
+  mail: { state: () => require('./lib').base(), act: async p => { await p.evaluate(() => { show(2); fim('Escala5x2_Acao_Cia_Ltda.xlsx'); }); await p.waitForTimeout(400); }, el: '.fimw.on .fimc' },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };
