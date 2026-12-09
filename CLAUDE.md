@@ -19,7 +19,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `act`, `max`, `done`, `fname`, `gsig` (assinatura dos dados na última geração: se mudarem, `done` volta a 0 e o Conferir pede para gerar de novo).
 - Leitura: `normS()` normaliza estados antigos ou corrompidos (tipos, dias, ids repetidos, `ov`). Se precisou corrigir algo, guarda o texto original em `localStorage['e52b_bak']`. Falha ao gravar mostra o aviso `#svw`.
 - Horário:
-  - campos: `{fin,pg,id,apelido,ent,p1,p2,sai,semPausa,almoco('Livre'|'Compensado'),fech,tolE,tolF,limE,limF,art58,hx,hx1,hx2,vig,vigP,dias[7]('T'|'F'|'E'),ov{dia:{ent,p1,p2,sai}}}`;
+  - campos: `{fin,pg,id,apelido,ent,p1,p2,sai,semPausa,almoco('Livre'|'Compensado'),fech,tolE,tolF,limE,limF,art58,hx,hx1,hx2,vig,vigP,dias[7]('T'|'F'|'E'),folga('fixas'|'rotativas'),ov{dia:{ent,p1,p2,sai}}}`;
   - `ov` guarda horário diferente por dia;
   - `vigP` marca data própria (senão a vigência segue `emp.inicio`);
   - `art58` (padrão travado) usa a tolerância CLT 5/5 por marcação e 10/10 por dia.
@@ -45,7 +45,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - XLSX escrito à mão (CRC32 + zip; `xesc()` remove caracteres inválidos para XML; linha até 409). Leitor de xlsx via `DecompressionStream('deflate-raw')`.
   - Fontes e estilos em `XFO`/`XXF` (a posição é o índice do estilo na célula).
   - A altura da linha é a maior entre a pedida em `sp(...)` e a que o texto precisa (`xht`: quebra por palavra na largura das colunas e na fonte do estilo). Ao mudar textos ou larguras, rode `t_24`.
-- CSV com `;`, BOM e CRLF. Campos que começam com `=`, `+`, `-`, `@`, tab ou CR ganham `'` na frente.
+- CSV com `;`, BOM e CRLF. Campos que começam com `=`, `+`, `-`, `@`, tab ou CR ganham `'` na frente. Colunas novas entram no fim (a última é `Folgas`).
 - Sem dependências externas: nada de Google Fonts, CDN ou imagens remotas (fonte do sistema). Sem emojis na interface.
 
 ## Regras de negócio
@@ -59,7 +59,12 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `calc(h)`: `d` diária e `w` semanal com a redução (`w` soma os `dur`), `r`/`wr` de relógio, `nx` minutos noturnos da semana.
   - Vale na prévia, no Conferir, no aviso de limite e no xlsx (linha "Hora noturna" com o total de relógio). O aviso de pausa usa `c.r` (relógio).
   - Só 22h às 5h: sem prorrogação depois das 5h. Ordem inválida não soma hora noturna.
-- Pausa (CLT art. 71) e dias de trabalho diferentes de 5: só avisos.
+- Folga rotativa (`folga:'rotativas'`, pedido do cliente): o horário é cadastrado no sistema com expediente nos dias marcados como Trabalho, e o cliente marca as folgas de cada colaborador no sistema, toda semana. Cada colaborador precisa de 2 folgas por semana.
+  - `calc`: a semana soma os 5 dias de Trabalho mais longos. Com dias de cargas diferentes (`vx`), `wk` mostra "até".
+  - `frN`: folgas por semana marcadas no sistema (2 menos os dias fixos fora de Trabalho).
+  - Onde aparece: informativo `frBox` no passo 1 (com o botão "Marcar os 7 dias como Trabalho"), lembrete no Conferir e no checklist (`frL`), linha "Folgas" no xlsx, coluna `Folgas` no fim do CSV.
+  - A folga fixa fica fora do `dsig`.
+- Pausa (CLT art. 71) e dias de Trabalho fora do esperado (`dOK`: 5 na folga fixa; mais de 5 na rotativa): só avisos.
 - Matrícula e nome obrigatórios. Matrícula única em toda a lista, comparada sem zeros à esquerda (0123 = 123).
 - Banco de horas Sim exige confirmar acordo/convenção (`bhok`).
 - Gerar revalida todas as etapas.

@@ -541,3 +541,73 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - captura `shots/f0-*.png` com o texto novo;
   - suíte inteira no fonte: 184 de 184;
   - no build: `t_20` com 7 de 7.
+
+## Pedido. Folga rotativa
+- **Pedido:** nos horários com folgas que não são fixas (rotativas), um informativo de como configurar a folga: o cliente marca manualmente no sistema a folga desses colaboradores, e cada colaborador precisa ter 2 folgas por semana (obrigatório).
+- **Respostas do cliente (perguntas desta mudança):**
+  - pergunta no passo 1;
+  - dias com expediente: os dias marcados como Trabalho são cadastrados no sistema com o horário, e a carga semanal conta 5 dias;
+  - sem texto sobre o domingo;
+  - também no xlsx, no Conferir, no checklist de envio e numa coluna nova no fim do CSV.
+- **Antes:** a ferramenta só tinha folga fixa, nos dias marcados como Folga ou Extra na grade. Para um horário com folga rotativa, o cliente tinha duas saídas, e as duas davam errado:
+  - marcar 5 dias de Trabalho, e o suporte cadastrava folgas fixas que não existem;
+  - marcar 7 dias, e a carga semanal aparecia como 58:48, com o aviso da escala 5x2.
+- **Agora:**
+  - Campo `folga` do horário: `'fixas'` (padrão) ou `'rotativas'`.
+    - `normS` aceita só esses dois valores; qualquer outro vira `'fixas'`.
+    - A folga fixa fica fora da assinatura dos dados (`dsig`). Assim, um arquivo gerado antes deste campo continua concluído.
+  - Passo 1 (Grade do horário): nova pergunta "Folgas deste horário", com Fixas e Rotativas.
+  - Na rotativa, aparece o informativo de como cadastrar (`frBox`):
+    - no sistema de ponto, o horário é cadastrado com expediente em todos os dias marcados como Trabalho;
+    - toda semana, o cliente marca manualmente no sistema as 2 folgas de cada colaborador. Se um dia é fixo (por exemplo, domingo como Folga), ele marca a outra;
+    - "É obrigatório que cada colaborador tenha 2 folgas por semana.";
+    - com 5 dias de Trabalho ou menos, não sobra dia para a folga mudar. O informativo pede para marcar como Trabalho os dias em que o colaborador pode trabalhar e traz o botão "Marcar os 7 dias como Trabalho". Depois do clique, o foco vai para o informativo;
+    - o informativo acompanha a troca do tipo de dia na grade.
+  - Carga semanal da rotativa (`calc`): soma os 5 dias de Trabalho mais longos, que é a semana mais pesada possível.
+    - Quando os dias têm cargas diferentes, o valor vem com "até" (por exemplo, "até 42:36"), e a prévia traz uma nota explicando.
+    - O aviso de limite usa esse mesmo valor.
+  - Avisos dos dias (`dOK`): na folga fixa, nada muda (o aviso aparece quando não são 5 dias de Trabalho). Na rotativa, o aviso aparece com 5 dias de Trabalho ou menos. Continua só aviso.
+  - Modelo pronto aplicado a um horário com folga rotativa deixa os 7 dias como Trabalho.
+  - Conferir: "folga rotativa" no resumo do horário, e um lembrete para marcar as folgas no sistema.
+  - Checklist de envio: lembrete com os horários de folga rotativa (`frL`).
+  - xlsx:
+    - aba Horários criados: linha "Folgas" só nos horários com folga rotativa, dizendo o que cadastrar e o que o cliente marca. A carga semanal leva "até" quando for o caso;
+    - aba Funcionários: a coluna Folga / Extra diz "Rotativa: 2 por semana, marcadas no sistema". Com um dia fixo, o dia vem antes e a rotativa passa a 1 por semana;
+    - aba Cliente: a carga semanal de cada horário segue a mesma regra.
+  - CSV: nova coluna "Folgas" no fim, com Fixas ou Rotativas. As outras colunas não mudam de lugar.
+- **Teste:**
+  - `t_27_folga.js` (novo):
+    - tabela de cálculo (desktop), com 10 casos:
+      - fixa com 5 e 7 dias;
+      - rotativa com 7, 6, 5 e 4 dias;
+      - domingo como Extra;
+      - sábado curto;
+      - sexta longa;
+      - noturno;
+      - confere também os textos, o estado salvo (`normS`), a assinatura e o horário novo;
+    - passo 1 (desktop e celular), nesta ordem:
+      - padrão Fixas;
+      - Rotativas com 5 dias: informativo com o botão, aviso e sem a dica da folga fixa;
+      - botão dos 7 dias: foco no informativo, 42:00 e sem aviso;
+      - domingo como Folga pelo seletor do dia;
+      - segunda até 18:00 digitada na grade: "até 42:36" e aviso de limite;
+      - modelo pronto;
+      - volta para Fixas;
+    - Conferir, xlsx, CSV e checklist (desktop e celular), com 4 horários:
+      - fixo;
+      - rotativo com 7 dias;
+      - rotativo com domingo fixo e sábado curto;
+      - rotativo com 5 dias;
+      - todo texto do xlsx cabe na célula;
+    - sem folga rotativa, sem lembrete (desktop).
+  - `t_07_config.js`: as 3 colunas da tolerância continuam conferidas, agora antes da coluna nova "Folgas", que também passa a ser conferida.
+- **Resultado:**
+  - 5 dos 6 testes novos falham na versão anterior. O que confere que não há lembrete sem folga rotativa passa lá, como esperado, porque lá não havia lembrete;
+  - suíte inteira no fonte: 190 de 190;
+  - no build: `t_27` com 7 de 7 e `t_07` com 11 de 11;
+  - capturas:
+    - `shots/fr-*.png`: passo 1 com 7 dias;
+    - `shots/fr5-*.png`: passo 1 com 5 dias e o botão;
+    - `shots/frp-*.png`: prévia;
+    - `shots/frc-*.png`: Conferir;
+    - `shots/frf-*.png`: checklist.

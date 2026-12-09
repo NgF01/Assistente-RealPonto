@@ -66,8 +66,9 @@ module.exports = [
       eq([row(hq, 'Tol. de extra')[1], row(hq, 'Tolerância')[1], row(hq, 'Tolerância')[5]], ['10 min por marcação', 'Personalizada', 'Extra 10 min · Falta 10 min'], 'xlsx');
       const c = await download(p, () => p.click('#fim [data-a=csv]'));
       const C = readCsv(c.file);
-      eq(C.rows[0].slice(-3), ['ToleranciaArt58', 'LimiteDiarioExtra', 'LimiteDiarioFalta'], 'colunas novas no fim');
-      eq([C.rows[1][11], C.rows[1][12], ...C.rows[1].slice(-3)], ['10', '5', 'Nao', '10', '10'], 'csv');
+      // colunas novas entram no fim: as 3 da tolerância e, depois, Folgas (folga rotativa)
+      eq(C.rows[0].slice(-4), ['ToleranciaArt58', 'LimiteDiarioExtra', 'LimiteDiarioFalta', 'Folgas'], 'colunas novas no fim');
+      eq([C.rows[1][11], C.rows[1][12], ...C.rows[1].slice(-4)], ['10', '5', 'Nao', '10', '10', 'Fixas'], 'csv');
     },
   },
   {
