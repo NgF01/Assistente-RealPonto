@@ -1,17 +1,18 @@
 # Entrega: Assistente Escala 5x2 RealPonto
 
-Situação em 08/12/2026:
+Situação em 09/12/2026:
 - etapas 1 e 2 concluídas, testadas no fonte e no build;
 - Etapa 3:
   - as respostas 13b, 21a e 25 viraram 5 mudanças, cada uma com o seu commit;
   - nas respostas 20a, 22b e 24, fica o que já existia;
-- continuam com você as perguntas 16 a 19 e 23, e três decisões novas sobre a hora noturna (veja "Etapa 3: o que ainda depende de você", no fim).
+- depois da Etapa 3, vieram três pedidos novos (folga rotativa, e-mail de envio e analista no e-mail) e uma correção extra no guia da primeira visita, cada um com o seu commit. O e-mail responde a pergunta 16;
+- continuam com você as perguntas 17 a 19 e 23, e três decisões novas sobre a hora noturna (veja "Etapa 3: o que ainda depende de você", no fim).
 
 ## Arquivos
 | Arquivo | O que é |
 |---|---|
-| `Escala_5x2_fonte.html` | Código-fonte editável (0,21 MB). |
-| `dist/Escala_5x2_Assistente_RealPonto.html` | Arquivo para distribuir: um arquivo só, com os 4 PDFs de apoio embutidos (29,65 MB), como você pediu (resposta 24). É gerado com `python3 build_embed.py` e fica fora do git. |
+| `Escala_5x2_fonte.html` | Código-fonte editável (0,22 MB). |
+| `dist/Escala_5x2_Assistente_RealPonto.html` | Arquivo para distribuir: um arquivo só, com os 4 PDFs de apoio embutidos (29,66 MB), como você pediu (resposta 24). É gerado com `python3 build_embed.py` e fica fora do git. |
 | `AUDITORIA.md` | Auditoria da etapa 1: 30 achados, 27 reproduzidos na prática. |
 | `CORRECOES.md` | Problema, causa, correção, teste e resultado de cada item. |
 | `CLAUDE.md` | Guia do projeto: arquitetura, regras de negócio, pendências e como testar. |
@@ -82,19 +83,27 @@ Sem mudança, como você respondeu:
 - 22b: o cabeçalho "No sistema ✔" da aba Funcionários fica como está;
 - 24: um arquivo só, com os 4 PDFs.
 
+## Pedidos depois da Etapa 3
+| Pedido | O que mudou | Commit |
+|---|---|---|
+| Folga rotativa | O passo 1 pergunta se as folgas do horário são fixas ou rotativas. Na rotativa, um informativo diz como cadastrar: expediente em todos os dias marcados como Trabalho na grade, folgas de cada colaborador marcadas manualmente no sistema toda semana e 2 folgas por semana obrigatórias. A carga semanal conta os 5 dias de Trabalho mais longos. Aparece também no Conferir, no checklist de envio, no xlsx (linha "Folgas") e no CSV (coluna "Folgas", no fim). | 5541854 |
+| E-mail de envio (16) | O botão "Abrir e-mail" do checklist abre a mensagem para lucas.primitz@realponto.com.br, com o assunto "Envio da planilha dos novos horários (escala 5x2) – <empresa>" e o texto pronto com os dados do cliente e o nome dos dois arquivos. O passo 3 mostra o endereço. No celular, o botão de cada passo fica abaixo do texto. | b728290 |
+| Extra: guia da primeira visita | Clique duplo no "Próximo" do penúltimo passo dava um erro de JavaScript, porque o desenho do passo seguinte, agendado para 60 ms depois, rodava com o guia já fechado. A suíte achou o erro numa rodada. | 8790a6c |
+| Analista no e-mail | No passo 3 do checklist, o cliente escolhe, se quiser, o analista que fechou a proposta, numa lista com os 11 analistas. Com analista, o e-mail vai para ele, com cópia para o Lucas Primitz, e o texto ganha a linha "Analista: Nome". Sem analista, vai só para o Lucas Primitz. A escolha fica salva. No computador, a tecla Esc com a lista aberta fecha só a lista, e não o checklist. | 66037c6 |
+
 ## Testes
-São 95 testes em 26 arquivos de `tests/`:
-- 88 rodam no desktop (1366x900) e no celular emulado (390x844), e 7 só no desktop;
+São 103 testes em 28 arquivos de `tests/`:
+- 93 rodam no desktop (1366x900) e no celular emulado (390x844), e 10 só no desktop;
 - antes de todos, há a checagem de sintaxe do script;
-- no total, 184 verificações;
+- no total, 197 verificações;
 - qualquer `pageerror`, `console.error` ou diálogo nativo (`alert`, `confirm`, `prompt`) reprova o teste;
 - os arquivos gerados são lidos com openpyxl (xlsx) e com o módulo `csv` do Python;
 - `tests/xlsx_texto.py` confere se o texto de cada célula do xlsx cabe, com as métricas da Arial.
 
 | Onde | Resultado | Tempo |
 |---|---|---|
-| Fonte (`Escala_5x2_fonte.html`, 0,21 MB) | 184 de 184 | 3 min 58 s |
-| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,65 MB) | 184 de 184 | 5 min 02 s |
+| Fonte (`Escala_5x2_fonte.html`, 0,22 MB) | 197 de 197 | 4 min 50 s |
+| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,66 MB) | 197 de 197 | 6 min 25 s |
 
 O `CORRECOES.md` registra, em cada item, se o teste novo também foi rodado na versão anterior e falhou lá.
 
@@ -118,7 +127,7 @@ Automatizado aqui significa: Playwright com Chromium, em desktop (1366x900) e ce
 
 ### Funções da tela sem teste próprio
 Algumas só passam pelos cliques aleatórios de `t_03`, que conferem a ausência de erro mas não o resultado.
-1. **Guia da primeira visita (tour):** não há teste. Nem os botões Próximo e Pular nem a gravação de `e52tour` são testados.
+1. **Guia da primeira visita (tour):** o `t_20` passa pelos passos com o "Próximo" (textos do 25c) e confere o clique duplo no fim: o guia fecha, grava `e52tour` e não dá erro. O botão "Pular" não tem teste.
 2. **Duplicar horário:** não há teste.
 3. **Dias da grade:** marcar um dia como folga e voltar a ser dia de trabalho não têm teste próprio. Restaurar o padrão do dia passou a ser testado no `t_25`.
 4. **Seleção em lote:** "Remover selecionados" (com confirmação) e "Limpar seleção" não têm teste. "Mover selecionados" tem.
@@ -144,7 +153,11 @@ Não conferem:
 - total de horários.
 
 ### Fora do que a suíte alcança
-1. **E-mail de retorno:** o endereço (`MAIL`) está vazio e o conteúdo do link `mailto:` não é testado.
+1. **E-mail de envio:** o link `mailto:` é conferido (destinatário, cópia, assunto, texto e tamanho), mas não a abertura da mensagem.
+   - Ela depende do programa de e-mail configurado no computador do cliente.
+   - Quem usa o Gmail ou o Outlook só no navegador, sem configurar como programa padrão, pode clicar e não ver nada abrir. Por isso, o passo 3 mostra para quem enviar.
+   - A cópia (`cc`) segue o padrão do link mailto (RFC 6068), com um endereço em cada campo, mas não foi aberta em cada programa de e-mail.
+   - O link fica com até 2.000 caracteres: no Windows, o Chrome e o Edge deixam de abrir link mailto perto de 2.048.
 2. **Hora noturna reduzida:** a conta é conferida com 17 casos calculados à mão, mas não foi comparada com a apuração do RHiD, do iPonto Plus e dos Secullum, que podem arredondar de outro jeito.
 3. **Importação real** no RHiD, no iPonto Plus, no Secullum Ponto Offline e no Secullum RH: o CSV é conferido no formato que a própria ferramenta define, não no formato de cada sistema, porque faltam exemplos.
 4. **Outros navegadores:** os testes usam o Chromium, o mesmo motor do Chrome e do Edge. Ficam de fora:
@@ -165,20 +178,19 @@ Não conferem:
 
 ## Etapa 3: o que ainda depende de você
 ### Perguntas ainda sem resposta
-1. **E-mail de retorno (16):** falta o endereço de destino (`MAIL` está vazio).
-2. **Formato de importação (17):** falta um exemplo de cada sistema para ajustar o CSV.
+1. **Formato de importação (17):** falta um exemplo de cada sistema para ajustar o CSV.
    - Também é preciso confirmar se o `'` de proteção contra fórmula é aceito.
    - Os cabeçalhos de hora extra do CSV (`HoraExtraDiasTrabalho`, `HoraExtraFolgaDomFeriado`) não mudaram com a separação das células no xlsx; podem ser ajustados junto com o formato.
-3. **Logo (18):** falta o arquivo original da marca.
-4. **Texto jurídico da introdução (19):** precisa de revisão (datas, EC 141/2026, decisão do STF).
-5. **Indicador "Etapa X de 3" (23):** no desktop mostra a etapa mais avançada; no celular, a atual. Sem resposta, ficou como está.
+2. **Logo (18):** falta o arquivo original da marca.
+3. **Texto jurídico da introdução (19):** precisa de revisão (datas, EC 141/2026, decisão do STF).
+4. **Indicador "Etapa X de 3" (23):** no desktop mostra a etapa mais avançada; no celular, a atual. Sem resposta, ficou como está.
 
 ### Decisões novas sobre a hora noturna (vieram da resposta 13b)
-6. **Modelos Turno 2 e Turno 3 (26):** com a hora reduzida, o Turno 2 (14:00 às 23:24) soma 43:00 e o Turno 3 (22:00 às 07:24) soma 46:15 por semana, e os dois mostram o aviso de limite. Os modelos não mudaram.
+5. **Modelos Turno 2 e Turno 3 (26):** com a hora reduzida, o Turno 2 (14:00 às 23:24) soma 43:00 e o Turno 3 (22:00 às 07:24) soma 46:15 por semana, e os dois mostram o aviso de limite. Os modelos não mudaram.
    - Para ficar abaixo de 42h, o Turno 2 terminaria às 23:13 e o Turno 3 às 06:32: 08:23 por dia e 41:55 por semana.
    - Com saída às 06:33, o Turno 3 mostraria 42:00, mas sem o arredondamento ao minuto seriam 42:02.
-7. **Aviso de pausa, art. 71 (27):** o aviso usa a hora de relógio. Falta decidir se passa a usar a hora reduzida.
-8. **Depois das 5h (28):** só conta como noturno o que fica entre 22h e 5h. Falta decidir se o trabalho que continua depois das 5h, numa jornada que cobre a noite inteira, também entra na redução (prorrogação: art. 73, § 5º, da CLT e Súmula 60 do TST).
+6. **Aviso de pausa, art. 71 (27):** o aviso usa a hora de relógio. Falta decidir se passa a usar a hora reduzida.
+7. **Depois das 5h (28):** só conta como noturno o que fica entre 22h e 5h. Falta decidir se o trabalho que continua depois das 5h, numa jornada que cobre a noite inteira, também entra na redução (prorrogação: art. 73, § 5º, da CLT e Súmula 60 do TST).
 
 ### Fora da ferramenta
-9. **Repositório git remoto:** os commits estão só neste repositório local.
+8. **Repositório git remoto:** os commits estão só neste repositório local.

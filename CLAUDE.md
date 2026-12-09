@@ -91,7 +91,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 
 ## Testes
 Playwright (chromium) e Python 3 com `openpyxl`. Sempre rodar a suíte inteira depois de cada mudança.
-- `node tests/run.js` roda tudo em desktop (1366x900) e celular (390x844), uns 4 minutos.
+- `node tests/run.js` roda tudo em desktop (1366x900) e celular (390x844), uns 5 minutos.
   - Começa com `node --check` no script extraído.
   - Qualquer `pageerror`, `console.error` ou diálogo nativo reprova o teste.
 - `node tests/run.js --only <texto>` roda só os testes cujo arquivo ou nome contém o texto.

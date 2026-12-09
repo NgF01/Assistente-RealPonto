@@ -675,7 +675,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - suíte inteira no fonte: 195 de 195;
   - no build: `t_20` com 9 de 9.
 
-## Pedido. Analista que fechou a proposta, no e-mail de envio
+## Pedido. Analista que fechou a proposta, no e-mail de envio (commit 66037c6)
 - **Pedido:** na opção de envio por e-mail, o cliente informa qual analista fechou a proposta, e o e-mail do analista entra junto com o do coordenador do suporte, Lucas Primitz, que vai sempre.
   - Lista de 11 analistas, cada um com o seu e-mail @realponto.com.br.
 - **Respostas do cliente (perguntas desta mudança):**
