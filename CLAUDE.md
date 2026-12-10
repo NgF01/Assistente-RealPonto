@@ -27,6 +27,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - 3 etapas (Empresa, Horários, Conferir): seções `#s0 #s1 #s2`, containers `#c0 #c1 #c2`.
   - `rs(i)` redesenha (é um invólucro de `rs0(i)` que preserva o foco de quem usa teclado).
   - Wizard por horário: Grade, Configuração, Funcionários.
+  - Passo 1 no computador com 1240 px ou mais: duas colunas (`.gw` em grade: `.gc`, com os campos, à esquerda; `.gp#pv{i}`, com a semana, à direita), compactas para caber em 1366x900. Abaixo disso, os campos vêm antes da semana. Ao mudar o passo 1, rode `t_29`.
+  - Os botões do assistente (`.wb`) ficam presos no pé da tela. `toCard(w)` rola até o cartão, logo abaixo do cabeçalho fixo `.stw`; usa `offsetTop`, que ignora a animação de entrada.
 - Responsivo no mesmo arquivo: `MQ=matchMedia('(max-width:820px)')`.
   - `nav/show/pv` despacham para `*_d` (desktop) e `*_m` (mobile).
   - `mqc()` só redesenha quando o modo muda de fato, e nunca durante a impressão (`PRN`).

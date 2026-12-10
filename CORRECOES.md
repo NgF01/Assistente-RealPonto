@@ -727,3 +727,44 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/ana-*.png`: checklist com o analista escolhido;
     - `shots/anao-desktop.png`: lista aberta;
     - `shots/mail-*.png`: checklist sem analista.
+
+## Pedido. Horários sem descer a tela, parte 1: passo 1 (Grade) em duas colunas no computador
+- **Pedido (do chefe, repassado pelo cliente):** no preenchimento do horário, não precisar descer a tela, preencher e voltar para cima. Manter visíveis a tabela de criação e o horário sendo criado. Deixar fácil de entender, sem tanto informativo.
+- **Respostas do cliente (perguntas desta mudança):**
+  - no computador, campos à esquerda e a tabela da semana à direita;
+  - com mais de um horário, abas no topo (parte 2);
+  - informativos: "mantenha". Todos os textos ficam; só o espaço foi reorganizado;
+  - passo 2 em duas colunas (parte 3).
+- **Antes (1366x900):**
+  - no passo 1, o atalho do modelo e a tabela da semana (735 px de altura) ficavam em cima, e os campos (entrada, saída, pausa, folgas) embaixo;
+  - a entrada ficava 1.133 px abaixo do topo da tabela, e o cartão tinha 1.988 px de altura;
+  - quem digitava a entrada não via a tabela, e para conferir a tabela precisava subir.
+- **Agora:**
+  - computador com 1240 px de largura ou mais: o passo 1 tem duas colunas:
+    - esquerda (400 px): atalho do modelo pronto, nome, horário de trabalho e pausa (num quadro só) e folgas;
+    - direita: prévia da semana, com a linha do tempo (a legenda fica ao lado do título), a dica, a tabela compacta, o resumo e os avisos;
+    - o cartão do passo 1 caiu de 1.988 para 799 px. Na tela de 1366x900, os campos, a tabela inteira, o resumo, o aviso de limite e o "Próximo passo" aparecem juntos;
+    - continuam passando da tela: o informativo da folga rotativa (o texto é longo) e, no horário noturno acima do limite, parte do aviso;
+  - os textos são os mesmos (resposta "mantenha"). Mudaram só os espaçamentos, os tamanhos e a posição;
+  - os botões do assistente (Voltar, Próximo passo, Concluir) ficam presos no pé da tela enquanto o cartão aparece, como já era no celular;
+  - janela de computador mais estreita (821 a 1239 px): os campos vêm antes da semana, como no celular. Antes vinham depois;
+  - ao avançar, voltar, concluir, editar, duplicar ou adicionar um horário, a tela para com o cartão logo abaixo do cabeçalho fixo (`toCard`).
+    - Antes, o título do horário e os passos ficavam escondidos atrás do cabeçalho: 119 px no computador e 86 px no celular.
+    - A posição vem do `offsetTop`, que ignora a animação de entrada do cartão (16 px), e é calculada no quadro seguinte, quando os seletores já foram redesenhados;
+  - correção junto: o "+" da tabela (voltar a ser dia de trabalho) herdava a margem e o espaçamento da caixa `.ok`. O botão ficava torto, e as linhas de folga ficavam mais altas (58 px contra 44).
+- **Teste:** `t_29_tela.js` (novo):
+  - computador 1366x900, depois de "← Voltar" no passo 2:
+    - todos os campos, as 9 linhas da tabela, o resumo, o aviso de limite e o título do horário ficam entre o cabeçalho fixo e o rodapé;
+    - os campos ficam à esquerda da tabela, na mesma altura;
+    - o "Próximo passo" fica na tela;
+    - as 7 linhas da semana têm a mesma altura;
+    - digitar a entrada atualiza a segunda-feira, e a tela não rola;
+  - janela de 1100 px e celular: modelo, nome, horário e folgas antes da semana, sem rolagem lateral;
+  - computador e celular: ao avançar para o passo 2, o título do horário fica até 40 px abaixo do cabeçalho fixo.
+- **Resultado:**
+  - na versão anterior, 4 dos 6 falham. O do celular na janela estreita passa lá, porque a ordem no celular não mudou;
+  - suíte inteira no fonte: 202 de 202;
+  - no build: `t_29` com 6 de 6;
+  - capturas:
+    - `shots/g1-*.png`: passo 1 preenchido;
+    - `shots/g1v-*.png`: passo 1 vazio.

@@ -6,6 +6,8 @@ const { base, H, fillB, urlOf, closeBrowser } = require('./lib');
 const DIR = path.join(__dirname, '..', 'shots'); fs.mkdirSync(DIR, { recursive: true });
 const wiz = (o = {}) => { const s = base(); s.max = 1; s.hor[0] = H(Object.assign({ fin: false }, o)); s.act = 0; return s; };
 
+// tira o estilo que solta o cabeçalho fixo (posto para os recortes): nas capturas da tela inteira, o cabeçalho fica como o usuário vê
+const semFixo = p => p.evaluate(() => document.querySelectorAll('style').forEach(e => { if (e.textContent.startsWith('.stw{position:static')) e.remove(); }));
 const SC = {
   c4: { state: () => { const s = wiz({ pg: 2, hx: 'alterar', hx1: '40', hx2: '100' }); return s; }, act: async p => { await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
   c5: { state: () => { const s = wiz({ pg: 3 }); s.fun.push({ mat: '', nome: 'Carlos Souza', h: '1' }); return s; }, act: async p => { await p.click('[data-a=wf][data-i="0"]'); }, el: '#wc0' },
@@ -47,6 +49,9 @@ const SC = {
   // checklist com o analista escolhido (passo 3: para o analista, com cópia para o coordenador) e com a lista aberta (no celular, a lista é a nativa)
   ana: { state: () => Object.assign(require('./lib').base(), { ana: 'tarcisio.lucas@realponto.com.br' }), act: async p => { await p.evaluate(() => { show(2); fim('Escala5x2_Acao_Cia_Ltda.xlsx'); }); await p.waitForTimeout(400); }, el: '.fimw.on .fimc' },
   anao: { state: () => require('./lib').base(), act: async (p, vp) => { await p.evaluate(() => { show(2); fim('Escala5x2_Acao_Cia_Ltda.xlsx'); }); await p.waitForTimeout(400); if (vp == 'desktop') { await p.click('#fim .cs-b'); await p.waitForTimeout(200); } } },
+  // passo 1 do horário na tela inteira: no computador, campos à esquerda e a semana à direita (cartão ancorado abaixo do cabeçalho fixo); vazio e preenchido
+  g1v: { state: () => wiz({ ent: '', p1: '', p2: '', sai: '', apelido: '' }), act: async p => { await semFixo(p); await p.evaluate(() => show(1)); await p.waitForTimeout(500); await p.evaluate(() => toCard(document.querySelector('#c1 [id^=wc]'))); await p.waitForTimeout(900); } },
+  g1: { state: () => wiz(), act: async p => { await semFixo(p); await p.evaluate(() => show(1)); await p.waitForTimeout(500); await p.evaluate(() => toCard(document.querySelector('#c1 [id^=wc]'))); await p.waitForTimeout(900); } },
   c1: { state: wiz(), act: async p => { await fillB(p, 'input[data-l=h][data-k=p1]', '13:00'); await fillB(p, 'input[data-l=h][data-k=p2]', '12:00'); await p.click('[data-a=wn][data-i="0"]'); }, el: '#wc0' },
 };
 module.exports = { SC, wiz };

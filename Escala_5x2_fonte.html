@@ -290,6 +290,55 @@ input,select,textarea,.cs-b,.ce{border-radius:8px!important}.cs-l{border-radius:
 .sec>.card,.card,.sec>div{border-radius:10px!important}
 .i3>div{border-radius:8px!important}
 .atalho{border-radius:8px!important}
+/* "+" da tabela (voltar a ser dia de trabalho): sem o padding e a margem da caixa .ok, que entortavam o botão e aumentavam a linha */
+.gr .ib.ok{padding:0;margin:0 2px}
+/* passo 1 do horário: o atalho agora fica dentro da coluna dos campos (.gc) */
+.gc>.atalho,.gc>.atalho+.pn2{grid-column:1/-1}
+/* janela estreita de computador (821 a 1239 px): os campos vêm antes da semana, como no celular */
+@media (min-width:821px) and (max-width:1239px){#c1 .gw{display:flex;flex-direction:column}#c1 .gc{order:-1;margin:0 0 20px}#c1 .gp{width:100%}}
+/* computador largo: campos à esquerda e a semana à direita, numa tela só; botões do assistente sempre visíveis */
+@media (min-width:1240px){
+#c1 .gw{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+#c1 .gc{order:-1;display:flex;flex-direction:column;gap:8px;margin-top:0}
+#c1 .gp{max-width:none;margin:0;min-width:0}
+#c1 .gc>.atalho{padding:8px 12px}
+#c1 .gc>.atalho label{font-size:13px}
+/* Horário de trabalho e Pausa: um quadro só (o 3º e o 4º item da coluna) */
+#c1 .gc>.pn2:nth-child(3){border-bottom:0;border-radius:8px 8px 0 0!important;padding-bottom:2px}
+#c1 .gc>.pn2:nth-child(4){border-top:0;border-radius:0 0 8px 8px!important;margin-top:-8px;padding-top:6px}
+#c1 .gc .pn2{padding:8px 12px}
+#c1 .gc label{line-height:1.35}
+#c1 .gc input:not([type=checkbox]):not([type=radio]),#c1 .gc .cs-b{padding:7px 12px;min-height:0;font-size:15px}
+#c1 .gc .hint{font-size:12px;line-height:1.35}
+#c1 .gc .pn2 .g2{gap:10px}
+#c1 .gc .pn2 .q2.f{margin:0 0 2px}
+#c1 .gc .ck{margin-top:6px}
+#c1 .gc .rad{gap:6px;margin-top:4px}
+#c1 .gc .rad label{padding:6px 10px;line-height:1.3}
+#c1 .gc .rad small{line-height:1.3}
+#c1 .gp>.sh{padding-top:0;border-top:0;margin:0 0 2px}
+#c1 .gp{position:relative}
+#c1 .gp .tl{margin:0 0 4px}
+/* legenda da linha do tempo na mesma linha do título "Prévia da semana" */
+#c1 .gp .tlg{position:absolute;top:1px;right:0}
+#c1 .gp .tlb{height:18px}
+#c1 .gp>.hint{margin:0 0 2px!important;font-size:12px;line-height:1.35}
+#c1 .gp .gr{border-spacing:3px}
+#c1 .gp .gr th,#c1 .gp .gr td{padding:3px 4px;line-height:1.25}
+#c1 .gp .gr td.dn{padding:3px 8px;white-space:nowrap;font-size:13px}
+#c1 .gp .gr td.dn .dnb:empty{display:none}
+#c1 .gp .gr td.dn .cs-b{padding:2px 8px;margin-top:1px}
+#c1 .gp .gr td input.ce{min-width:0;padding:3px 2px}
+#c1 .gp .gr .ib{width:28px;height:28px;font-size:16px}
+#c1 .gp .gr td.ac,#c1 .gp .gr th.ac{width:66px}
+#c1 .gp .sum{margin-top:6px;padding:6px 12px;line-height:1.4;font-size:13px}
+#c1 .gp .as{margin-top:6px}
+#c1 .card[id^=wc]{padding-top:16px}
+#c1 .card[id^=wc]>.wz{margin:0 0 10px}
+#c1 .card[id^=wc]>.ch{margin-bottom:4px}
+#c1 .card[id^=wc]>.wb{position:sticky;bottom:0;z-index:3;background:#fff;margin:12px -22px -22px;padding:8px 22px;border-radius:0 0 10px 10px;box-shadow:0 -8px 16px #0a25400d}
+#c1 .card[id^=wc]>.wb button{padding-top:11px;padding-bottom:11px}
+}
 </style>
 </head>
 <body>
@@ -542,7 +591,7 @@ const acts=i=>`<span>${S.hor.length<50?`<button class="x" data-a="dup" data-i="$
 function sumRow(h,i){const ok=hOK(h),c=calc(h);return `<div class="card"><div class="sr"><span class="bd">${h.id}</span><div class="sm"><b>${esc(h.apelido)||'Horário '+h.id}</b><small>${ok&&c?`${h.ent} às ${h.sai} · ${hm(c.d)} por dia · ${wk(c)} por semana${ntx(c)}${frx(h)} · ${h.semPausa?'sem pausa':cfg(h).toLowerCase()} · ${S.fun.filter(f=>f.h==h.id&&f.nome).length} funcionário(s)`:'Ainda não preenchido'}</small></div><span class="chip${h.fin?' ok':''}">${h.fin?'✓ Concluído':'Pendente'}</span><span class="bt"><button class="o" data-a="we" data-i="${i}">${h.fin?'Editar':'Preencher agora'}</button></span>${acts(i)}</div></div>`}
 function card(h,i){if(i!=actIdx())return sumRow(h,i);
  const p=h.pg||1,t=(k,l,x)=>`<label>${l}<input ${tmA(h[k])} data-l="h" data-i="${i}" data-k="${k}"${x||''}></label>`,d=h.semPausa?' disabled':'';let b='';
- if(p==1)b=`<div class="atalho" style="margin-bottom:18px"><label style="margin:0">Atalho: começar por um modelo pronto (opcional)<select data-l="m" data-i="${i}" data-k="mod"><option value="">Escolher modelo…</option>${MOD.map((m,j)=>`<option value="${j}">${m.n}</option>`).join('')}</select></label><div class="hint" style="margin:6px 0 0">Modelos de 8h24 por dia (42h na semana). Você ajusta tudo depois.</div></div><div class="gw"><div class="gp" id="pv${i}">${pv(h)}</div><div class="gc"><div class="pn2"><label>Nome do horário (opcional)<input data-l="h" data-i="${i}" data-k="apelido" value="${esc(h.apelido)}" placeholder="Ex.: Administrativo"></label></div>
+ if(p==1)b=`<div class="gw"><div class="gp" id="pv${i}">${pv(h)}</div><div class="gc"><div class="atalho"><label style="margin:0">Atalho: começar por um modelo pronto (opcional)<select data-l="m" data-i="${i}" data-k="mod"><option value="">Escolher modelo…</option>${MOD.map((m,j)=>`<option value="${j}">${m.n}</option>`).join('')}</select></label><div class="hint" style="margin:6px 0 0">Modelos de 8h24 por dia (42h na semana). Você ajusta tudo depois.</div></div><div class="pn2"><label>Nome do horário (opcional)<input data-l="h" data-i="${i}" data-k="apelido" value="${esc(h.apelido)}" placeholder="Ex.: Administrativo"></label></div>
 <div class="pn2"><div class="q2 f">Horário de trabalho</div><div class="g2">${t('ent','Entrada')}${t('sai','Saída final')}</div></div>
 <div class="pn2"><div class="q2 f">Pausa (almoço)</div><div class="g2">${t('p1','Saída para pausa',d)}${t('p2','Volta da pausa',d)}</div><label class="ck"><input type="checkbox" data-l="h" data-i="${i}" data-k="semPausa"${h.semPausa?' checked':''}>Este horário não possui pausa</label></div>
 <div class="pn2"><div class="q2 f">Folgas deste horário</div><div class="rad">${rdc(i,'folga','fixas','Fixas','Os mesmos dias toda semana, como marcados na grade.',h.folga!='rotativas')}${rdc(i,'folga','rotativas','Rotativas','Mudam de uma semana para outra. As folgas de cada colaborador são marcadas no sistema de ponto.',h.folga=='rotativas')}</div>${h.folga=='rotativas'?frBox(h,i):''}</div></div></div>`;
@@ -606,6 +655,8 @@ function check(i){const e=S.emp;
  if(i==0){if(!e.empresa)return'Informe o nome da empresa.';if(!e.resp)return'Informe quem está preenchendo.';if(!e.inicio)return'Informe a data de início da escala.';if(!e.bh)return'Responda se a empresa utiliza banco de horas (se não souber, escolha “Não sei”).';if(e.bh=='Sim'&&!e.bhok)return'Confirme que você validou a utilização do banco de horas.';if(e.bh=='Sim'&&!e.ac)return'Informe se existe acordo ou convenção coletiva (se não souber, escolha “Não sei”).'}
  if(i==1){const b=S.hor.filter(x=>!x.fin||!hOK(x));if(b.length){const q=b.find(x=>hSeq(x));return'Falta concluir o Horário '+b.map(x=>x.id).join(', ')+'. Siga os 3 passos e clique em “Concluir este horário”.'+(q?' Horário '+q.id+': '+hSeq(q):'')}{const cf=S.hor.find(x=>cfgErr(x));if(cf)return'Horário '+cf.id+': '+cfgErr(cf)+' Corrija no passo 2 do horário.'}{const o=orfs();if(o.length)return o.length+' funcionário(s) sem horário: '+o.map(([f])=>f.nome||f.mat).join(', ')+'. Escolha o horário de cada um no aviso da etapa Horários.'}if(dupMats().length)return'Há matrícula repetida: '+dupMats().join(', ')+'. Corrija no passo 3 do horário.';{const q=S.fun.filter(incF);if(q.length)return q.length+' funcionário(s) sem matrícula ou sem nome (Horário '+[...new Set(q.map(f=>f.h))].join(', ')+'). A matrícula e o nome são obrigatórios: complete no passo 3 do horário.'}const z=S.hor.filter(x=>!S.fun.some(f=>f.h==x.id&&f.nome));if(z.length)return'Adicione funcionários ao Horário '+z.map(x=>x.id).join(', ')+'.'}
  return''}
+/* rola até o cartão do horário, com o topo logo abaixo do cabeçalho fixo (.stw): o horário em criação fica inteiro na tela */
+function toCard(w){if(!w)return;/* no quadro seguinte: os seletores redesenhados (.cs) já têm a altura final. A posição vem de offsetTop, que ignora a animação de entrada do cartão (translateY) */requestAnimationFrame(()=>{if(!w.isConnected)return;const hb=$('.stw'),off=hb&&getComputedStyle(hb).position=='sticky'?hb.offsetHeight:0;let y=0;for(let e=w;e;e=e.offsetParent)y+=e.offsetTop;scrollTo({top:Math.max(0,y-off-8),behavior:'smooth'})})}
 function show_d(i){nav();rs(i);$('#s'+i).scrollIntoView({behavior:'smooth',block:'start'})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a],[data-g]');if(!t)return;/* hora ainda não gravada (alguns celulares não tiram o foco do campo ao tocar num botão) */const ae=document.activeElement;if(ae&&ae!==t&&ae.dataset&&ae.dataset.tm!=null&&ae._c!==ae.value)tmCommit(ae);const d=t.dataset,i=+d.i;
  if(d.g!=null){if(+d.g<=S.max)show(+d.g);return}
@@ -643,7 +694,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-a
  if(a=='noite')S.hor[i].fech='12:00';if(a=='dup'&&S.hor.length<50){const c=JSON.parse(JSON.stringify(S.hor[i]));c.id=nid();c.apelido=c.apelido?c.apelido+' (cópia)':'';c.fin=false;c.pg=1;S.hor.push(c);S.act=S.hor.length-1}
  if(a=='rf'){S.fun.splice(i,1);if(!S.fun.length)S.fun.push({})}
  if(a=='csv'){if(csv()!==false)fmark(2);return}if(a=='pdf'){window.print();return}if(a=='gen'){gen();return}
- save();rs(1);if(S.max>=2)rs(2);if(['wn','wb','wf','we','dup','addh'].includes(a)){const w=$('#c1 [id^=wc]');if(w)w.scrollIntoView({behavior:'smooth',block:'start'})}});
+ save();rs(1);if(S.max>=2)rs(2);if(['wn','wb','wf','we','dup','addh'].includes(a))toCard($('#c1 [id^=wc]'))});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const l=t.dataset.l,i=t.dataset.i;
  /* hora: a máscara formata o texto enquanto se digita (tmMask); grava só quando o texto já é uma hora válida (a prévia acompanha); o texto do campo é normalizado ao sair (tmCommit) */
  let tv=t.value;if(t.dataset.tm!=null){if(!TMC)tmMask(t,e);tv=t.dataset.tm=='d'?pdt(t.value,!TMC):ptm(t.value);if(tv==null)return;if(!TMC&&tv&&tmX(l,i,t.dataset.d==null?null:+t.dataset.d,k)){TMSG=null;tmShow()}}
