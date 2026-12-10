@@ -28,7 +28,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `rs(i)` redesenha (é um invólucro de `rs0(i)` que preserva o foco de quem usa teclado).
   - Wizard por horário: Grade, Configuração, Funcionários.
   - Horários em abas (`hTabs`: `#htl` com `role=tablist`, painel `#hp`). Só o horário escolhido (`S.act`, via `selIdx()`) aparece: concluído com o resumo (`sumRow`), pendente com o assistente (`card`). "+ Adicionar outro horário" (`#ah`) fica no fim da faixa. Ao mudar as abas, rode `t_30`.
-  - Passo 1 no computador com 1240 px ou mais: duas colunas (`.gw` em grade: `.gc`, com os campos, à esquerda; `.gp#pv{i}`, com a semana, à direita), compactas para caber em 1366x900. Abaixo disso, os campos vêm antes da semana. Ao mudar o passo 1, rode `t_29`.
+  - Passo 1 no computador com 1240 px ou mais: duas colunas (`.gw` em grade: `.gc`, com os campos, à esquerda; `.gp#pv{i}`, com a semana, à direita), compactas para caber em 1366x900. Abaixo disso, os campos vêm antes da semana. Passo 2 no computador: `.c2g` em duas colunas (`.c2a`: almoço e virada do dia; `.c2b`: tolerâncias e hora extra; `.c2c`: DSR, embaixo da coluna da esquerda), e `.nr.n2` usa a largura toda do cartão. Ao mudar o passo 1 ou o 2, rode `t_29`.
   - Os botões do assistente (`.wb`) ficam presos no pé da tela. `toCard(w)` rola até o cartão, logo abaixo do cabeçalho fixo `.stw`. Usa `offsetTop`, que ignora a animação de entrada, e espera dois quadros, porque os seletores `.cs` são redesenhados num `requestAnimationFrame`.
 - Responsivo no mesmo arquivo: `MQ=matchMedia('(max-width:820px)')`.
   - `nav/show/pv` despacham para `*_d` (desktop) e `*_m` (mobile).

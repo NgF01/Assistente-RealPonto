@@ -769,7 +769,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/g1-*.png`: passo 1 preenchido;
     - `shots/g1v-*.png`: passo 1 vazio.
 
-## Pedido. Horários sem descer a tela, parte 2: abas dos horários
+## Pedido. Horários sem descer a tela, parte 2: abas dos horários (commit 0d7367d)
 - **Pedido:** ao adicionar um horário novo, começar no topo de novo, com só o horário em criação na tela. Resposta do cliente: abas no topo.
 - **Antes:**
   - os horários ficavam um embaixo do outro: os concluídos como resumo, e o que estava em criação com o assistente, na posição dele na lista;
@@ -808,3 +808,30 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - capturas:
     - `shots/ab-*.png`: abas com o horário 2 em criação;
     - `shots/abr-*.png`: aba do horário 1, concluído, com o resumo.
+
+## Pedido. Horários sem descer a tela, parte 3: passo 2 (Configuração) em duas colunas no computador
+- **Pedido:** o mesmo da parte 1. Resposta do cliente: passo 2 em duas colunas.
+- **Antes (1366x900):**
+  - o passo 2 ficava numa coluna central de 720 px: almoço, virada do dia, tolerâncias e hora extra, uma pergunta embaixo da outra;
+  - o cartão tinha 1.716 px de altura, e para chegar ao "Próximo passo" era preciso descer a tela.
+- **Agora:**
+  - computador com 1240 px de largura ou mais: o passo 2 usa a largura toda do cartão, em duas colunas:
+    - esquerda: almoço (livre ou compensado), virada do dia e, embaixo, a linha do DSR;
+    - direita: tolerâncias e percentual de hora extra;
+  - o cartão caiu de 1.716 para 779 px. Na tela de 1366x900, todas as perguntas e os botões aparecem juntos;
+  - continuam passando da tela, com os botões visíveis no pé dela:
+    - a dica de jornada noturna, quando aparece;
+    - os percentuais de hora extra, quando "Haverá alteração" está marcado;
+  - os textos são os mesmos (resposta "mantenha");
+  - janela estreita e celular: sem mudança. Uma coluna, na mesma ordem e com a mesma altura: 1.756 px em 1100 px de largura e 2.036 px no celular.
+- **Teste:** `t_29_tela.js`:
+  - computador 1366x900, depois do "Próximo passo":
+    - o título, as opções de almoço e de virada do dia, a tolerância do art. 58, os 4 campos de tolerância e a explicação deles, as opções de hora extra e a linha do DSR ficam entre o cabeçalho fixo e o rodapé;
+    - o almoço fica à esquerda da tolerância do art. 58, na mesma altura;
+    - "Voltar" e "Próximo passo" ficam na tela;
+  - janela de 1100 px e celular: almoço, virada do dia, tolerâncias, hora extra e DSR, nessa ordem, sem rolagem lateral.
+- **Resultado:**
+  - na versão anterior, o teste do computador falha: a virada do dia, as tolerâncias, a hora extra e o DSR ficavam fora da tela. O teste da janela estreita e do celular passa lá, porque a ordem não mudou;
+  - suíte inteira no fonte: 214 de 214;
+  - no build: `t_29` com 9 de 9;
+  - capturas: `shots/g2-*.png`.
