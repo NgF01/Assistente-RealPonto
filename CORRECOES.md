@@ -728,7 +728,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/anao-desktop.png`: lista aberta;
     - `shots/mail-*.png`: checklist sem analista.
 
-## Pedido. Horários sem descer a tela, parte 1: passo 1 (Grade) em duas colunas no computador
+## Pedido. Horários sem descer a tela, parte 1: passo 1 (Grade) em duas colunas no computador (commit fefdabd)
 - **Pedido (do chefe, repassado pelo cliente):** no preenchimento do horário, não precisar descer a tela, preencher e voltar para cima. Manter visíveis a tabela de criação e o horário sendo criado. Deixar fácil de entender, sem tanto informativo.
 - **Respostas do cliente (perguntas desta mudança):**
   - no computador, campos à esquerda e a tabela da semana à direita;
@@ -768,3 +768,43 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - capturas:
     - `shots/g1-*.png`: passo 1 preenchido;
     - `shots/g1v-*.png`: passo 1 vazio.
+
+## Pedido. Horários sem descer a tela, parte 2: abas dos horários
+- **Pedido:** ao adicionar um horário novo, começar no topo de novo, com só o horário em criação na tela. Resposta do cliente: abas no topo.
+- **Antes:**
+  - os horários ficavam um embaixo do outro: os concluídos como resumo, e o que estava em criação com o assistente, na posição dele na lista;
+  - o "+ Adicionar outro horário" ficava no fim da etapa, e o horário novo aparecia no fim da lista, depois dos resumos.
+- **Agora:**
+  - uma faixa de abas acima dos horários (`hTabs`), uma aba por horário, com número, nome (ou "Horário N") e situação ("✓ Concluído" ou "Pendente"). O "+ Adicionar outro horário" fica no fim da faixa;
+  - só o horário da aba escolhida aparece, no painel `#hp`:
+    - pendente: com o assistente;
+    - concluído: com o resumo e o "Editar". Ver a aba de um horário concluído não o reabre;
+  - a aba escolhida fica salva em `S.act`. Sem escolha válida, `selIdx()` escolhe o primeiro pendente, ou o primeiro;
+  - adicionar ou duplicar abre o horário novo na sua aba, no passo 1, com o cartão logo abaixo do cabeçalho fixo;
+  - concluir passa para a aba do próximo horário pendente. Se não houver, fica no que acabou de ser concluído, com o resumo;
+  - remover deixa escolhido um horário que existe;
+  - acessibilidade:
+    - `tablist`, `tab` e `tabpanel`;
+    - cada aba tem `aria-selected` e `aria-controls`, e só a escolhida entra no Tab;
+    - setas, Home e End escolhem a aba e levam o foco a ela;
+  - celular: as abas quebram linha, sem rolagem lateral;
+  - `toCard` passa a esperar dois quadros. Os seletores customizados são redesenhados num `requestAnimationFrame`, e o seletor "Quantos horários" diminuía 11 px depois da conta, deixando o cartão novo 3 px atrás do cabeçalho;
+  - campo sem `data-i` dentro do cartão: o horário vem do id do cartão (`wc<i>`), e não da posição dele na lista. Com as abas, só há um cartão na tela.
+- **Teste:** `t_30_abas.js` (novo):
+  - desktop e celular:
+    - as abas e o painel (papéis, `aria-selected`, `tabindex`, `aria-controls`, `aria-labelledby`), com número, nome e situação;
+    - só o horário escolhido aparece;
+    - o "+ Adicionar" fica na faixa;
+    - a aba de um horário concluído mostra o resumo e não o reabre, e a escolha fica salva;
+    - "+ Adicionar outro horário" abre o novo na sua aba, no passo 1, com o cartão até 30 px abaixo do cabeçalho fixo. Concluir esse horário, sem outro pendente, deixa a aba nele, com o resumo;
+    - concluir um horário passa para o próximo pendente, no passo 1;
+    - remover o horário da aba escolhida deixa escolhido um que existe;
+  - desktop: setas, Home e End, com o foco acompanhando;
+  - testes ajustados para escolher antes a aba do horário 2, com as mesmas checagens: `t_14` (M3 e M4) e `t_19` (M12c).
+- **Resultado:**
+  - na versão anterior, os 9 testes de abas falham;
+  - suíte inteira no fonte: 211 de 211;
+  - no build: `t_30` com 10 de 10, `t_29` com 6 de 6, `t_14` com 9 de 9 e `t_19` com 22 de 22;
+  - capturas:
+    - `shots/ab-*.png`: abas com o horário 2 em criação;
+    - `shots/abr-*.png`: aba do horário 1, concluído, com o resumo.

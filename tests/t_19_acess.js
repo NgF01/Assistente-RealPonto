@@ -63,7 +63,7 @@ module.exports.push(
   {
     name: 'M12c: askC é diálogo, foca Cancelar, Tab fica dentro, Escape cancela e o foco volta ao botão',
     fn: async ({ open }) => {
-      const s = base(); s.max = 1; s.hor.push(require('./lib').H({ id: '2', apelido: 'Turno' }));
+      const s = base(); s.max = 1; s.hor.push(require('./lib').H({ id: '2', apelido: 'Turno' })); s.act = 1; // aba do horário 2
       const { p } = await open({ state: s });
       await p.focus('[data-a=rh][data-i="1"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
       eq(await dlg(p, '.fimw.on'), { role: 'dialog', modal: 'true', nome: 'Confirmar', dentro: true }, 'diálogo');

@@ -16,7 +16,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 ## Arquitetura
 - Estado global `S` salvo em `localStorage['e52b']`:
   - `emp{empresa,resp,contato,inicio,sis,bh,bhok,ac,obs}`, `vig`, `hor[]`, `fun[{mat,nome,h}]`;
-  - `act`, `max`, `done`, `fname`, `gsig` (assinatura dos dados na última geração: se mudarem, `done` volta a 0 e o Conferir pede para gerar de novo);
+  - `act` (aba escolhida na etapa Horários), `max`, `done`, `fname`, `gsig` (assinatura dos dados na última geração: se mudarem, `done` volta a 0 e o Conferir pede para gerar de novo);
   - `ana`: e-mail do analista escolhido no checklist (vazio ou um de `ANL`). Fica fora do `dsig`, porque é escolhido depois de gerar.
 - Leitura: `normS()` normaliza estados antigos ou corrompidos (tipos, dias, ids repetidos, `ov`). Se precisou corrigir algo, guarda o texto original em `localStorage['e52b_bak']`. Falha ao gravar mostra o aviso `#svw`.
 - Horário:
@@ -27,8 +27,9 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - 3 etapas (Empresa, Horários, Conferir): seções `#s0 #s1 #s2`, containers `#c0 #c1 #c2`.
   - `rs(i)` redesenha (é um invólucro de `rs0(i)` que preserva o foco de quem usa teclado).
   - Wizard por horário: Grade, Configuração, Funcionários.
+  - Horários em abas (`hTabs`: `#htl` com `role=tablist`, painel `#hp`). Só o horário escolhido (`S.act`, via `selIdx()`) aparece: concluído com o resumo (`sumRow`), pendente com o assistente (`card`). "+ Adicionar outro horário" (`#ah`) fica no fim da faixa. Ao mudar as abas, rode `t_30`.
   - Passo 1 no computador com 1240 px ou mais: duas colunas (`.gw` em grade: `.gc`, com os campos, à esquerda; `.gp#pv{i}`, com a semana, à direita), compactas para caber em 1366x900. Abaixo disso, os campos vêm antes da semana. Ao mudar o passo 1, rode `t_29`.
-  - Os botões do assistente (`.wb`) ficam presos no pé da tela. `toCard(w)` rola até o cartão, logo abaixo do cabeçalho fixo `.stw`; usa `offsetTop`, que ignora a animação de entrada.
+  - Os botões do assistente (`.wb`) ficam presos no pé da tela. `toCard(w)` rola até o cartão, logo abaixo do cabeçalho fixo `.stw`. Usa `offsetTop`, que ignora a animação de entrada, e espera dois quadros, porque os seletores `.cs` são redesenhados num `requestAnimationFrame`.
 - Responsivo no mesmo arquivo: `MQ=matchMedia('(max-width:820px)')`.
   - `nav/show/pv` despacham para `*_d` (desktop) e `*_m` (mobile).
   - `mqc()` só redesenha quando o modo muda de fato, e nunca durante a impressão (`PRN`).
