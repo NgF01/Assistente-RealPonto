@@ -809,7 +809,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/ab-*.png`: abas com o horário 2 em criação;
     - `shots/abr-*.png`: aba do horário 1, concluído, com o resumo.
 
-## Pedido. Horários sem descer a tela, parte 3: passo 2 (Configuração) em duas colunas no computador
+## Pedido. Horários sem descer a tela, parte 3: passo 2 (Configuração) em duas colunas no computador (commit 797b056)
 - **Pedido:** o mesmo da parte 1. Resposta do cliente: passo 2 em duas colunas.
 - **Antes (1366x900):**
   - o passo 2 ficava numa coluna central de 720 px: almoço, virada do dia, tolerâncias e hora extra, uma pergunta embaixo da outra;

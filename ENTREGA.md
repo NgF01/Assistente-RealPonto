@@ -1,18 +1,19 @@
 # Entrega: Assistente Escala 5x2 RealPonto
 
-Situação em 09/12/2026:
+Situação em 10/12/2026:
 - etapas 1 e 2 concluídas, testadas no fonte e no build;
 - Etapa 3:
   - as respostas 13b, 21a e 25 viraram 5 mudanças, cada uma com o seu commit;
   - nas respostas 20a, 22b e 24, fica o que já existia;
 - depois da Etapa 3, vieram três pedidos novos (folga rotativa, e-mail de envio e analista no e-mail) e uma correção extra no guia da primeira visita, cada um com o seu commit. O e-mail responde a pergunta 16;
+- em seguida, o pedido do seu chefe para criar o horário sem descer a tela virou 3 mudanças, cada uma com o seu commit: o passo 1 em duas colunas, as abas dos horários e o passo 2 em duas colunas;
 - continuam com você as perguntas 17 a 19 e 23, e três decisões novas sobre a hora noturna (veja "Etapa 3: o que ainda depende de você", no fim).
 
 ## Arquivos
 | Arquivo | O que é |
 |---|---|
 | `Escala_5x2_fonte.html` | Código-fonte editável (0,22 MB). |
-| `dist/Escala_5x2_Assistente_RealPonto.html` | Arquivo para distribuir: um arquivo só, com os 4 PDFs de apoio embutidos (29,66 MB), como você pediu (resposta 24). É gerado com `python3 build_embed.py` e fica fora do git. |
+| `dist/Escala_5x2_Assistente_RealPonto.html` | Arquivo para distribuir: um arquivo só, com os 4 PDFs de apoio embutidos (29,67 MB), como você pediu (resposta 24). É gerado com `python3 build_embed.py` e fica fora do git. |
 | `AUDITORIA.md` | Auditoria da etapa 1: 30 achados, 27 reproduzidos na prática. |
 | `CORRECOES.md` | Problema, causa, correção, teste e resultado de cada item. |
 | `CLAUDE.md` | Guia do projeto: arquitetura, regras de negócio, pendências e como testar. |
@@ -90,20 +91,23 @@ Sem mudança, como você respondeu:
 | E-mail de envio (16) | O botão "Abrir e-mail" do checklist abre a mensagem para lucas.primitz@realponto.com.br, com o assunto "Envio da planilha dos novos horários (escala 5x2) – <empresa>" e o texto pronto com os dados do cliente e o nome dos dois arquivos. O passo 3 mostra o endereço. No celular, o botão de cada passo fica abaixo do texto. | b728290 |
 | Extra: guia da primeira visita | Clique duplo no "Próximo" do penúltimo passo dava um erro de JavaScript, porque o desenho do passo seguinte, agendado para 60 ms depois, rodava com o guia já fechado. A suíte achou o erro numa rodada. | 8790a6c |
 | Analista no e-mail | No passo 3 do checklist, o cliente escolhe, se quiser, o analista que fechou a proposta, numa lista com os 11 analistas. Com analista, o e-mail vai para ele, com cópia para o Lucas Primitz, e o texto ganha a linha "Analista: Nome". Sem analista, vai só para o Lucas Primitz. A escolha fica salva. No computador, a tecla Esc com a lista aberta fecha só a lista, e não o checklist. | 66037c6 |
+| Horário sem descer a tela (1): passo 1 em duas colunas | No computador (1240 px de largura ou mais), o passo 1 do horário mostra os campos à esquerda (modelo pronto, nome, horário de trabalho e pausa, folgas) e a semana à direita. Em 1366x900, campos, tabela, resumo, aviso de limite e "Próximo passo" aparecem juntos, sem rolar; o cartão caiu de 1.988 para 799 px. Os textos são os mesmos (resposta "mantenha"). Os botões do assistente ficam presos no pé da tela, e a tela para com o horário logo abaixo do cabeçalho fixo (antes o título ficava escondido atrás dele). | fefdabd |
+| Horário sem descer a tela (2): abas | Uma aba por horário, com número, nome e situação, e "+ Adicionar outro horário" na mesma faixa. Só o horário da aba escolhida aparece. Horário novo abre na sua aba, no passo 1, no topo da tela; concluir passa ao próximo pendente. Funciona pelo teclado (setas, Home e End). | 0d7367d |
+| Horário sem descer a tela (3): passo 2 em duas colunas | No computador, almoço e virada do dia à esquerda; tolerâncias e hora extra à direita. Em 1366x900, todas as perguntas e os botões aparecem juntos; o cartão caiu de 1.716 para 779 px. Os textos são os mesmos. No celular, nada muda. | 797b056 |
 
 ## Testes
-São 103 testes em 28 arquivos de `tests/`:
-- 93 rodam no desktop (1366x900) e no celular emulado (390x844), e 10 só no desktop;
+São 113 testes em 30 arquivos de `tests/`:
+- 100 rodam no desktop (1366x900) e no celular emulado (390x844), e 13 só no desktop;
 - antes de todos, há a checagem de sintaxe do script;
-- no total, 197 verificações;
+- no total, 214 verificações;
 - qualquer `pageerror`, `console.error` ou diálogo nativo (`alert`, `confirm`, `prompt`) reprova o teste;
 - os arquivos gerados são lidos com openpyxl (xlsx) e com o módulo `csv` do Python;
 - `tests/xlsx_texto.py` confere se o texto de cada célula do xlsx cabe, com as métricas da Arial.
 
 | Onde | Resultado | Tempo |
 |---|---|---|
-| Fonte (`Escala_5x2_fonte.html`, 0,22 MB) | 197 de 197 | 4 min 50 s |
-| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,66 MB) | 197 de 197 | 6 min 25 s |
+| Fonte (`Escala_5x2_fonte.html`, 0,22 MB) | 214 de 214 | 4 min 29 s |
+| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,67 MB) | 214 de 214 | 5 min 38 s |
 
 O `CORRECOES.md` registra, em cada item, se o teste novo também foi rodado na versão anterior e falhou lá.
 
@@ -168,6 +172,8 @@ Não conferem:
    - nesta entrega, o arquivo foi aberto no LibreOffice e conferido a olho;
    - no Excel, ele não foi aberto.
 6. **Aparência:** as capturas de tela são conferidas a olho, sem comparação automática de imagem.
+   - O "cabe na tela" dos passos 1 e 2 é testado em 1366x900. Em telas mais baixas, como 1280x800, os campos e a tabela continuam lado a lado, mas o fim das colunas (folgas, aviso de limite) fica abaixo e é preciso rolar um pouco. Os botões continuam no pé da tela.
+   - Também passam um pouco da tela de 1366x900: o informativo da folga rotativa, a dica de jornada noturna e os percentuais de hora extra, quando aparecem.
 7. **Desempenho:** `tests/perf.js` mede a lista com 600 funcionários, mas não faz parte da suíte e não reprova.
 8. **Leitores de tela reais** (NVDA, VoiceOver, TalkBack): os testes conferem papéis ARIA, nomes, foco e teclado, mas não a fala.
 9. **Impressão em papel ou PDF:** os testes conferem a página em modo de impressão emulado, não o resultado impresso.
@@ -193,4 +199,4 @@ Não conferem:
 7. **Depois das 5h (28):** só conta como noturno o que fica entre 22h e 5h. Falta decidir se o trabalho que continua depois das 5h, numa jornada que cobre a noite inteira, também entra na redução (prorrogação: art. 73, § 5º, da CLT e Súmula 60 do TST).
 
 ### Fora da ferramenta
-8. **Repositório git remoto:** os commits estão só neste repositório local.
+8. **Repositório git remoto:** os commits estão só neste repositório local. Para subir, falta você criar no GitHub um repositório privado e vazio e dar acesso ao Claude. Depois disso, eu subo o histórico, e você convida o seu chefe e o colega.
