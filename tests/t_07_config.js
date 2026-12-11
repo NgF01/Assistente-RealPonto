@@ -9,7 +9,8 @@ module.exports = [
     name: 'C4: Art. 58 vem marcado e travado (5/5 por marcação, 10/10 por dia)',
     fn: async ({ open }) => {
       const { p } = await open();
-      await p.evaluate(() => { S.max = 1; S.hor[0].pg = 2; S.act = 0; rs(1); });
+      // passo 2 com a linha "Tolerâncias" aberta (página nova, ainda atrás da tela de abertura: só o estado é conferido)
+      await p.evaluate(() => { S.max = 1; S.hor[0].pg = 2; S.act = 0; CFO = 'tol'; rs(1); });
       eq(await p.evaluate(() => ['tolE', 'tolF', 'limE', 'limF'].map(k => { const e = document.querySelector(`#c1 input[data-k=${k}]`); return [e.value, e.disabled]; })), [['5', true], ['5', true], ['10', true], ['10', true]], 'campos travados');
       assert(await p.isChecked('#c1 input[data-k=art58]'), 'Art. 58 marcado');
     },
@@ -18,6 +19,7 @@ module.exports = [
     name: 'C4: hora extra vazia ou abaixo de 50% não avança; 50/100 vai para o xlsx',
     fn: async ({ open }) => {
       const { p } = await open({ state: wiz2({ hx: 'alterar', hx1: '', hx2: '' }) });
+      await p.click('[data-a=cfm][data-k=hx][data-i="0"]'); // abre a linha "Hora extra" do passo 2
       eq(await p.evaluate(() => ['hx1', 'hx2'].map(k => document.querySelector(`#c1 input[data-k=${k}]`).closest('label').textContent.trim())), ['Dias de trabalho (%)', 'Descanso/feriado (%)'], 'rótulos dos percentuais na tela');
       eq(await p.evaluate(() => { const [a, b] = ['hx1', 'hx2'].map(k => document.querySelector(`#c1 input[data-k=${k}]`).getBoundingClientRect().top); return a === b; }), true, 'os dois campos na mesma altura (rótulos de uma linha)');
       const tenta = async () => { await p.click('[data-a=wn][data-i="0"]'); return p.locator('#wm0').innerText(); };
@@ -55,6 +57,7 @@ module.exports = [
     name: 'C4: tolerância personalizada (desmarcar Art. 58) é validada e exportada',
     fn: async ({ open }) => {
       const { p } = await open({ state: wiz2() });
+      await p.click('[data-a=cfm][data-k=tol][data-i="0"]'); // abre a linha "Tolerâncias" do passo 2
       await p.click('#c1 input[data-k=art58]');
       await fillB(p, '#c1 input[data-k=tolE]', '-3');
       await p.click('[data-a=wn][data-i="0"]');

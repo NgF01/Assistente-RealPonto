@@ -835,3 +835,57 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - suíte inteira no fonte: 214 de 214;
   - no build: `t_29` com 9 de 9;
   - capturas: `shots/g2-*.png`.
+
+## Pedido. Nova criação do horário, parte 1: passo 2 em lista ("Deseja acrescentar ou mudar as configurações do horário?")
+- **Pedido (com imagem de exemplo):**
+  - no passo 1, só a planilha, preenchida direto;
+  - no passo 2, "Deseja acrescentar/mudar as configurações do horário?", com o percentual de hora extra, folga fixa ou rotativa, horário com ou sem pausa e as outras configurações;
+  - a tela de criação fica fixa, sem precisar descer, e sem excesso de informação.
+- **Respostas do cliente (perguntas desta mudança):**
+  - passo 2 em lista, com o padrão de cada configuração e "Mudar";
+  - a linha do almoço se chama "Configuração do horário", com "Almoço livre" e "Compensado";
+  - na grade do passo 1, cada dia é digitado, e a coluna Ações fica na lateral (parte 2);
+  - no passo 1, só a grade e os avisos quando houver problema (parte 2).
+- **Antes:**
+  - o passo 1 tinha o nome do horário, a opção "Este horário não possui pausa" e as folgas;
+  - o passo 2 mostrava todas as perguntas abertas: almoço, virada do dia, tolerâncias, hora extra e DSR.
+- **Agora, no passo 2:**
+  - título "Deseja acrescentar ou mudar as configurações do horário?", com "Já vem com o padrão. Mude só o que for diferente.";
+  - uma linha por configuração, com o valor atual: Nome do horário, Pausa, Configuração do horário, Folgas, Hora extra, Tolerâncias, Virada do dia e DSR;
+  - "Mudar" abre só aquela configuração (`CFO`): abrir outra fecha a anterior, e "Fechar" fecha. Trocar de passo, de aba ou de horário fecha a que estiver aberta;
+  - Configuração do horário: "Almoço livre" e "Compensado" ficam sempre à vista, porque a escolha é obrigatória quando há pausa. A explicação de cada opção fica em "O que é cada opção?";
+  - Pausa: "Com pausa, das 12:00 às 13:00" ou "Sem pausa":
+    - pausa em branco no passo 1 quer dizer horário sem pausa;
+    - "Sem pausa" tira a pausa do horário, também dos dias diferentes;
+    - "Com pausa" sem os horários da pausa mostra um aviso na linha, com "Voltar ao passo 1", e o "Próximo passo" não avança;
+    - digitar a pausa no passo 1 faz o horário voltar a ter pausa;
+  - Folgas: "Fixas (sábado e domingo)" ou "Rotativas: 2 por semana, marcadas no sistema de ponto". O informativo da folga rotativa, com o botão dos 7 dias, fica dentro da linha;
+  - Hora extra, Tolerâncias e Virada do dia: os mesmos campos e textos de antes, dentro da linha. A dica da jornada noturna aparece embaixo da Virada do dia, sem precisar abrir;
+  - erro de hora extra, de tolerância ou de virada do dia no "Próximo passo" reabre a linha certa;
+  - o nome do horário muda a aba enquanto se digita;
+  - no computador, a lista inteira cabe na tela de 1366x900, com os botões.
+- **Passo 1 (até a parte 2):** saem o nome, o "sem pausa" e as folgas, e a pausa não fica mais travada. Com só uma das duas horas da pausa, a mensagem diz para deixar as duas em branco se não houver pausa.
+- **Teste:**
+  - `t_29_tela.js`:
+    - passo 2 no computador: as 8 linhas com o valor atual e "Mudar", tudo na tela com os botões, e uma configuração aberta por vez;
+    - janela estreita e celular: as linhas na ordem, sem rolagem lateral;
+  - `t_31_config.js` (novo, desktop e celular):
+    - pausa em branco vira "Sem pausa";
+    - "Com pausa" sem os horários avisa, não avança e volta ao passo 1;
+    - com a pausa, a configuração do horário é obrigatória;
+    - "Sem pausa" tira a pausa, também do dia diferente;
+    - o nome muda a aba;
+    - erro de hora extra reabre a linha;
+  - ajustados para o novo caminho, com as mesmas checagens:
+    - `t_01`: sem pausa pela pausa em branco, conferido no passo 2;
+    - `t_07`: hora extra e tolerâncias abertas com "Mudar";
+    - `t_21`: o foco sai para a entrada, porque o nome foi para o passo 2;
+    - `t_27`: a pergunta das folgas e o informativo no passo 2.
+- **Resultado:**
+  - na versão anterior, os 4 testes do `t_31` falham, e também os do passo 2 do `t_29`;
+  - suíte inteira no fonte: 218 de 218;
+  - no build: `t_31` com 5 de 5, `t_29` com 9 de 9, `t_07` com 11 de 11, `t_27` com 7 de 7 e `t_01` com 5 de 5;
+  - capturas:
+    - `shots/g2-*.png`: passo 2 em lista;
+    - `shots/fr-*.png` e `shots/fr5-*.png`: linha "Folgas" com o informativo da folga rotativa;
+    - `shots/he-*.png`: linha "Hora extra" aberta.

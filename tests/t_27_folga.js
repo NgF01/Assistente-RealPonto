@@ -73,7 +73,7 @@ module.exports = [
     },
   },
   {
-    name: 'folga rotativa: pergunta no passo 1, informativo, botão dos 7 dias, carga de 5 dias, avisos e modelo pronto',
+    name: 'folga rotativa: pergunta no passo 2, informativo, botão dos 7 dias, carga de 5 dias, avisos e modelo pronto',
     fn: async ({ open, vp }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false }); s.act = 0;
       const { p } = await open({ state: s });
@@ -84,26 +84,35 @@ module.exports = [
       const avisos = () => p.evaluate(() => [...document.querySelectorAll('#pw0 .sum')].map(e => e.textContent));
       const dica = () => p.evaluate(() => { const e = document.querySelector('#pv0 > .as'); return e ? e.textContent : ''; });
       const st = () => p.evaluate(() => [S.hor[0].folga, S.hor[0].dias.join('')]);
-      // padrão: folga fixa, sem informativo
-      eq(await p.evaluate(() => [document.querySelector('input[data-k=folga][value=fixas]').checked, document.querySelector('input[data-k=folga][value=rotativas]').checked, !!document.getElementById('frb0')]), [true, false, false], 'padrão');
+      // a pergunta das folgas fica no passo 2, na linha "Folgas" (aberta com "Mudar"); a grade, os avisos e o modelo, no passo 1
+      const passo2 = async () => { await tap('[data-a=wn][data-i="0"]'); await tap('[data-a=cfm][data-k=folga][data-i="0"]'); await p.waitForTimeout(100); };
+      const passo1 = async () => { await tap('[data-a=wb][data-i="0"]'); await p.waitForTimeout(100); };
       eq(await sm(), 'Carga diária |08:24| · semanal |42:00| (5 dias de trabalho)', 'resumo com folga fixa');
-      // rotativa com a grade padrão (5 dias de Trabalho): informativo com o botão; aviso dos dias; a dica da folga fixa não aparece
+      // padrão: folga fixa, sem informativo
+      await passo2();
+      eq(await p.evaluate(() => [document.querySelector('input[data-k=folga][value=fixas]').checked, document.querySelector('input[data-k=folga][value=rotativas]').checked, !!document.getElementById('frb0'), document.querySelector('[data-cr=folga] .cfv').textContent]), [true, false, false, 'Fixas (sábado e domingo)'], 'padrão');
+      // rotativa com a grade padrão (5 dias de Trabalho): informativo com o botão; no passo 1, aviso dos dias, e a dica da folga fixa não aparece
       await tap('input[data-k=folga][value=rotativas]'); await p.waitForTimeout(150);
       eq(await st(), ['rotativas', 'TTTTTFF'], 'estado');
-      eq([await info(), await botao()], [INFO5, 'Marcar os 7 dias como Trabalho'], 'informativo com 5 dias de Trabalho');
+      eq([await info(), await botao(), await p.evaluate(() => document.querySelector('[data-cr=folga] .cfv').textContent)], [INFO5, 'Marcar os 7 dias como Trabalho', 'Rotativas: 2 por semana, marcadas no sistema de ponto'], 'informativo com 5 dias de Trabalho');
+      await passo1();
       eq(await avisos(), ['Com folga rotativa, a grade precisa de mais de 5 dias de Trabalho (normalmente os 7): as folgas de cada semana são marcadas no sistema. Agora estão 5. Confira.', OK42('42:00')], 'avisos com 5 dias');
       assert(!(await dica()).includes('Confira os dias na grade'), 'a dica da folga fixa não aparece na rotativa');
       // botão: os 7 dias viram Trabalho, o foco vai para o informativo e a semana conta 5 dias
+      await passo2();
       await tap('[data-a=rot7]'); await p.waitForTimeout(150);
       eq(await st(), ['rotativas', 'TTTTTTT'], 'os 7 dias como Trabalho');
       eq([await info(), await botao(), await p.evaluate(() => document.activeElement.id)], [INFO7, null, 'frb0'], 'informativo com 7 dias e foco');
+      await passo1();
       eq(await sm(), 'Carga diária |08:24| · semanal |42:00| (5 dias de trabalho e 2 folgas rotativas)', 'resumo com 7 dias');
       eq(await avisos(), [OK42('42:00')], 'sem aviso dos dias');
       if (vp == 'desktop') eq(await p.locator('#tt0').innerText(), '42:00', 'total da tabela');
-      // domingo como folga fixa pelo seletor do dia: o informativo acompanha
+      // domingo como folga fixa pelo seletor do dia: o resumo e o informativo acompanham
       await setSel(p, 'select[data-k=dia][data-d="6"]', 'F'); await p.waitForTimeout(100);
-      eq(await info(), INFO6, 'informativo com o domingo fixo');
       eq(await sm(), 'Carga diária |08:24| · semanal |42:00| (5 dias de trabalho, 1 folga fixa e 1 rotativa)', 'resumo com o domingo fixo');
+      await passo2();
+      eq(await info(), INFO6, 'informativo com o domingo fixo');
+      await passo1();
       // segunda até 18:00 digitada na grade: os 5 dias mais longos passam do limite, "até" na semana
       const ce = '#c1 input.ce[data-d="0"][data-k=sai]';
       await tap(ce); await p.keyboard.type('1800'); await p.waitForTimeout(80);
@@ -113,10 +122,12 @@ module.exports = [
       // modelo pronto na folga rotativa: os 7 dias ficam como Trabalho
       await setSel(p, 'select[data-k=mod]', '0'); await p.waitForTimeout(150);
       eq(await st(), ['rotativas', 'TTTTTTT'], 'modelo pronto na rotativa');
+      await passo2();
       eq(await info(), INFO7, 'informativo depois do modelo');
       // de volta para Fixas: some o informativo; com 7 dias de Trabalho, volta o aviso da escala 5x2
       await tap('input[data-k=folga][value=fixas]'); await p.waitForTimeout(150);
       eq([await st(), await info()], [['fixas', 'TTTTTTT'], null], 'fixas sem informativo');
+      await passo1();
       eq(await sm(), 'Carga diária |08:24| · semanal |58:48| (7 dias de trabalho)', 'resumo com folga fixa e 7 dias');
       eq((await avisos())[0], 'A escala 5x2 prevê 5 dias de trabalho; você marcou 7. Confira.', 'aviso da escala 5x2');
     },

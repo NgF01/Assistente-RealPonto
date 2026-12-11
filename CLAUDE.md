@@ -28,7 +28,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `rs(i)` redesenha (é um invólucro de `rs0(i)` que preserva o foco de quem usa teclado).
   - Wizard por horário: Grade, Configuração, Funcionários.
   - Horários em abas (`hTabs`: `#htl` com `role=tablist`, painel `#hp`). Só o horário escolhido (`S.act`, via `selIdx()`) aparece: concluído com o resumo (`sumRow`), pendente com o assistente (`card`). "+ Adicionar outro horário" (`#ah`) fica no fim da faixa. Ao mudar as abas, rode `t_30`.
-  - Passo 1 no computador com 1240 px ou mais: duas colunas (`.gw` em grade: `.gc`, com os campos, à esquerda; `.gp#pv{i}`, com a semana, à direita), compactas para caber em 1366x900. Abaixo disso, os campos vêm antes da semana. Passo 2 no computador: `.c2g` em duas colunas (`.c2a`: almoço e virada do dia; `.c2b`: tolerâncias e hora extra; `.c2c`: DSR, embaixo da coluna da esquerda), e `.nr.n2` usa a largura toda do cartão. Ao mudar o passo 1 ou o 2, rode `t_29`.
+  - Passo 1 no computador com 1240 px ou mais: duas colunas (`.gw` em grade: `.gc`, com os campos, à esquerda; `.gp#pv{i}`, com a semana, à direita), compactas para caber em 1366x900. Abaixo disso, os campos vêm antes da semana. Ao mudar o passo 1, rode `t_29`.
+  - Passo 2: lista de configurações (`.cfg`, uma linha `.cfr` por configuração, com o valor atual e "Mudar"). `CFO` guarda a linha aberta (uma por vez). A pausa vem do passo 1: em branco quer dizer sem pausa, "Sem pausa" apaga a pausa, e "Com pausa" sem os horários dela não avança. Ao mudar o passo 2, rode `t_29` e `t_31`.
   - Os botões do assistente (`.wb`) ficam presos no pé da tela. `toCard(w)` rola até o cartão, logo abaixo do cabeçalho fixo `.stw`. Usa `offsetTop`, que ignora a animação de entrada, e espera dois quadros, porque os seletores `.cs` são redesenhados num `requestAnimationFrame`.
 - Responsivo no mesmo arquivo: `MQ=matchMedia('(max-width:820px)')`.
   - `nav/show/pv` despacham para `*_d` (desktop) e `*_m` (mobile).
@@ -75,7 +76,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - Folga rotativa (`folga:'rotativas'`, pedido do cliente): o horário é cadastrado no sistema com expediente nos dias marcados como Trabalho, e o cliente marca as folgas de cada colaborador no sistema, toda semana. Cada colaborador precisa de 2 folgas por semana.
   - `calc`: a semana soma os 5 dias de Trabalho mais longos. Com dias de cargas diferentes (`vx`), `wk` mostra "até".
   - `frN`: folgas por semana marcadas no sistema (2 menos os dias fixos fora de Trabalho).
-  - Onde aparece: informativo `frBox` no passo 1 (com o botão "Marcar os 7 dias como Trabalho"), lembrete no Conferir e no checklist (`frL`), linha "Folgas" no xlsx, coluna `Folgas` no fim do CSV.
+  - Onde aparece: informativo `frBox` na linha "Folgas" do passo 2 (com o botão "Marcar os 7 dias como Trabalho"), lembrete no Conferir e no checklist (`frL`), linha "Folgas" no xlsx, coluna `Folgas` no fim do CSV.
   - A folga fixa fica fora do `dsig`.
 - Pausa (CLT art. 71) e dias de Trabalho fora do esperado (`dOK`: 5 na folga fixa; mais de 5 na rotativa): só avisos.
 - Matrícula e nome obrigatórios. Matrícula única em toda a lista, comparada sem zeros à esquerda (0123 = 123).

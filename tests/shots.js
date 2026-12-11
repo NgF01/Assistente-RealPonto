@@ -29,7 +29,7 @@ const SC = {
   f2: { state: () => require('./lib').base(), act: async p => { await p.evaluate(() => show(2)); }, el: '#c2' },
   conc: { state: () => wiz({ pg: 3 }), el: '#wc0 .wb' },
   vwr: { state: () => require('./lib').base(), act: async p => { await p.click('#pdf'); await p.click('[data-pdf=rhid]'); await p.waitForTimeout(400); } },
-  he: { state: () => wiz({ pg: 2, hx: 'alterar', hx1: '60', hx2: '100' }), el: '#wc0 div:has(> .q2):has(input[data-k=hx1])' },
+  he: { state: () => wiz({ pg: 2, hx: 'alterar', hx1: '60', hx2: '100' }), act: async p => { await p.evaluate(() => { CFO = 'hx'; rs(1); }); }, el: '#wc0 [data-cr=hx]' },
   // máscara de hora: 000000 na Entrada de segunda (o caso da captura do usuário) e 17 digitado na Saída de terça, ainda com o foco
   mask: { state: () => wiz(), act: async (p, vp) => { const t = c => (vp == 'mobile' ? p.tap(c) : p.click(c)), a = '#c1 input.ce[data-d="0"][data-k=ent]', b = '#c1 input.ce[data-d="1"][data-k=sai]'; await t(a); await p.keyboard.type('000000'); await p.waitForTimeout(700); await t(b); await p.keyboard.type('17'); await p.waitForTimeout(80); }, el: '#pv0' },
   // hora noturna reduzida: prévia do Turno 3 (22:00–02:00 / 03:00–07:24) e o card do Conferir
@@ -39,8 +39,9 @@ const SC = {
   dat: { state: () => require('./lib').base(), act: async (p, vp) => { await p.click('#stp a[data-g="0"]'); const c = 'input[data-l=e][data-k=inicio]'; await (vp == 'mobile' ? p.tap(c) : p.click(c)); await p.keyboard.type('31022027'); await p.keyboard.press('Tab'); await p.waitForTimeout(80); }, el: '#c0' },
   datv: { state: () => wiz({ pg: 3 }), act: async (p, vp) => { const c = 'input[data-l=h][data-k=vig]'; await (vp == 'mobile' ? p.tap(c) : p.click(c)); await p.keyboard.type('1001202'); await p.waitForTimeout(80); }, el: '#wc0 div:has(> .q2):has(input[data-k=vig])' },
   // folga rotativa: pergunta e informativo do passo 1 (7 dias e 5 dias de Trabalho), prévia, card do Conferir e checklist de envio
-  fr: { state: () => wiz({ folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] }), el: '#wc0 .gc' },
-  fr5: { state: () => wiz({ folga: 'rotativas' }), el: '#wc0 .gc' },
+  // folga rotativa: linha "Folgas" do passo 2, aberta, com o informativo (7 dias e 5 dias de Trabalho)
+  fr: { state: () => wiz({ pg: 2, folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] }), act: async p => { await p.evaluate(() => { CFO = 'folga'; rs(1); }); }, el: '#wc0 [data-cr=folga]' },
+  fr5: { state: () => wiz({ pg: 2, folga: 'rotativas' }), act: async p => { await p.evaluate(() => { CFO = 'folga'; rs(1); }); }, el: '#wc0 [data-cr=folga]' },
   frp: { state: () => wiz({ folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] }), el: '#pv0' },
   frc: { state: () => { const s = require('./lib').base(); s.hor = [H({ apelido: 'Loja', folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] })]; return s; }, act: async p => { await p.evaluate(() => show(2)); }, el: '#c2 .hc' },
   frf: { state: () => { const s = require('./lib').base(); s.hor = [H({ apelido: 'Loja', folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'T'] })]; return s; }, act: async p => { await p.evaluate(() => { show(2); fim('Escala5x2_Acao_Cia_Ltda.xlsx'); }); await p.waitForTimeout(400); }, el: '.fimw.on .fimc' },

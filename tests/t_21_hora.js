@@ -111,7 +111,7 @@ module.exports = [
     fn: async ({ open, vp }) => {
       const { p } = await open({ state: wiz() });
       eq(await p.evaluate(() => { const c = document.querySelector('#c1 input[data-l=h][data-k=sai]'); c.focus(); c.value = '1773'; document.querySelector('[data-a=wn][data-i="0"]').click(); return [document.activeElement === c, S.hor[0].sai, S.hor[0].pg, document.getElementById('wm0').textContent]; }), [true, '', 1, 'Informe a entrada e a saída final.'], 'inválida: não avança com a hora antiga');
-      await p.evaluate(() => { const c = document.querySelector('#c1 input[data-l=h][data-k=sai]'); c.focus(); c.value = '17:24'; document.querySelector('#c1 input[data-l=h][data-k=apelido]').focus(); });
+      await p.evaluate(() => { const c = document.querySelector('#c1 input[data-l=h][data-k=sai]'); c.focus(); c.value = '17:24'; document.querySelector('#c1 input[data-l=h][data-k=ent]').focus(); }); // o foco sai para outro campo do passo 1 (o nome foi para o passo 2)
       // quinta-feira: 15h30 digitado e, sem sair do campo, o botão de copiar (desktop: para os dias abaixo; celular: para todos)
       const r = await p.evaluate(m => { const c = document.querySelector('#c1 input.ce[data-d="3"][data-k=sai]'); c.focus(); c.value = '1530'; document.querySelector(`[data-a=${m ? 'cpd' : 'cpb'}][data-i="0"][data-d="3"]`).click(); const h = S.hor[0]; return m ? [h.sai, JSON.stringify(h.ov)] : [h.ov[3].sai, h.ov[4].sai]; }, vp == 'mobile');
       eq(r, vp == 'mobile' ? ['15:30', '{}'] : ['15:30', '15:30'], 'válida: gravada antes da cópia, e a cópia usou 15:30');

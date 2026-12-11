@@ -79,9 +79,10 @@ module.exports = [
       await preencherEmpresa(p);
       await fillB(p, 'input[data-l=h][data-k=ent]', '07:00');
       await fillB(p, 'input[data-l=h][data-k=sai]', '13:00');
-      await p.check('input[data-k=semPausa]');
+      // pausa em branco no passo 1: o horário fica sem pausa, como mostra o passo 2
       await fillB(p, 'input.ce[data-d="4"][data-k=sai]', '12:00');
       await p.click('[data-a=wn][data-i="0"]');
+      eq([await p.locator('#wc0 [data-cr=pausa] .cfv').innerText(), await p.locator('#wc0 [data-cr=almoco] .cfv').innerText()], ['Sem pausa', 'Não se aplica: este horário não tem pausa.'], 'passo 2: sem pausa');
       await p.click('[data-a=wn][data-i="0"]');
       await addFunc(p, 0, '77', 'Ana Paula');
       await p.click('[data-a=wf][data-i="0"]');
