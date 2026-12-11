@@ -43,7 +43,8 @@ module.exports = [
             noite: t({ folga: 'rotativas', dias: T7, ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' }), // 5 × 09:15
           },
           textos: { rot7: tx({ folga: 'rotativas', dias: T7 }), rot6: tx({ folga: 'rotativas', dias: T6 }), rotExtra: tx({ folga: 'rotativas', dias: ['T', 'T', 'T', 'T', 'T', 'T', 'E'] }) },
-          resumo: [{ folga: 'rotativas', dias: T7 }, { folga: 'rotativas', dias: T6, ov: SAB }, { folga: 'rotativas', dias: T7, ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' }].map(o => { const e = document.createElement('div'); e.innerHTML = smT(calc(Object.assign({}, S.hor[0], { ov: {} }, o))); return [...e.childNodes].map(n => n.textContent).join('|'); }),
+          // linha do total da grade (o resumo embaixo da grade saiu): total, com "até" quando os dias têm cargas diferentes, e a composição da folga rotativa
+          total: [{ folga: 'rotativas', dias: T7 }, { folga: 'rotativas', dias: T6, ov: SAB }, { folga: 'rotativas', dias: T7, ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' }, {}].map(o => { const c = calc(Object.assign({}, S.hor[0], { ov: {} }, o)); return [wk(c), cmpT(c)]; }),
           normS: { ausente: ns(undefined), rotativas: ns('rotativas'), fixas: ns('fixas'), invalida: ns('Rotativa'), numero: ns(3) },
           assinatura: { semCampoIgualFixas: a === b, rotativaMuda: a !== d },
           novo: nh('9').folga,
@@ -62,11 +63,12 @@ module.exports = [
         noite: ['09:15', '46:15', 7, true, 2],
       }, 'cálculo');
       eq(r.textos, { rot7: 'as 2 folgas', rot6: 'Domingo já está na grade como Folga. a outra folga', rotExtra: 'Domingo já está na grade como Extra. a outra folga' }, 'o que marcar no sistema');
-      eq(r.resumo, [
-        'Carga diária |08:24| · semanal |42:00| (5 dias de trabalho e 2 folgas rotativas)',
-        'Carga diária |08:24| · semanal |até 42:00| (5 dias de trabalho, 1 folga fixa e 1 rotativa)|Folga rotativa com dias de cargas diferentes: o total da semana depende dos dias de folga. A conta usa os 5 dias mais longos.',
-        'Carga diária |09:15| · semanal |46:15| (5 dias de trabalho e 2 folgas rotativas)|Inclui a hora noturna reduzida (CLT art. 73): cada 52min30s trabalhado entre 22h e 5h conta como 1h. No relógio, são 42:00 por semana.',
-      ], 'resumo da prévia');
+      eq(r.total, [
+        ['42:00', '5 dias de trabalho e 2 folgas rotativas'],
+        ['até 42:00', '5 dias de trabalho, 1 folga fixa e 1 rotativa'],
+        ['46:15', '5 dias de trabalho e 2 folgas rotativas'],
+        ['42:00', ''],
+      ], 'linha do total da grade');
       eq(r.normS, { ausente: ['fixas', 0], rotativas: ['rotativas', 0], fixas: ['fixas', 0], invalida: ['fixas', 1], numero: ['fixas', 1] }, 'estado salvo');
       eq(r.assinatura, { semCampoIgualFixas: true, rotativaMuda: true }, 'assinatura dos dados');
       eq(r.novo, 'fixas', 'horário novo começa com folga fixa');
@@ -80,14 +82,15 @@ module.exports = [
       const tap = sel => (vp == 'mobile' ? p.locator(sel).first().tap() : p.locator(sel).first().click());
       const info = () => p.evaluate(() => { const e = document.querySelector('#frb0 .bb'); if (!e) return null; const c = e.cloneNode(true); c.querySelectorAll('button').forEach(b => b.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); });
       const botao = () => p.evaluate(() => { const b = document.querySelector('#frb0 [data-a=rot7]'); return b ? b.textContent : null; });
-      const sm = () => p.evaluate(() => [...document.getElementById('sm0').childNodes].map(n => n.textContent).join('|'));
+      // total da semana na linha da grade (no celular, embaixo dos dias), com a composição da folga rotativa
+      const tot = () => p.evaluate(() => { const t = document.getElementById('tt0'), c = document.querySelector('#pv0 .tcm, #pv0 .dyt small'); return [t.textContent, c ? c.textContent : '']; });
       const avisos = () => p.evaluate(() => [...document.querySelectorAll('#pw0 .sum')].map(e => e.textContent));
       const dica = () => p.evaluate(() => { const e = document.querySelector('#pv0 > .as'); return e ? e.textContent : ''; });
       const st = () => p.evaluate(() => [S.hor[0].folga, S.hor[0].dias.join('')]);
       // a pergunta das folgas fica no passo 2, na linha "Folgas" (aberta com "Mudar"); a grade, os avisos e o modelo, no passo 1
       const passo2 = async () => { await tap('[data-a=wn][data-i="0"]'); await tap('[data-a=cfm][data-k=folga][data-i="0"]'); await p.waitForTimeout(100); };
       const passo1 = async () => { await tap('[data-a=wb][data-i="0"]'); await p.waitForTimeout(100); };
-      eq(await sm(), 'Carga diária |08:24| · semanal |42:00| (5 dias de trabalho)', 'resumo com folga fixa');
+      eq(await tot(), ['42:00', ''], 'total com folga fixa');
       // padrão: folga fixa, sem informativo
       await passo2();
       eq(await p.evaluate(() => [document.querySelector('input[data-k=folga][value=fixas]').checked, document.querySelector('input[data-k=folga][value=rotativas]').checked, !!document.getElementById('frb0'), document.querySelector('[data-cr=folga] .cfv').textContent]), [true, false, false, 'Fixas (sábado e domingo)'], 'padrão');
@@ -104,19 +107,19 @@ module.exports = [
       eq(await st(), ['rotativas', 'TTTTTTT'], 'os 7 dias como Trabalho');
       eq([await info(), await botao(), await p.evaluate(() => document.activeElement.id)], [INFO7, null, 'frb0'], 'informativo com 7 dias e foco');
       await passo1();
-      eq(await sm(), 'Carga diária |08:24| · semanal |42:00| (5 dias de trabalho e 2 folgas rotativas)', 'resumo com 7 dias');
+      eq(await tot(), ['42:00', '5 dias de trabalho e 2 folgas rotativas'], 'total com 7 dias');
       eq(await avisos(), [OK42('42:00')], 'sem aviso dos dias');
       if (vp == 'desktop') eq(await p.locator('#tt0').innerText(), '42:00', 'total da tabela');
       // domingo como folga fixa pelo seletor do dia: o resumo e o informativo acompanham
       await setSel(p, 'select[data-k=dia][data-d="6"]', 'F'); await p.waitForTimeout(100);
-      eq(await sm(), 'Carga diária |08:24| · semanal |42:00| (5 dias de trabalho, 1 folga fixa e 1 rotativa)', 'resumo com o domingo fixo');
+      eq(await tot(), ['42:00', '5 dias de trabalho, 1 folga fixa e 1 rotativa'], 'total com o domingo fixo');
       await passo2();
       eq(await info(), INFO6, 'informativo com o domingo fixo');
       await passo1();
       // segunda até 18:00 digitada na grade: os 5 dias mais longos passam do limite, "até" na semana
       const ce = '#c1 input.ce[data-d="0"][data-k=sai]';
       await tap(ce); await p.keyboard.type('1800'); await p.waitForTimeout(80);
-      eq(await sm(), 'Carga diária |08:24| · semanal |até 42:36| (5 dias de trabalho, 1 folga fixa e 1 rotativa)|Folga rotativa com dias de cargas diferentes: o total da semana depende dos dias de folga. A conta usa os 5 dias mais longos.', 'resumo com a segunda mais longa');
+      eq(await tot(), ['até 42:36', '5 dias de trabalho, 1 folga fixa e 1 rotativa'], 'total com a segunda mais longa: "até"');
       eq(await avisos(), ['Atenção: este horário soma até 42:36 por semana, acima do limite de 42h para a vigência a partir de 16/12/2026. Confirme com o seu contador ou jurídico antes de seguir.'], 'aviso de limite com "até"');
       await p.keyboard.press('Tab'); await p.waitForTimeout(600);
       // modelo pronto na folga rotativa: os 7 dias ficam como Trabalho
@@ -128,7 +131,7 @@ module.exports = [
       await tap('input[data-k=folga][value=fixas]'); await p.waitForTimeout(150);
       eq([await st(), await info()], [['fixas', 'TTTTTTT'], null], 'fixas sem informativo');
       await passo1();
-      eq(await sm(), 'Carga diária |08:24| · semanal |58:48| (7 dias de trabalho)', 'resumo com folga fixa e 7 dias');
+      eq(await tot(), ['58:48', ''], 'total com folga fixa e 7 dias');
       eq((await avisos())[0], 'A escala 5x2 prevê 5 dias de trabalho; você marcou 7. Confira.', 'aviso da escala 5x2');
     },
   },

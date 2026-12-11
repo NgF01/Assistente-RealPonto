@@ -1,14 +1,29 @@
-// Horários sem descer a tela (pedido do cliente): no computador, o passo 1 do horário (Grade) mostra os campos à esquerda
-// e a semana à direita, tudo numa tela, com o "Próximo passo" sempre visível. Em janela estreita e no celular, os campos vêm antes da semana.
+// Horários sem descer a tela (pedido do cliente): o passo 1 do horário é só a grade (planilha), preenchida direto, com a barra de criação
+// (modelo pronto e limpar) e o total; no computador, tudo numa tela, com o "Próximo passo" sempre visível.
 // O passo 2 é uma lista de configurações, cada uma com o valor atual e "Mudar" (uma aberta por vez); cabe numa tela no computador.
 const { base, H, assert, eq } = require('./lib');
 
 // espera a rolagem suave terminar
 const quieto = async p => { let a = -1; for (let k = 0; k < 50; k++) { const b = await p.evaluate(() => scrollY); if (b === a) return; a = b; await p.waitForTimeout(100); } };
+// elementos visíveis do cartão do horário que saem da largura dele. O body tem overflow-x:hidden, então o scrollWidth da página
+// não acusa o que vaza do cartão. Ficam de fora os que estão dentro de um contêiner com rolagem ou corte próprio (overflow-x).
+const vaza = p => p.evaluate(() => {
+  const card = document.querySelector('#wc0'), cb = card.getBoundingClientRect(), out = [];
+  for (const e of card.querySelectorAll('*')) {
+    if (!e.getClientRects().length) continue;
+    const st = getComputedStyle(e); if (st.visibility == 'hidden') continue;
+    let a = e.parentElement, corta = false;
+    while (a && a !== card) { if (getComputedStyle(a).overflowX != 'visible') { corta = true; break; } a = a.parentElement; }
+    if (corta) continue;
+    const b = e.getBoundingClientRect(); if (!b.width && !b.height) continue;
+    if (b.left < cb.left - 1 || b.right > cb.right + 1) out.push(e.tagName.toLowerCase() + (typeof e.className == 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '') + ` (${Math.round(b.left)} a ${Math.round(b.right)}; cartão ${Math.round(cb.left)} a ${Math.round(cb.right)})`);
+  }
+  return out;
+});
 
 module.exports = [
   {
-    name: 'passo 1 no computador (1366x900): campos à esquerda e semana à direita, tudo na tela, sem rolar ao digitar',
+    name: 'passo 1 no computador (1366x900): só a grade, na largura do cartão, tudo na tela; cada dia é digitado sem a tela rolar',
     vp: ['desktop'],
     fn: async ({ open }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 2 }); s.act = 0;
@@ -17,40 +32,49 @@ module.exports = [
       // "← Voltar" do passo 2 leva ao passo 1 e ancora o cartão abaixo do cabeçalho fixo
       await p.click('[data-a=wb][data-i="0"]'); await quieto(p);
       const r = await p.evaluate(() => {
-        const R = q => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom, l: b.left, r: b.right }; };
+        const R = q => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom, l: b.left, r: b.right, w: b.width }; };
         // área útil: do cabeçalho fixo até o rodapé dos botões (ou até o fim da tela, se o rodapé estiver abaixo dela)
         const topo = document.querySelector('.stw').getBoundingClientRect().bottom, rod = Math.min(innerHeight, document.querySelector('#wc0 .wb').getBoundingClientRect().top);
-        const itens = { atalho: '#wc0 .atalho .cs-b', entrada: '#wc0 input[data-l=h][data-k=ent]', saida: '#wc0 input[data-l=h][data-k=sai]',
-          pausa: '#wc0 input[data-l=h][data-k=p1]', volta: '#wc0 input[data-l=h][data-k=p2]', titulo: '#wc0 .ch b', resumo: '#sm0', limite: '#pw0 .okk' };
+        const itens = { titulo: '#wc0 .ch b', modelo: '#wc0 .gbar .cs-b', limpar: '#wc0 [data-a=clr]', limite: '#pw0 .okk' };
         const fora = Object.entries(itens).filter(([, q]) => { const b = R(q); return !b || b.t < topo - 1 || b.b > rod + 1; }).map(([k]) => k);
         const linhas = [...document.querySelectorAll('#wc0 table.gr tr')];
         linhas.forEach((tr, j) => { const b = tr.getBoundingClientRect(); if (b.top < topo - 1 || b.bottom > rod + 1) fora.push('linha ' + j); });
-        const alt = linhas.slice(1, 8).map(tr => Math.round(tr.getBoundingClientRect().height));
-        const ent = R('#wc0 input[data-l=h][data-k=ent]'), tab = R('#wc0 table.gr'), bt = R('#wc0 [data-a=wn]');
-        return { fora, alt, lado: ent.r < tab.l && ent.t < tab.b && ent.b > tab.t, botao: bt.t >= 0 && bt.b <= innerHeight, y: scrollY };
+        const card = document.querySelector('#wc0'), cs = getComputedStyle(card), larg = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const bt = R('#wc0 [data-a=wn]');
+        return { fora, alt: linhas.slice(1, 8).map(tr => Math.round(tr.getBoundingClientRect().height)), cab: [...linhas[0].children].map(c => c.textContent),
+          largura: Math.round(R('#wc0 table.gr').w) >= Math.round(larg) - 2, campos: document.querySelectorAll('#wc0 input[data-l=h][data-tm]').length, botao: bt.t >= 0 && bt.b <= innerHeight, y: scrollY };
       });
       eq(r.fora, [], 'tudo entre o cabeçalho fixo e o rodapé dos botões');
-      eq(r.lado, true, 'campos à esquerda da tabela, na mesma altura');
-      eq(r.botao, true, '"Próximo passo" na tela');
+      eq(r.cab, ['Dia', 'Entrada 1', 'Saída 1', 'Entrada 2', 'Saída 2', 'Carga', 'Ações'], 'colunas da grade, com Ações na lateral');
+      eq([r.largura, r.campos, r.botao], [true, 0, true], 'a grade ocupa a largura do cartão, sem campos fora dela, e o "Próximo passo" na tela');
       // as 7 linhas da semana com a mesma altura (o "+" da folga não aumenta a linha)
       assert(Math.max(...r.alt) - Math.min(...r.alt) <= 2, 'alturas das linhas: ' + r.alt.join(', '));
-      // digitar a entrada atualiza a semana ao lado, sem a tela mudar de lugar
-      await p.click('#wc0 input[data-l=h][data-k=ent]'); await p.keyboard.press('Control+A'); await p.keyboard.type('0730'); await p.keyboard.press('Tab');
+      // digitar a entrada de segunda muda só a segunda (cada dia é digitado), e a tela não rola
+      await p.click('#wc0 input.ce[data-d="0"][data-k=ent]'); await p.keyboard.type('0730'); await p.keyboard.press('Tab');
       await p.waitForTimeout(150);
-      eq(await p.inputValue('#wc0 input.ce[data-d="0"][data-k=ent]'), '07:30', 'segunda-feira com a nova entrada');
+      eq(await p.evaluate(() => [S.hor[0].dv[0].ent, document.getElementById('cg0_0').textContent, document.querySelector('#wc0 input.ce[data-d="1"][data-k=ent]').value, document.getElementById('tt0').textContent]), ['07:30', '08:54', '08:00', '42:30'], 'segunda com a nova entrada; terça igual; total acompanha');
       eq(await p.evaluate(() => scrollY), r.y, 'a tela não rolou');
     },
   },
   {
-    name: 'passo 1 em janela estreita (1100 px) e no celular: modelo, horário de trabalho e pausa antes da semana, sem rolagem lateral',
+    name: 'passo 1 em janela estreita (1100 px) e no celular: barra de criação antes da grade, cada campo com o nome visível, sem rolagem lateral e nada saindo do cartão',
     fn: async ({ open, vp }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 1 }); s.act = 0;
       const { p } = await open({ state: s });
       if (vp == 'desktop') await p.setViewportSize({ width: 1100, height: 900 });
       await p.evaluate(() => show(1)); await quieto(p);
-      const y = await p.evaluate(() => ['#wc0 .atalho', '#wc0 input[data-l=h][data-k=ent]', '#wc0 input[data-l=h][data-k=p1]', '#pv0'].map(q => document.querySelector(q).getBoundingClientRect().top + scrollY));
+      const y = await p.evaluate(() => ['#wc0 .gbar', '#wc0 input.ce[data-d="0"][data-k=ent]', '#wc0 input.ce[data-d="4"][data-k=sai]', '#tt0'].map(q => document.querySelector(q).getBoundingClientRect().top + scrollY));
       assert(y.every((v, i) => !i || v > y[i - 1]), 'ordem de cima para baixo: ' + y.map(Math.round).join(' < '));
       eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'sem rolagem lateral');
+      eq(await vaza(p), [], 'nada sai do cartão (barra de criação e grade)');
+      // cada campo de hora com o nome visível: no computador, a coluna da grade; no celular, a legenda no cartão do dia
+      const nomes = await p.evaluate(() => [0, 4].map(d => [...document.querySelectorAll(`#wc0 input.ce[data-d="${d}"]`)].map(e => {
+        const l = e.closest('label'), sm = l && l.querySelector('small');
+        if (sm) return sm.getClientRects().length && sm.getBoundingClientRect().bottom <= e.getBoundingClientRect().top + 1 ? sm.textContent : 'legenda escondida';
+        const td = e.closest('td'), th = td && td.closest('table').querySelector('tr').children[td.cellIndex];
+        return th ? th.textContent : 'sem nome visível';
+      })));
+      eq(nomes, [0, 1].map(() => ['Entrada 1', 'Saída 1', 'Entrada 2', 'Saída 2']), 'nome visível de cada campo (segunda e sexta)');
     },
   },
   {
@@ -88,7 +112,7 @@ module.exports = [
     },
   },
   {
-    name: 'passo 2 em janela estreita (1100 px) e no celular: nome, pausa, configuração do horário, folgas, hora extra, tolerâncias, virada do dia e DSR, nessa ordem, sem rolagem lateral',
+    name: 'passo 2 em janela estreita (1100 px) e no celular: nome, pausa, configuração do horário, folgas, hora extra, tolerâncias, virada do dia e DSR, nessa ordem, sem rolagem lateral e nada saindo do cartão',
     fn: async ({ open, vp }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 2 }); s.act = 0;
       const { p } = await open({ state: s });
@@ -98,6 +122,7 @@ module.exports = [
       eq(r[0], ['nome', 'pausa', 'almoco', 'folga', 'hx', 'tol', 'fech', 'dsr'], 'ordem das linhas');
       assert(r[1].every((v, i) => !i || v > r[1][i - 1]), 'uma embaixo da outra: ' + r[1].map(Math.round).join(' < '));
       eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'sem rolagem lateral');
+      eq(await vaza(p), [], 'nada sai do cartão (lista de configurações)');
     },
   },
   {

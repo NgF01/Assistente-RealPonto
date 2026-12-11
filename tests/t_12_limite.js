@@ -5,11 +5,12 @@ const row = (sh, k) => sh.find(r => r[0] === k);
 module.exports = [
   {
     name: 'limite: 42h dentro mostra "tudo certo"; 43h mostra aviso; xlsx traz a situação',
-    fn: async ({ open }) => {
+    fn: async ({ open, vp }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false }); s.act = 0;
       const { p } = await open({ state: s });
       eq(await p.locator('#pv0 .okk').innerText(), 'Tudo certo com o cadastro deste horário: 42:00 por semana, dentro do limite de 42h para a vigência a partir de 16/12/2026.', 'ok');
-      await fillB(p, 'input[data-l=h][data-k=sai]', '17:36');
+      await fillB(p, '#c1 input.ce[data-d="0"][data-k=sai]', '17:36'); // segunda até 17:36, copiada para os outros dias
+      await p.click(vp == 'mobile' ? '[data-a=cpd][data-i="0"][data-d="0"]' : '[data-a=cpb][data-i="0"][data-d="0"]');
       eq(await p.locator('#pv0 .sum.wn').innerText(), 'Atenção: este horário soma 43:00 por semana, acima do limite de 42h para a vigência a partir de 16/12/2026. Confirme com o seu contador ou jurídico antes de seguir.', 'aviso');
       eq(await p.locator('#pv0 .okk').count(), 0, 'sem ok');
       const s2 = base(); s2.hor[0] = H({ sai: '17:36' });
@@ -50,13 +51,13 @@ module.exports = [
       eq(await caixa(), [ok], 'início');
       await (vp == 'mobile' ? p.tap(ce(0, 'ent')) : p.click(ce(0, 'ent')));
       await p.keyboard.type('0000');
-      eq([await caixa(), await p.locator('#sm0').innerText()], [[acima], 'Carga diária 08:24 · semanal 50:43 (5 dias de trabalho)\nInclui a hora noturna reduzida (CLT art. 73): cada 52min30s trabalhado entre 22h e 5h conta como 1h. No relógio, são 50:00 por semana.'], 'digitando 00:00 na Entrada de segunda: o aviso acompanha o total');
-      eq(await foco(), ['Segunda-feira, Entrada', '00:00'], 'o foco e o texto continuam no campo');
+      eq([await caixa(), await p.locator('#tt0').innerText()], [[acima], '50:43'], 'digitando 00:00 na Entrada de segunda: o aviso acompanha o total');
+      eq(await foco(), ['Segunda-feira, Entrada 1', '00:00'], 'o foco e o texto continuam no campo');
       await p.keyboard.press('Tab');
-      eq([await foco(), await caixa()], [['Segunda-feira, Pausa', '12:00'], [acima]], 'Tab para a célula ao lado: ainda na grade, o aviso continua certo');
+      eq([await foco(), await caixa()], [['Segunda-feira, Saída 1', '12:00'], [acima]], 'Tab para a célula ao lado: ainda na grade, o aviso continua certo');
       await p.keyboard.press('Shift+Tab');
       await p.keyboard.type('08');
-      eq([await foco(), await caixa()], [['Segunda-feira, Entrada', '08:'], [ok]], 'de volta a 08:00: tudo certo de novo, sem sair do campo');
+      eq([await foco(), await caixa()], [['Segunda-feira, Entrada 1', '08:'], [ok]], 'de volta a 08:00: tudo certo de novo, sem sair do campo');
       await p.keyboard.press('Tab');
       await p.keyboard.type('7');
       eq(await caixa(), ['Segunda-feira: A pausa precisa ficar entre a entrada e a saída, e a volta da pausa precisa ser depois da saída para a pausa.'], 'pausa 07:00 antes da entrada: a mensagem da ordem aparece');

@@ -20,7 +20,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `ana`: e-mail do analista escolhido no checklist (vazio ou um de `ANL`). Fica fora do `dsig`, porque é escolhido depois de gerar.
 - Leitura: `normS()` normaliza estados antigos ou corrompidos (tipos, dias, ids repetidos, `ov`). Se precisou corrigir algo, guarda o texto original em `localStorage['e52b_bak']`. Falha ao gravar mostra o aviso `#svw`.
 - Horário:
-  - campos: `{fin,pg,id,apelido,ent,p1,p2,sai,semPausa,almoco('Livre'|'Compensado'),fech,tolE,tolF,limE,limF,art58,hx,hx1,hx2,vig,vigP,dias[7]('T'|'F'|'E'),folga('fixas'|'rotativas'),ov{dia:{ent,p1,p2,sai}}}`;
+  - campos: `{fin,pg,id,apelido,ent,p1,p2,sai,semPausa,almoco('Livre'|'Compensado'),fech,tolE,tolF,limE,limF,art58,hx,hx1,hx2,vig,vigP,dias[7]('T'|'F'|'E'),folga('fixas'|'rotativas'),ov{dia:{ent,p1,p2,sai}},dv[7]{ent,p1,p2,sai}}`;
+  - `dv` é a grade digitada do passo 1 (colunas Entrada 1, Saída 1, Entrada 2 e Saída 2). `ent/p1/p2/sai`, `ov` e `semPausa` saem dela em `dvSync(h)`: o padrão é o 1º dia de Trabalho, `ov` guarda os dias diferentes e sem pausa quer dizer nenhum dia com Entrada 2 nem Saída 2. Mude a grade sempre por `dv` e `dvSync`, nunca escrevendo em `ent/p1/p2/sai/ov`;
   - `ov` guarda horário diferente por dia;
   - `vigP` marca data própria (senão a vigência segue `emp.inicio`);
   - `art58` (padrão travado) usa a tolerância CLT 5/5 por marcação e 10/10 por dia.
@@ -28,8 +29,8 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
   - `rs(i)` redesenha (é um invólucro de `rs0(i)` que preserva o foco de quem usa teclado).
   - Wizard por horário: Grade, Configuração, Funcionários.
   - Horários em abas (`hTabs`: `#htl` com `role=tablist`, painel `#hp`). Só o horário escolhido (`S.act`, via `selIdx()`) aparece: concluído com o resumo (`sumRow`), pendente com o assistente (`card`). "+ Adicionar outro horário" (`#ah`) fica no fim da faixa. Ao mudar as abas, rode `t_30`.
-  - Passo 1 no computador com 1240 px ou mais: duas colunas (`.gw` em grade: `.gc`, com os campos, à esquerda; `.gp#pv{i}`, com a semana, à direita), compactas para caber em 1366x900. Abaixo disso, os campos vêm antes da semana. Ao mudar o passo 1, rode `t_29`.
-  - Passo 2: lista de configurações (`.cfg`, uma linha `.cfr` por configuração, com o valor atual e "Mudar"). `CFO` guarda a linha aberta (uma por vez). A pausa vem do passo 1: em branco quer dizer sem pausa, "Sem pausa" apaga a pausa, e "Com pausa" sem os horários dela não avança. Ao mudar o passo 2, rode `t_29` e `t_31`.
+  - Passo 1: só a grade (`pv_d`; no celular, `pv_m`, em cartões, com a legenda da coluna em cada campo, `.dtl`), cada dia digitado. Barra acima dela (`.gbar`): modelo pronto e "Limpar a grade" (`clr`). Coluna Ações: ↓ (`cpb`), ✕ (`fol`) e + (`trb`); no celular, "copiar para todos" (`cpd`). Embaixo, só o total (com `cmpT`), o aviso de limite e os avisos quando acontecem. Um estado antigo vira grade em `dvFrom`, e `dv` fica fora do `dsig`. Ao mudar o passo 1, rode `t_29` e `t_32`.
+  - Passo 2: lista de configurações (`.cfg`, uma linha `.cfr` por configuração, com o valor atual e "Mudar"). `CFO` guarda a linha aberta (uma por vez). A pausa vem da grade: só Entrada 1 e Saída 1 quer dizer sem pausa. "Sem pausa" leva a saída final para a Saída 1; "Com pausa" leva a saída para a Saída 2 e pede a pausa. Ao mudar o passo 2, rode `t_29` e `t_31`.
   - Os botões do assistente (`.wb`) ficam presos no pé da tela. `toCard(w)` rola até o cartão, logo abaixo do cabeçalho fixo `.stw`. Usa `offsetTop`, que ignora a animação de entrada, e espera dois quadros, porque os seletores `.cs` são redesenhados num `requestAnimationFrame`.
 - Responsivo no mesmo arquivo: `MQ=matchMedia('(max-width:820px)')`.
   - `nav/show/pv` despacham para `*_d` (desktop) e `*_m` (mobile).
@@ -76,7 +77,7 @@ Prioridade: correção e estabilidade (o resultado vira cadastro de ponto e folh
 - Folga rotativa (`folga:'rotativas'`, pedido do cliente): o horário é cadastrado no sistema com expediente nos dias marcados como Trabalho, e o cliente marca as folgas de cada colaborador no sistema, toda semana. Cada colaborador precisa de 2 folgas por semana.
   - `calc`: a semana soma os 5 dias de Trabalho mais longos. Com dias de cargas diferentes (`vx`), `wk` mostra "até".
   - `frN`: folgas por semana marcadas no sistema (2 menos os dias fixos fora de Trabalho).
-  - Onde aparece: informativo `frBox` na linha "Folgas" do passo 2 (com o botão "Marcar os 7 dias como Trabalho"), lembrete no Conferir e no checklist (`frL`), linha "Folgas" no xlsx, coluna `Folgas` no fim do CSV.
+  - Onde aparece: informativo `frBox` na linha "Folgas" do passo 2 (com o botão "Marcar os 7 dias como Trabalho", que dá aos dias sem nada digitado o horário do 1º dia de Trabalho), composição na linha do total da grade (`cmpT`), lembrete no Conferir e no checklist (`frL`), linha "Folgas" no xlsx, coluna `Folgas` no fim do CSV.
   - A folga fixa fica fora do `dsig`.
 - Pausa (CLT art. 71) e dias de Trabalho fora do esperado (`dOK`: 5 na folga fixa; mais de 5 na rotativa): só avisos.
 - Matrícula e nome obrigatórios. Matrícula única em toda a lista, comparada sem zeros à esquerda (0123 = 123).
@@ -106,3 +107,4 @@ Playwright (chromium) e Python 3 com `openpyxl`. Sempre rodar a suíte inteira d
 - `node tests/perf.js` mede a lista com 600 funcionários.
 - O xlsx gerado é lido com `tests/xlsx_dump.py` (openpyxl) e o CSV com o módulo `csv` do Python.
 - `tests/xlsx_texto.py` confere se o texto de cada célula do xlsx cabe (métricas da Arial, margens do Excel).
+- O `body` tem `overflow-x:hidden`, então `scrollWidth <= innerWidth` não acusa o que sai de um cartão. Para isso, confira elemento por elemento (`vaza` no `t_29`).

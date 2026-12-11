@@ -74,13 +74,14 @@ module.exports = [
   },
   {
     name: 'horário sem pausa e com dia diferente (sexta mais curta) no xlsx e csv',
-    fn: async ({ open }) => {
+    fn: async ({ open, vp }) => {
       const { p } = await open();
       await preencherEmpresa(p);
-      await fillB(p, 'input[data-l=h][data-k=ent]', '07:00');
-      await fillB(p, 'input[data-l=h][data-k=sai]', '13:00');
-      // pausa em branco no passo 1: o horário fica sem pausa, como mostra o passo 2
-      await fillB(p, 'input.ce[data-d="4"][data-k=sai]', '12:00');
+      // grade: segunda 07:00–13:00 só com Entrada 1 e Saída 1 (sem pausa), copiada para os outros dias; sexta até 12:00
+      await fillB(p, 'input.ce[data-d="0"][data-k=ent]', '07:00');
+      await fillB(p, 'input.ce[data-d="0"][data-k=p1]', '13:00');
+      await p.click(vp == 'mobile' ? '[data-a=cpd][data-i="0"][data-d="0"]' : '[data-a=cpb][data-i="0"][data-d="0"]');
+      await fillB(p, 'input.ce[data-d="4"][data-k=p1]', '12:00');
       await p.click('[data-a=wn][data-i="0"]');
       eq([await p.locator('#wc0 [data-cr=pausa] .cfv').innerText(), await p.locator('#wc0 [data-cr=almoco] .cfv').innerText()], ['Sem pausa', 'Não se aplica: este horário não tem pausa.'], 'passo 2: sem pausa');
       await p.click('[data-a=wn][data-i="0"]');

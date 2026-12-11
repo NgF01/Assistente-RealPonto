@@ -38,24 +38,24 @@ module.exports = [
       const { p } = await open({ state: wiz() });
       eq(await p.evaluate(() => document.querySelectorAll('input[type=time]').length), 0, 'sem input type=time');
       await clk(p, vp, ce(0, 'ent'));
-      eq(await foco(p), ['Segunda-feira, Entrada', 0, 5], 'clique seleciona o texto todo');
+      eq(await foco(p), ['Segunda-feira, Entrada 1', 0, 5], 'clique seleciona o texto todo');
       await p.keyboard.type('730'); await p.keyboard.press('Tab');
       eq(await p.inputValue(ce(0, 'ent')), '07:30', 'campo normalizado');
-      eq(await p.evaluate(() => [S.hor[0].ov[0].ent, document.getElementById('cg0_0').textContent]), ['07:30', '08:54'], 'estado e carga do dia');
-      eq(await foco(p), ['Segunda-feira, Pausa', 0, 5], 'Tab vai para a próxima célula com o texto selecionado');
+      eq(await p.evaluate(() => [S.hor[0].dv[0].ent, document.getElementById('cg0_0').textContent, S.hor[0].dv[1].ent]), ['07:30', '08:54', '08:00'], 'estado e carga do dia; cada dia é digitado (terça não muda)');
+      eq(await foco(p), ['Segunda-feira, Saída 1', 0, 5], 'Tab vai para a próxima célula com o texto selecionado');
       await p.keyboard.type('12'); await p.keyboard.press('Enter');
-      eq(await p.evaluate(() => S.hor[0].ov[0].p1), '12:00', 'Enter grava');
-      eq(await foco(p), ['Terça-feira, Pausa', 0, 5], 'Enter desce para a mesma coluna do próximo dia');
+      eq(await p.evaluate(() => S.hor[0].dv[0].p1), '12:00', 'Enter grava');
+      eq(await foco(p), ['Terça-feira, Saída 1', 0, 5], 'Enter desce para a mesma coluna do próximo dia');
       await clk(p, vp, ce(4, 'sai'));
       await p.keyboard.type('16h'); await p.keyboard.press('Enter');
-      eq(await p.evaluate(() => S.hor[0].ov[4].sai), '16:00', 'sexta gravada');
-      eq(await foco(p), ['Sexta-feira, Saída', 0, 5], 'no último dia de trabalho, Enter fica no campo e seleciona');
-      eq(await p.evaluate(() => [document.querySelectorAll('.tme').length, JSON.parse(localStorage.getItem('e52b')).hor[0].ov[4].sai]), [0, '16:00'], 'sem mensagem e salvo');
+      eq(await p.evaluate(() => S.hor[0].dv[4].sai), '16:00', 'sexta gravada');
+      eq(await foco(p), ['Sexta-feira, Saída 2', 0, 5], 'no último dia de trabalho, Enter fica no campo e seleciona');
+      eq(await p.evaluate(() => [document.querySelectorAll('.tme').length, JSON.parse(localStorage.getItem('e52b')).hor[0].dv[4].sai]), [0, '16:00'], 'sem mensagem e salvo');
       if (vp == 'desktop') {
         await p.dblclick(ce(2, 'ent'));
-        eq(await foco(p), ['Quarta-feira, Entrada', 5, 5], 'clique duplo põe o cursor no fim, para editar parte da hora');
+        eq(await foco(p), ['Quarta-feira, Entrada 1', 5, 5], 'clique duplo põe o cursor no fim, para editar parte da hora');
         await p.keyboard.press('Backspace'); await p.keyboard.type('5'); await p.keyboard.press('Tab');
-        eq(await p.evaluate(() => S.hor[0].ov[2].ent), '08:05', 'editou só o último dígito');
+        eq(await p.evaluate(() => S.hor[0].dv[2].ent), '08:05', 'editou só o último dígito');
       }
     },
   },
@@ -68,40 +68,43 @@ module.exports = [
       await p.keyboard.type('25:00'); await p.keyboard.press('Tab'); await p.waitForTimeout(30);
       eq(await p.evaluate(css => !document.querySelector(css)._velho, ce(1, 'sai')), true, 'o Tab saiu da grade e a prévia foi redesenhada');
       eq(await p.inputValue(ce(1, 'sai')), '', 'campo vazio');
-      eq(await p.evaluate(() => S.hor[0].ov[1].sai), '', 'estado vazio (não fica a hora antiga escondida)');
-      const msg = 'Terça-feira, Saída: “25:00” não é uma hora válida. Digite de 00:00 a 23:59, por exemplo 8, 0800 ou 8:30. O campo ficou vazio.';
-      eq(await p.evaluate(() => [document.querySelector('.tme').textContent, document.querySelector('input.ce[aria-invalid=true]').getAttribute('aria-label'), document.querySelector('input.ce[aria-invalid=true]').getAttribute('aria-describedby')]), [msg, 'Terça-feira, Saída', 'tme'], 'mensagem e campo marcado');
+      eq(await p.evaluate(() => S.hor[0].dv[1].sai), '', 'estado vazio (não fica a hora antiga escondida)');
+      const msg = 'Terça-feira, Saída 2: “25:00” não é uma hora válida. Digite de 00:00 a 23:59, por exemplo 8, 0800 ou 8:30. O campo ficou vazio.';
+      eq(await p.evaluate(() => [document.querySelector('.tme').textContent, document.querySelector('input.ce[aria-invalid=true]').getAttribute('aria-label'), document.querySelector('input.ce[aria-invalid=true]').getAttribute('aria-describedby')]), [msg, 'Terça-feira, Saída 2', 'tme'], 'mensagem e campo marcado');
       await clk(p, vp, '[data-a=wn][data-i="0"]');
-      eq(await p.evaluate(() => [S.hor[0].pg, document.getElementById('wm0').textContent]), [1, 'Complete os horários que você alterou direto na tabela, ou clique em “restaurar”.'], 'Próximo bloqueado');
+      eq(await p.evaluate(() => [S.hor[0].pg, document.getElementById('wm0').textContent]), [1, 'Preencha as 4 colunas de Terça-feira. Se o horário não tem pausa, deixe Entrada 2 e Saída 2 em branco em todos os dias.'], 'Próximo bloqueado');
       await clk(p, vp, ce(1, 'sai'));
       await p.keyboard.type('1724'); await p.keyboard.press('Tab');
-      eq(await p.evaluate(() => [JSON.stringify(S.hor[0].ov), document.querySelectorAll('.tme,[aria-invalid]').length]), ['{}', 0], 'corrigido: igual ao padrão, a exceção some e a mensagem também');
+      eq(await p.evaluate(() => [JSON.stringify(S.hor[0].ov), document.querySelectorAll('.tme,[aria-invalid]').length]), ['{}', 0], 'corrigido: igual à segunda, terça não fica como dia diferente, e a mensagem some');
       await clk(p, vp, '[data-a=wn][data-i="0"]');
       eq(await p.evaluate(() => S.hor[0].pg), 2, 'Próximo avança');
     },
   },
   {
-    name: 'passo 1: Entrada e Saída digitáveis; hora inválida seguida de clique em Próximo não avança com a hora antiga',
+    name: 'grade: células digitáveis (texto, teclado numérico); hora inválida seguida de clique em Próximo não avança com a hora antiga',
     fn: async ({ open, vp }) => {
       const { p } = await open({ state: wiz() });
-      const ent = '#c1 input[data-l=h][data-k=ent]', sai = '#c1 input[data-l=h][data-k=sai]';
-      eq(await p.evaluate(() => [...document.querySelectorAll('#c1 input[data-l=h][data-tm]')].map(e => [e.dataset.k, e.type, e.inputMode])), [['ent', 'text', 'numeric'], ['sai', 'text', 'numeric'], ['p1', 'text', 'numeric'], ['p2', 'text', 'numeric']], 'campos do passo 1');
+      const ent = ce(0, 'ent'), sai = ce(0, 'sai');
+      eq(await p.evaluate(() => { const c = [...document.querySelectorAll('#c1 input.ce')]; return [c.length, [...new Set(c.map(e => e.type + '/' + e.inputMode))]]; }), [20, ['text/numeric']], 'as 20 células dos 5 dias de trabalho');
       await clk(p, vp, ent);
-      eq(await foco(p), ['ent', 0, 5], 'clique seleciona');
+      eq(await foco(p), ['Segunda-feira, Entrada 1', 0, 5], 'clique seleciona');
       await p.keyboard.type('0700'); await p.keyboard.press('Tab');
-      eq(await p.evaluate(() => [S.hor[0].ent, document.querySelector('#c1 input.ce[data-d="2"][data-k=ent]').value]), ['07:00', '07:00'], 'estado e grade');
-      eq(await foco(p), ['sai', 0, 5], 'o Tab levou à Saída final com o texto selecionado');
+      eq(await p.evaluate(() => [S.hor[0].dv[0].ent, S.hor[0].ent, document.querySelector('#c1 input.ce[data-d="2"][data-k=ent]').value]), ['07:00', '07:00', '08:00'], 'estado; a quarta não muda (cada dia é digitado)');
+      eq(await foco(p), ['Segunda-feira, Saída 1', 0, 5], 'o Tab levou à Saída 1 com o texto selecionado');
       await clk(p, vp, sai);
-      eq(await foco(p), ['sai', 0, 5], 'clicar no campo que já tem o foco mantém tudo selecionado');
+      eq(await foco(p), ['Segunda-feira, Saída 2', 0, 5], 'clique na Saída 2 seleciona');
+      if (vp == 'mobile') await p.waitForTimeout(600); // dois toques rápidos viram toque duplo (cursor no fim, de propósito)
+      await clk(p, vp, sai);
+      eq(await foco(p), ['Segunda-feira, Saída 2', 0, 5], 'clicar no campo que já tem o foco mantém tudo selecionado');
       await p.keyboard.type('1773');
       await clk(p, vp, '[data-a=wn][data-i="0"]');
-      eq(await p.evaluate(() => [S.hor[0].sai, S.hor[0].pg]), ['', 1], 'não avança e não fica a saída antiga');
+      eq(await p.evaluate(() => [S.hor[0].dv[0].sai, S.hor[0].pg]), ['', 1], 'não avança e não fica a saída antiga');
       await clk(p, vp, '[data-a=wn][data-i="0"]');
-      eq(await p.evaluate(() => [S.hor[0].pg, document.getElementById('wm0').textContent]), [1, 'Informe a entrada e a saída final.'], 'Próximo de novo: bloqueado');
-      eq(await p.evaluate(() => document.querySelector('.tme').textContent), 'Saída final: “17:73” não é uma hora válida. Digite de 00:00 a 23:59, por exemplo 8, 0800 ou 8:30. O campo ficou vazio.', 'mensagem');
+      eq(await p.evaluate(() => [S.hor[0].pg, document.getElementById('wm0').textContent]), [1, 'Preencha as 4 colunas de Segunda-feira. Se o horário não tem pausa, deixe Entrada 2 e Saída 2 em branco em todos os dias.'], 'Próximo de novo: bloqueado');
+      eq(await p.evaluate(() => document.querySelector('.tme').textContent), 'Segunda-feira, Saída 2: “17:73” não é uma hora válida. Digite de 00:00 a 23:59, por exemplo 8, 0800 ou 8:30. O campo ficou vazio.', 'mensagem');
       await clk(p, vp, sai);
       await p.keyboard.type('16h24'); await p.keyboard.press('Enter');
-      eq(await p.evaluate(css => [S.hor[0].sai, document.querySelector(css).value, document.querySelectorAll('.tme').length], sai), ['16:24', '16:24', 0], 'corrigido');
+      eq(await p.evaluate(css => [S.hor[0].dv[0].sai, document.querySelector(css).value, document.querySelectorAll('.tme').length], sai), ['16:24', '16:24', 0], 'corrigido');
       await clk(p, vp, '[data-a=wn][data-i="0"]');
       eq(await p.evaluate(() => S.hor[0].pg), 2, 'Próximo avança');
     },
@@ -110,8 +113,8 @@ module.exports = [
     name: 'botão acionado sem o campo perder o foco (como em alguns celulares) grava a hora digitada antes de agir',
     fn: async ({ open, vp }) => {
       const { p } = await open({ state: wiz() });
-      eq(await p.evaluate(() => { const c = document.querySelector('#c1 input[data-l=h][data-k=sai]'); c.focus(); c.value = '1773'; document.querySelector('[data-a=wn][data-i="0"]').click(); return [document.activeElement === c, S.hor[0].sai, S.hor[0].pg, document.getElementById('wm0').textContent]; }), [true, '', 1, 'Informe a entrada e a saída final.'], 'inválida: não avança com a hora antiga');
-      await p.evaluate(() => { const c = document.querySelector('#c1 input[data-l=h][data-k=sai]'); c.focus(); c.value = '17:24'; document.querySelector('#c1 input[data-l=h][data-k=ent]').focus(); }); // o foco sai para outro campo do passo 1 (o nome foi para o passo 2)
+      eq(await p.evaluate(() => { const c = document.querySelector('#c1 input.ce[data-d="0"][data-k=sai]'); c.focus(); c.value = '1773'; document.querySelector('[data-a=wn][data-i="0"]').click(); return [document.activeElement === c, S.hor[0].dv[0].sai, S.hor[0].pg, document.getElementById('wm0').textContent]; }), [true, '', 1, 'Preencha as 4 colunas de Segunda-feira. Se o horário não tem pausa, deixe Entrada 2 e Saída 2 em branco em todos os dias.'], 'inválida: não avança com a hora antiga');
+      await p.evaluate(() => { const c = document.querySelector('#c1 input.ce[data-d="0"][data-k=sai]'); c.focus(); c.value = '17:24'; document.querySelector('#c1 input.ce[data-d="0"][data-k=ent]').focus(); }); // o foco sai para outra célula da grade
       // quinta-feira: 15h30 digitado e, sem sair do campo, o botão de copiar (desktop: para os dias abaixo; celular: para todos)
       const r = await p.evaluate(m => { const c = document.querySelector('#c1 input.ce[data-d="3"][data-k=sai]'); c.focus(); c.value = '1530'; document.querySelector(`[data-a=${m ? 'cpd' : 'cpb'}][data-i="0"][data-d="3"]`).click(); const h = S.hor[0]; return m ? [h.sai, JSON.stringify(h.ov)] : [h.ov[3].sai, h.ov[4].sai]; }, vp == 'mobile');
       eq(r, vp == 'mobile' ? ['15:30', '{}'] : ['15:30', '15:30'], 'válida: gravada antes da cópia, e a cópia usou 15:30');
@@ -148,8 +151,8 @@ module.exports = [
       await p.keyboard.type('0');
       eq(await v(ce(0, 'ent')), '00:', 'no 2º dígito entram os dois-pontos');
       await p.keyboard.type('0000');
-      eq([await v(ce(0, 'ent')), await st(() => [S.hor[0].ov[0].ent, document.getElementById('cg0_0').textContent])], ['00:00', ['00:00', '17:07']], '000000: o campo para em 00:00, igual ao gravado e à carga (00:00–05:00 com hora noturna reduzida)');
-      eq(await foco(p), ['Segunda-feira, Entrada', 5, 5], 'cursor no fim');
+      eq([await v(ce(0, 'ent')), await st(() => [S.hor[0].dv[0].ent, document.getElementById('cg0_0').textContent])], ['00:00', ['00:00', '17:07']], '000000: o campo para em 00:00, igual ao gravado e à carga (00:00–05:00 com hora noturna reduzida)');
+      eq(await foco(p), ['Segunda-feira, Entrada 1', 5, 5], 'cursor no fim');
       // apagar: cada Backspace tira um caractere; em "00" os dois-pontos não voltam sozinhos
       await p.keyboard.press('Backspace');
       eq(await v(ce(0, 'ent')), '00:0', 'Backspace 1');
@@ -161,28 +164,28 @@ module.exports = [
       await p.keyboard.type('7');
       eq(await v(ce(0, 'ent')), '07:', 'depois de apagar, 7 vira 07:');
       await p.keyboard.type('45'); await p.keyboard.press('Tab');
-      eq([await v(ce(0, 'ent')), await st(() => [S.hor[0].ov[0].ent, document.getElementById('cg0_0').textContent])], ['07:45', ['07:45', '08:39']], '07:45 gravado');
-      // passo 1, Entrada: 7 já vira 07: e grava 07:00 (a prévia acompanha)
-      const ent = '#c1 input[data-l=h][data-k=ent]', sai = '#c1 input[data-l=h][data-k=sai]';
+      eq([await v(ce(0, 'ent')), await st(() => [S.hor[0].dv[0].ent, document.getElementById('cg0_0').textContent])], ['07:45', ['07:45', '08:39']], '07:45 gravado');
+      // terça, Entrada 1: 7 já vira 07: e grava 07:00 (a carga acompanha)
+      const ent = ce(1, 'ent'), sai = ce(1, 'sai');
       await clk(ent);
       await p.keyboard.type('7');
-      eq([await v(ent), await st(() => S.hor[0].ent)], ['07:', '07:00'], '7: campo 07:, gravado 07:00');
+      eq([await v(ent), await st(() => S.hor[0].dv[1].ent)], ['07:', '07:00'], '7: campo 07:, gravado 07:00');
       await p.keyboard.type('3');
-      eq([await v(ent), await st(() => S.hor[0].ent)], ['07:3', '07:00'], '07:3 ainda não é hora: fica gravado 07:00');
+      eq([await v(ent), await st(() => S.hor[0].dv[1].ent)], ['07:3', '07:00'], '07:3 ainda não é hora: fica gravado 07:00');
       await p.keyboard.type('0');
-      eq([await v(ent), await st(() => S.hor[0].ent), await foco(p)], ['07:30', '07:30', ['ent', 5, 5]], '07:30');
-      // Saída: 1 espera o 2º dígito; 17 vira 17:; o 5º dígito é recusado
+      eq([await v(ent), await st(() => S.hor[0].dv[1].ent), await foco(p)], ['07:30', '07:30', ['Terça-feira, Entrada 1', 5, 5]], '07:30');
+      // Saída 2: 1 espera o 2º dígito; 17 vira 17:; o 5º dígito é recusado
       await clk(sai);
       await p.keyboard.type('1');
       eq(await v(sai), '1', '1 fica 1 (pode ser 10 a 19)');
       await p.keyboard.type('7');
       eq(await v(sai), '17:', '17:');
       await p.keyboard.type('305');
-      eq([await v(sai), await st(() => S.hor[0].sai)], ['17:30', '17:30'], 'o 5º dígito não entra');
+      eq([await v(sai), await st(() => S.hor[0].dv[1].sai)], ['17:30', '17:30'], 'o 5º dígito não entra');
       // 2 dígitos e Tab: 18: vira 18:00
       await clk(sai);
       await p.keyboard.type('18'); await p.keyboard.press('Tab');
-      eq([await v(sai), await st(() => S.hor[0].sai)], ['18:00', '18:00'], '18 e Tab: 18:00');
+      eq([await v(sai), await st(() => S.hor[0].dv[1].sai)], ['18:00', '18:00'], '18 e Tab: 18:00');
       eq(await st(() => document.querySelectorAll('.tme,[aria-invalid]').length), 0, 'sem mensagem de erro');
     },
   },
@@ -201,7 +204,7 @@ module.exports = [
       await p.keyboard.type('18hs');
       eq(await v(ce(2, 'sai')), '18:', '18hs');
       await p.keyboard.press('Tab');
-      eq(await st(() => [S.hor[0].ov[1].sai, S.hor[0].ov[2].sai]), ['17:30', '18:00'], 'gravados');
+      eq(await st(() => [S.hor[0].dv[1].sai, S.hor[0].dv[2].sai]), ['17:30', '18:00'], 'gravados');
       await clk(ce(3, 'ent'));
       await p.keyboard.type('7:');
       eq(await v(ce(3, 'ent')), '07:', '7 e dois-pontos: não repete os dois-pontos');
@@ -213,20 +216,20 @@ module.exports = [
       // colar: hora válida vira HH:MM na hora; fora do padrão fica como veio
       const colar = (css, t) => p.evaluate(([css, t]) => { const c = document.querySelector(css); c.focus(); c.select(); c.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertFromPaste', data: t })); c.value = t; c.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: t })); return c.value; }, [css, t]);
       eq(await colar(ce(4, 'ent'), '0715'), '07:15', 'colar 0715');
-      eq(await st(() => S.hor[0].ov[4].ent), '07:15', 'colado e gravado');
+      eq(await st(() => S.hor[0].dv[4].ent), '07:15', 'colado e gravado');
       eq(await colar(ce(4, 'p1'), '8.30'), '8.30', 'colar 8.30: fica como veio');
       // pm: a máscara não esconde as letras; ao sair, o campo esvazia e explica
       await clk(ce(0, 'sai'));
       await p.keyboard.type('8pm');
       eq(await v(ce(0, 'sai')), '08:pm', '8pm aparece como foi digitado');
       await p.keyboard.press('Tab');
-      eq([await v(ce(0, 'sai')), await st(() => [S.hor[0].ov[0].sai, document.querySelector('.tme').textContent])], ['', ['', msg('Segunda-feira, Saída', '08:pm')]], '8pm recusado');
+      eq([await v(ce(0, 'sai')), await st(() => [S.hor[0].dv[0].sai, document.querySelector('.tme').textContent])], ['', ['', msg('Segunda-feira, Saída 2', '08:pm')]], '8pm recusado');
       // 123 agora mostra 12:3 (antes virava 01:23 sem aparecer): incompleto, é recusado ao sair
       await clk(ce(0, 'sai'));
       await p.keyboard.type('123');
       eq(await v(ce(0, 'sai')), '12:3', '123 mostra 12:3');
       await p.keyboard.press('Enter');
-      eq([await v(ce(0, 'sai')), await st(() => document.querySelector('.tme').textContent)], ['', msg('Segunda-feira, Saída', '12:3')], '12:3 recusado');
+      eq([await v(ce(0, 'sai')), await st(() => document.querySelector('.tme').textContent)], ['', msg('Segunda-feira, Saída 2', '12:3')], '12:3 recusado');
     },
   },
 ];

@@ -192,9 +192,10 @@ module.exports.push({
     const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 1 }); s.act = 0;
     const { p } = await open({ state: s });
     const nomes = await p.evaluate(() => [...document.querySelectorAll('#c1 input.ce')].filter(e => e.getClientRects().length).map(e => e.getAttribute('aria-label')));
-    eq(nomes.slice(0, 4), ['Segunda-feira, Entrada', 'Segunda-feira, Pausa', 'Segunda-feira, Volta', 'Segunda-feira, Saída'], 'segunda');
+    // os nomes acompanham as colunas da grade: Entrada 1, Saída 1, Entrada 2 e Saída 2
+    eq(nomes.slice(0, 4), ['Segunda-feira, Entrada 1', 'Segunda-feira, Saída 1', 'Segunda-feira, Entrada 2', 'Segunda-feira, Saída 2'], 'segunda');
     eq(nomes.length, 20, '5 dias de trabalho x 4 colunas');
-    assert(nomes.includes('Sexta-feira, Saída'), 'sexta');
+    assert(nomes.includes('Sexta-feira, Saída 2'), 'sexta');
     const sem = [];
     for (const [g, pg] of [[0, 1], [1, 1], [1, 2], [1, 3], [2, 1]]) {
       await p.evaluate(([g, pg]) => { if (g == 2) { S.hor[0].fin = true; } else { S.hor[0].fin = false; S.hor[0].pg = pg; S.act = 0; } show(g); }, [g, pg]); await p.waitForTimeout(60);

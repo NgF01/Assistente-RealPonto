@@ -1,7 +1,7 @@
 // Hora noturna reduzida (CLT art. 73, decisão 13b): cada 52min30s trabalhado entre 22h e 5h conta como 1h.
 // Vale na carga de cada dia, na semanal, no aviso de limite, no Conferir e no xlsx. A pausa não conta.
 // O dia é arredondado ao minuto e a semana soma os dias arredondados. O aviso de pausa (art. 71) segue a hora de relógio.
-const { base, H, fillB, download, readXlsx, assert, eq } = require('./lib');
+const { base, H, fillB, setSel, download, readXlsx, assert, eq } = require('./lib');
 const path = require('path'), { execFileSync } = require('child_process');
 
 const T3 = { ent: '22:00', p1: '02:00', p2: '03:00', sai: '07:24', fech: '12:00' };
@@ -60,30 +60,30 @@ module.exports = [
     },
   },
   {
-    name: 'hora noturna reduzida: prévia, edição na grade e aviso de limite',
+    name: 'hora noturna reduzida: grade, edição e aviso de limite',
     fn: async ({ open, vp }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false, ...T3 }); s.act = 0;
       const { p } = await open({ state: s });
-      const sm = () => p.evaluate(() => { const e = document.getElementById('sm0').cloneNode(true), n = e.querySelector('.ntn'); if (n) n.remove(); return [e.textContent, n ? n.textContent : null]; });
       const caixa = () => p.evaluate(() => [...document.querySelectorAll('#pv0 .sum.okk, #pv0 .sum.wn')].map(e => e.textContent));
-      eq(await sm(), ['Carga diária 09:15 · semanal 46:15 (5 dias de trabalho)', NOTA], 'resumo da prévia com a nota');
+      // o resumo embaixo da grade saiu (pedido: só a grade e os avisos); o total fica na linha da grade e o aviso de limite diz "com hora noturna reduzida"
+      eq(await p.evaluate(() => !!document.getElementById('sm0')), false, 'sem o resumo antigo');
       eq(await p.evaluate(() => [0, 1, 2, 3, 4].map(j => document.getElementById('cg0_' + j).textContent)), ['09:15', '09:15', '09:15', '09:15', '09:15'], 'carga de cada dia');
-      if (vp == 'desktop') eq(await p.locator('#tt0').innerText(), '46:15', 'total semanal da tabela');
+      eq(await p.locator('#tt0').innerText(), '46:15', 'total semanal da grade');
       eq(await caixa(), [ACIMA('46:15')], 'aviso de limite conta a hora noturna reduzida');
       // segunda sai às 06:00: 22–02 e 03–05 noturnos (360), 05–06 de relógio: 420 de relógio, 471 com a redução
-      const ce = '#c1 input.ce[data-d="0"][data-k=sai]';
-      await (vp == 'mobile' ? p.tap(ce) : p.click(ce));
+      const ce = '#c1 input.ce[data-d="0"][data-k=sai]', tap = q => (vp == 'mobile' ? p.tap(q) : p.click(q));
+      await tap(ce);
       await p.keyboard.type('0600');
-      eq(await p.locator('#cg0_0').innerText(), '07:51', 'segunda enquanto se digita');
-      eq(await sm(), ['Carga diária 09:15 · semanal 44:51 (5 dias de trabalho)', 'Inclui a hora noturna reduzida (CLT art. 73): cada 52min30s trabalhado entre 22h e 5h conta como 1h. No relógio, são 40:36 por semana.'], 'resumo acompanha a grade');
+      eq([await p.locator('#cg0_0').innerText(), await p.locator('#tt0').innerText()], ['07:51', '44:51'], 'segunda e total enquanto se digita');
       eq(await caixa(), [ACIMA('44:51')], 'aviso acompanha a grade');
-      // restaurar a segunda e trocar o padrão para um horário sem minuto noturno: a nota some
+      // segunda de volta às 07:24
       await p.keyboard.press('Tab'); await p.waitForTimeout(600);
-      await (vp == 'mobile' ? p.tap('[data-a=rsd][data-i="0"][data-d="0"]') : p.click('[data-a=rsd][data-i="0"][data-d="0"]'));
-      eq([await p.locator('#cg0_0').innerText(), (await sm())[0]], ['09:15', 'Carga diária 09:15 · semanal 46:15 (5 dias de trabalho)'], 'segunda restaurada');
-      for (const [k, v] of [['ent', '08:00'], ['p1', '12:00'], ['p2', '13:00'], ['sai', '17:24']]) await fillB(p, `input[data-l=h][data-k=${k}]`, v);
-      eq(await sm(), ['Carga diária 08:24 · semanal 42:00 (5 dias de trabalho)', null], 'sem hora noturna: sem nota');
-      eq(await caixa(), ['Tudo certo com o cadastro deste horário: 42:00 por semana, dentro do limite de 42h para a vigência a partir de 16/12/2026.'], 'sem hora noturna: texto de sempre');
+      if (vp == 'mobile') await p.waitForTimeout(400);
+      await tap(ce); await p.keyboard.type('0724'); await p.keyboard.press('Tab');
+      eq([await p.locator('#cg0_0').innerText(), await p.locator('#tt0').innerText()], ['09:15', '46:15'], 'segunda de volta');
+      // modelo pronto Comercial (sem minuto noturno): tudo certo, sem a menção à hora noturna
+      await setSel(p, 'select[data-k=mod]', '0'); await p.waitForTimeout(150);
+      eq([await p.locator('#tt0').innerText(), await caixa()], ['42:00', ['Tudo certo com o cadastro deste horário: 42:00 por semana, dentro do limite de 42h para a vigência a partir de 16/12/2026.']], 'sem hora noturna: texto de sempre');
     },
   },
   {

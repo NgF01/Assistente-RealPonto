@@ -836,7 +836,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - no build: `t_29` com 9 de 9;
   - capturas: `shots/g2-*.png`.
 
-## Pedido. Nova criação do horário, parte 1: passo 2 em lista ("Deseja acrescentar ou mudar as configurações do horário?")
+## Pedido. Nova criação do horário, parte 1: passo 2 em lista ("Deseja acrescentar ou mudar as configurações do horário?") (commit 4d970ba)
 - **Pedido (com imagem de exemplo):**
   - no passo 1, só a planilha, preenchida direto;
   - no passo 2, "Deseja acrescentar/mudar as configurações do horário?", com o percentual de hora extra, folga fixa ou rotativa, horário com ou sem pausa e as outras configurações;
@@ -889,3 +889,72 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/g2-*.png`: passo 2 em lista;
     - `shots/fr-*.png` e `shots/fr5-*.png`: linha "Folgas" com o informativo da folga rotativa;
     - `shots/he-*.png`: linha "Hora extra" aberta.
+
+## Pedido. Nova criação do horário, parte 2: passo 1 só com a grade (planilha), cada dia digitado
+- **Pedido:** como na imagem de exemplo, o passo 1 é a planilha preenchida direto, podendo ter funções para a criação. A tela fica fixa, sem descer e sem excesso de informação.
+- **Respostas do cliente (perguntas desta mudança):**
+  - cada dia é digitado: o horário de um dia não se repete sozinho nos outros;
+  - a coluna Ações continua na lateral;
+  - só a grade e os avisos quando houver problema.
+- **Antes:**
+  - o passo 1 tinha campos (entrada, saída e pausa) que valiam para todos os dias, e a tabela da semana era uma prévia: editar uma célula criava um "dia diferente", com "restaurar";
+  - havia também a linha do tempo, as dicas, o texto do modelo pronto e o resumo da carga.
+- **Agora:**
+  - o passo 1 é só a grade, na largura do cartão:
+    - os dias ficam nas linhas, com o tipo do dia;
+    - as colunas são Entrada 1, Saída 1, Entrada 2, Saída 2, Carga e Ações;
+    - o cabeçalho e a coluna dos dias ficam em azul, com células brancas para digitar, como na imagem;
+  - cada dia é digitado (`dv`), e nenhum dia pega sozinho o horário de outro;
+  - funções de criação:
+    - acima da grade: "Modelo pronto", que preenche os dias de Trabalho, e "Limpar a grade", com confirmação;
+    - na coluna Ações: ↓ copia o dia para os dias de Trabalho abaixo, ✕ marca folga, e + volta a ser dia de trabalho, com os horários que já estavam digitados;
+    - no celular: "copiar para todos";
+  - horário sem pausa: só Entrada 1 e Saída 1, como nas marcações do ponto. Se algum dia tiver Entrada 2 ou Saída 2, o horário tem pausa, e todos os dias precisam das 4 colunas;
+  - embaixo da grade ficam só:
+    - o total da semana, na própria grade, com a composição da folga rotativa ("5 dias de trabalho e 2 folgas rotativas") e o "até" quando os dias têm cargas diferentes;
+    - o aviso de limite (42h);
+    - quando acontecem, os avisos de ordem, de pausa (art. 71) e de dias de Trabalho;
+  - saíram a linha do tempo, as dicas, o texto do modelo pronto e o resumo da carga;
+  - "Próximo passo": cita os dias incompletos ("Preencha as 4 colunas de Segunda-feira e Terça-feira…") e pede pelo menos um dia de Trabalho. O erro de ordem cita o dia, também quando é o primeiro;
+  - o aviso de duração da pausa só aparece com a ordem certa. Com a ordem errada, o aviso da ordem basta;
+  - "Com pausa" e "Sem pausa", no passo 2, mudam a grade:
+    - sem pausa: a saída final vai para a Saída 1, e a pausa sai;
+    - com pausa: a saída vai para a Saída 2, e o "Próximo passo" pede a pausa no passo 1;
+  - "Marcar os 7 dias como Trabalho" (folga rotativa): os dias que viram Trabalho sem nada digitado recebem o horário do 1º dia de Trabalho;
+  - por dentro:
+    - o padrão (`ent`, `p1`, `p2` e `sai`), os dias diferentes (`ov`) e o "sem pausa" saem da grade (`dvSync`), então o Conferir, o xlsx e o CSV continuam iguais;
+    - um estado salvo antes da grade é convertido ao abrir (`dvFrom`), sem contar como correção;
+    - a grade fica fora da assinatura dos dados (`dsig`): um arquivo gerado antes continua concluído;
+    - saiu o CSS das duas colunas antigas do passo 1 (`.gw`, `.gc` e `.pn2`), que ficou sem uso;
+  - celular:
+    - os mesmos dias em cartões, com o total embaixo;
+    - cada campo com a legenda da coluna em cima (Entrada 1, Saída 1, Entrada 2 e Saída 2). Antes os cartões eram só a prévia, e as horas eram digitadas nos campos com nome; agora os cartões são o único lugar de digitar;
+    - "Modelo pronto" com o nome em cima e o seletor na largura do cartão. Com a largura mínima de 300 px do computador, o seletor saía do cartão.
+- **Teste:**
+  - `t_32_grade.js` (novo):
+    - estado antigo convertido (com dia diferente e sem pausa), grade inválida refeita e assinatura sem a grade;
+    - derivação: dias iguais, sexta diferente, só Entrada 1 e Saída 1, saída na Saída 2, dia vazio e segunda de folga;
+    - desktop e celular: cada dia digitado, copiar, folga e trabalho (coluna Ações; no celular, o seletor e "copiar para todos"), limpar com confirmação, modelo pronto e dias incompletos citados;
+  - `t_29_tela.js`, passo 1:
+    - só a grade, na largura do cartão, com as colunas, tudo na tela;
+    - digitar muda só aquele dia, sem a tela rolar;
+    - janela estreita e celular: a barra de criação antes da grade, cada campo com o nome visível (a coluna da grade ou a legenda do cartão) e nada saindo do cartão;
+  - `t_29_tela.js`, passo 2 em janela estreita e celular: nada saindo do cartão;
+  - checagem nova `vaza` (`t_29`): confere, elemento por elemento, se algo sai da largura do cartão. A checagem anterior (`scrollWidth` da página) continua, mas não acusa isso, porque o `body` tem `overflow-x:hidden`;
+  - ajustados, com as mesmas checagens:
+    - `t_01`, `t_04`, `t_05` e `t_12`: a grade no lugar dos campos;
+    - `t_19`: os nomes das células passam a ser Entrada 1, Saída 1, Entrada 2 e Saída 2, como as colunas;
+    - `t_21`: as células da grade no lugar dos campos, e o estado conferido na grade;
+    - `t_25` e `t_27`: o total da grade no lugar do resumo;
+    - `t_31`: a pausa pela grade.
+- **Resultado:**
+  - na versão anterior, os 3 testes do `t_32` e os 3 do passo 1 do `t_29` falham;
+  - sem a correção do celular, o `t_29` acusa:
+    - o seletor de modelo e o nome dele saindo do cartão (seletor de 94 a 394 px, cartão de 16 a 374 px);
+    - os 8 campos conferidos sem nome visível;
+  - suíte inteira no fonte: 221 de 221;
+  - no build: `t_32` com 4 de 4, `t_29` com 9 de 9, `t_31` com 5 de 5, `t_21` com 15 de 15, `t_27` com 7 de 7, `t_01` com 5 de 5, `t_25` com 7 de 7 e `t_19` com 22 de 22;
+  - gerado pela grade (segunda digitada, ↓ e sexta com saída às 16:24): o xlsx traz a sexta com 07:24 e a semana com 41:00, e o CSV traz a exceção "Sex 08:00–12:00 / 13:00–16:24";
+  - capturas:
+    - `shots/g1-*.png`: grade preenchida;
+    - `shots/g1v-*.png`: grade vazia.

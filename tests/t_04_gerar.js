@@ -8,7 +8,7 @@ module.exports = [
     fn: async ({ open }) => {
       const { p } = await open({ state: base() });
       await p.click('[data-a=edh]');
-      await fillB(p, 'input[data-l=h][data-k=ent]', '');
+      await fillB(p, '#c1 input.ce[data-d="0"][data-k=ent]', ''); // entrada de segunda apagada na grade
       await p.click('#stp a[data-g="2"]');
       const x = await download(p, () => p.click('[data-a=gen]'));
       eq(x, null, 'não pode baixar arquivo');

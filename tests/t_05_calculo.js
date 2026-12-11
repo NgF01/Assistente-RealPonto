@@ -30,11 +30,11 @@ module.exports = [
     fn: async ({ open }) => {
       const s = base(); s.max = 1; s.hor[0].fin = false; s.act = 0;
       const { p } = await open({ state: s });
-      await fillB(p, 'input[data-l=h][data-k=p1]', '13:00');
-      await fillB(p, 'input[data-l=h][data-k=p2]', '12:00');
+      await fillB(p, 'input.ce[data-d="0"][data-k=p1]', '13:00'); // pausa invertida na segunda (Saída 1 depois da Entrada 2)
+      await fillB(p, 'input.ce[data-d="0"][data-k=p2]', '12:00');
       assert((await p.locator('#pv0 .msg').innerText()).includes('A pausa precisa ficar entre'), 'aviso na prévia');
       await p.click('[data-a=wn][data-i="0"]');
-      eq(await p.locator('#wm0').innerText(), 'Corrija o horário indicado em vermelho na prévia da semana.', 'mensagem ao avançar');
+      eq(await p.locator('#wm0').innerText(), 'Corrija o horário indicado em vermelho embaixo da grade.', 'mensagem ao avançar');
       eq(await p.evaluate(() => S.hor[0].pg), 1, 'continua no passo 1');
     },
   },
@@ -55,7 +55,7 @@ module.exports = [
       const s = base(); s.hor[0] = H({ p1: '13:00', p2: '12:00' });
       const { p } = await open({ state: s });
       eq(await download(p, () => p.click('[data-a=gen]')), null, 'não pode baixar');
-      assert((await p.locator('#done .msg').innerText()).includes('Horário 1: A pausa precisa'), 'mensagem');
+      assert((await p.locator('#done .msg').innerText()).includes('Horário 1: Segunda-feira: A pausa precisa'), 'mensagem (com o dia da grade)');
     },
   },
 ];
