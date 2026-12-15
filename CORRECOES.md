@@ -890,7 +890,7 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
     - `shots/fr-*.png` e `shots/fr5-*.png`: linha "Folgas" com o informativo da folga rotativa;
     - `shots/he-*.png`: linha "Hora extra" aberta.
 
-## Pedido. Nova criação do horário, parte 2: passo 1 só com a grade (planilha), cada dia digitado
+## Pedido. Nova criação do horário, parte 2: passo 1 só com a grade (planilha), cada dia digitado (commit 1338a2b)
 - **Pedido:** como na imagem de exemplo, o passo 1 é a planilha preenchida direto, podendo ter funções para a criação. A tela fica fixa, sem descer e sem excesso de informação.
 - **Respostas do cliente (perguntas desta mudança):**
   - cada dia é digitado: o horário de um dia não se repete sozinho nos outros;
@@ -958,3 +958,23 @@ Cada item traz: problema, causa, correção, teste que prova e resultado. Os tes
   - capturas:
     - `shots/g1-*.png`: grade preenchida;
     - `shots/g1v-*.png`: grade vazia.
+
+## Pedido. Nova criação do horário, parte 3: "Mudar" mostra a configuração inteira
+- **Pedido:** a tela de criação sem precisar descer. Medido depois da parte 2: no passo 2, em 1366x900, a configuração aberta com "Mudar" ficava com o fim atrás dos botões presos no pé da tela, e a tela não se mexia.
+  - Virada do dia noturna, com a dica: 61 px.
+  - Hora extra com os percentuais: 91 px.
+  - Folgas com o informativo da rotativa: 102 px.
+  - Tolerâncias: 192 px.
+- **Causa:** abrir uma linha só redesenhava a lista; nada levava a linha aberta para a área visível.
+- **Correção:** `toCfg(linha)`, chamado depois de "Mudar" (`cfm`) abrir uma linha:
+  - espera dois quadros, como o `toCard`, para medir a linha já desenhada;
+  - se o fim da linha passa dos botões (`.wb`), rola a tela o necessário, com 8 px de folga;
+  - se a linha não couber inteira, o topo dela para logo abaixo do cabeçalho fixo (`.stw`);
+  - a linha que já cabe não mexe na tela. Fechar não rola.
+- **Teste:** `t_29_tela.js`, novo, no computador (1366x900): Folgas (rotativa), Hora extra (alterar), Tolerâncias e Virada do dia (noturna) abertas ficam inteiras entre o cabeçalho e os botões, e a tela rolou; Pausa, que já cabia, não mexe na tela.
+- **Resultado:**
+  - na versão anterior, o teste novo falha (Folgas aberta fora da tela);
+  - medido de novo: as 4 linhas abertas ficam inteiras na tela em 1366x900 e em 1280x800;
+  - suíte inteira no fonte: 222 de 222;
+  - suíte inteira no build: 222 de 222;
+  - captura: `shots/tol-*.png`, Tolerâncias aberta (computador e celular).

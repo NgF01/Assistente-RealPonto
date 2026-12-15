@@ -112,6 +112,31 @@ module.exports = [
     },
   },
   {
+    name: 'passo 2 no computador (1366x900): "Mudar" rola a tela até a configuração aberta ficar inteira entre o cabeçalho e os botões; a que já cabe não mexe na tela',
+    vp: ['desktop'],
+    fn: async ({ open }) => {
+      const casos = [['folga', { folga: 'rotativas' }], ['hx', { hx: 'alterar' }], ['tol', {}], ['fech', { ent: '22:00', p1: '02:00', p2: '03:00', sai: '05:24', fech: '12:00' }], ['pausa', {}]];
+      for (const [k, o] of casos) {
+        const s = base(); s.max = 1; s.hor[0] = H(Object.assign({ fin: false, pg: 1 }, o)); s.act = 0;
+        const { p, ctx, errs } = await open({ state: s });
+        await p.evaluate(() => show(1)); await quieto(p);
+        await p.click('[data-a=wn][data-i="0"]'); await quieto(p);
+        const y0 = await p.evaluate(() => scrollY);
+        await p.click(`[data-a=cfm][data-k=${k}][data-i="0"]`); await p.waitForTimeout(150); await quieto(p);
+        const r = await p.evaluate(k => {
+          const topo = document.querySelector('.stw').getBoundingClientRect().bottom, rod = Math.min(innerHeight, document.querySelector('#wc0 .wb').getBoundingClientRect().top);
+          const b = document.querySelector(`#wc0 [data-cr=${k}]`).getBoundingClientRect();
+          return { aberta: !!document.querySelector(`#wc0 [data-cr=${k}] .cfe`), inteira: b.top >= topo - 1 && b.bottom <= rod + 1, y: scrollY, medidas: [Math.round(topo), Math.round(b.top), Math.round(b.bottom), Math.round(rod)] };
+        }, k);
+        eq([r.aberta, r.inteira], [true, true], k + ': aberta e inteira na tela (cabeçalho, topo, fim, botões: ' + r.medidas.join(', ') + ')');
+        if (k == 'pausa') eq(r.y, y0, 'pausa: já cabia, a tela não rolou');
+        else assert(r.y > y0, k + ': a tela rolou (' + y0 + ' para ' + r.y + ')');
+        eq(errs, [], k + ': sem erro na página');
+        await ctx.close();
+      }
+    },
+  },
+  {
     name: 'passo 2 em janela estreita (1100 px) e no celular: nome, pausa, configuração do horário, folgas, hora extra, tolerâncias, virada do dia e DSR, nessa ordem, sem rolagem lateral e nada saindo do cartão',
     fn: async ({ open, vp }) => {
       const s = base(); s.max = 1; s.hor[0] = H({ fin: false, pg: 2 }); s.act = 0;
