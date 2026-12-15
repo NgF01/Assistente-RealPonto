@@ -1,13 +1,14 @@
 # Entrega: Assistente Escala 5x2 RealPonto
 
-Situação em 11/12/2026:
+Situação em 15/12/2026:
 - etapas 1 e 2 concluídas, testadas no fonte e no build;
 - Etapa 3:
   - as respostas 13b, 21a e 25 viraram 5 mudanças, cada uma com o seu commit;
   - nas respostas 20a, 22b e 24, fica o que já existia;
 - depois da Etapa 3, vieram três pedidos novos (folga rotativa, e-mail de envio e analista no e-mail) e uma correção extra no guia da primeira visita, cada um com o seu commit. O e-mail responde a pergunta 16;
 - em seguida, o pedido do seu chefe para criar o horário sem descer a tela virou 3 mudanças, cada uma com o seu commit: o passo 1 em duas colunas, as abas dos horários e o passo 2 em duas colunas;
-- depois, a nova tela de criação, feita a partir da imagem de exemplo, virou mais 2 mudanças, cada uma com o seu commit: o passo 2 em lista e o passo 1 só com a grade, com cada dia digitado. Elas substituem as duas colunas dos passos 1 e 2;
+- depois, a nova tela de criação, feita a partir da imagem de exemplo, virou mais 2 mudanças, cada uma com o seu commit: o passo 2 em lista e o passo 1 só com a grade, com cada dia digitado. Elas substituem as duas colunas dos passos 1 e 2. Uma terceira faz o "Mudar" do passo 2 mostrar a configuração inteira;
+- o projeto está no GitHub, em NgF01/Assistente-RealPonto (ramo `main`), com todo o histórico;
 - continuam com você as perguntas 17 a 19 e 23, e três decisões novas sobre a hora noturna (veja "Etapa 3: o que ainda depende de você", no fim).
 
 ## Arquivos
@@ -97,20 +98,21 @@ Sem mudança, como você respondeu:
 | Horário sem descer a tela (3): passo 2 em duas colunas | No computador, almoço e virada do dia à esquerda; tolerâncias e hora extra à direita. Em 1366x900, todas as perguntas e os botões aparecem juntos; o cartão caiu de 1.716 para 779 px. Os textos são os mesmos. No celular, nada muda. Depois, substituído pela nova criação do horário (1). | 797b056 |
 | Nova criação do horário (1): passo 2 em lista | O passo 2 pergunta "Deseja acrescentar ou mudar as configurações do horário?" e mostra uma linha por configuração, com o valor atual e "Mudar": nome, pausa, configuração do horário, folgas, hora extra, tolerâncias, virada do dia e DSR. Só uma fica aberta por vez. "Almoço" passou a se chamar "Configuração do horário", com "Almoço livre" e "Compensado" sempre à vista. O nome, a pausa e as folgas saíram do passo 1. Em 1366x900, a lista e os botões cabem na tela. | 4d970ba |
 | Nova criação do horário (2): passo 1 só com a grade | Como na imagem de exemplo, o passo 1 é só a planilha: cabeçalho e dias em azul, células brancas para digitar (Entrada 1, Saída 1, Entrada 2 e Saída 2), a carga e a coluna Ações na lateral. Cada dia é digitado. Acima da grade, "Modelo pronto" e "Limpar a grade". Na coluna Ações, ↓ copia o dia para os dias de trabalho abaixo, ✕ marca folga e + volta a ser dia de trabalho. Embaixo, só o total e os avisos quando há problema. Horário sem pausa: só Entrada 1 e Saída 1. No celular, os dias em cartões, com o nome em cada campo. O Conferir, o xlsx e o CSV não mudam. | 1338a2b |
+| Nova criação do horário (3): "Mudar" mostra a configuração inteira | No passo 2, ao abrir uma configuração com "Mudar", a tela rola sozinha até ela ficar inteira entre o cabeçalho e os botões. Antes, em 1366x900, o fim ficava atrás dos botões: tolerâncias 192 px, folgas 102 px, hora extra 91 px, virada do dia 61 px. A que já cabe não mexe na tela. | 35ce8d8 |
 
 ## Testes
-São 117 testes em 32 arquivos de `tests/`:
-- 103 rodam no desktop (1366x900) e no celular emulado (390x844), e 14 só no desktop;
+São 118 testes em 32 arquivos de `tests/`:
+- 103 rodam no desktop (1366x900) e no celular emulado (390x844), e 15 só no desktop;
 - antes de todos, há a checagem de sintaxe do script;
-- no total, 221 verificações;
+- no total, 222 verificações;
 - qualquer `pageerror`, `console.error` ou diálogo nativo (`alert`, `confirm`, `prompt`) reprova o teste;
 - os arquivos gerados são lidos com openpyxl (xlsx) e com o módulo `csv` do Python;
 - `tests/xlsx_texto.py` confere se o texto de cada célula do xlsx cabe, com as métricas da Arial.
 
 | Onde | Resultado | Tempo |
 |---|---|---|
-| Fonte (`Escala_5x2_fonte.html`, 0,23 MB) | 221 de 221 | 5 min 17 s |
-| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,67 MB) | 221 de 221 | 6 min 19 s |
+| Fonte (`Escala_5x2_fonte.html`, 0,23 MB) | 222 de 222 | 5 min 26 s |
+| Build (`dist/Escala_5x2_Assistente_RealPonto.html`, 29,67 MB) | 222 de 222 | 6 min 35 s |
 
 O `CORRECOES.md` registra, em cada item, se o teste novo também foi rodado na versão anterior e falhou lá.
 
@@ -176,8 +178,8 @@ Não conferem:
 6. **Aparência:** as capturas de tela são conferidas a olho, sem comparação automática de imagem.
    - O "cabe na tela" dos passos 1 e 2 é testado em 1366x900, com a grade preenchida e a lista do passo 2 fechada.
    - Passo 1 com um aviso, como o da pausa curta (art. 71): o aviso fica à vista, e o quadro do limite, logo abaixo dele, fica atrás dos botões (42 px).
-   - Passo 2: ao abrir uma configuração com "Mudar", o fim dela pode ficar atrás dos botões, e é preciso rolar. Medido em 1366x900: virada do dia noturna, com a dica, 61 px; hora extra com os percentuais, 91 px; folgas com o informativo da rotativa, 102 px; tolerâncias, 192 px.
-   - Em telas mais baixas, como 1280x800, é preciso rolar um pouco: o fim do passo 1 fica 81 px atrás dos botões, e o fim da lista do passo 2, 87 px. Os botões continuam no pé da tela.
+   - Passo 2: ao abrir uma configuração com "Mudar", a tela rola sozinha até ela ficar inteira (testado em 1366x900 e medido também em 1280x800).
+   - Em telas mais baixas, como 1280x800, é preciso rolar um pouco: o fim do passo 1 fica 81 px atrás dos botões, e o fim da lista fechada do passo 2, 87 px. Os botões continuam no pé da tela.
 7. **Desempenho:** `tests/perf.js` mede a lista com 600 funcionários, mas não faz parte da suíte e não reprova.
 8. **Leitores de tela reais** (NVDA, VoiceOver, TalkBack): os testes conferem papéis ARIA, nomes, foco e teclado, mas não a fala.
 9. **Impressão em papel ou PDF:** os testes conferem a página em modo de impressão emulado, não o resultado impresso.
